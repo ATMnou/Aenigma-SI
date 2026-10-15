@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import '../db/database.dart';
 import '../local_image_store.dart';
 import '../repositories/character_repository.dart';
@@ -5,6 +7,31 @@ import '../repositories/intro_entry_repository.dart';
 import '../repositories/lorebook_repository.dart';
 import '../repositories/plot_repository.dart';
 import 'character_card_parser.dart';
+
+/// 다중 캐릭터 가져오기(제타 등)용 캐릭터 한 명.
+class ImportedCharacter {
+  const ImportedCharacter({required this.name, this.description = '', this.avatarBytes});
+
+  final String name;
+  final String description;
+  final Uint8List? avatarBytes;
+}
+
+/// 다중 캐릭터 가져오기용 인트로 대사 한 줄.
+class ImportedIntroLine {
+  const ImportedIntroLine({required this.content, this.characterName, this.isNarrator = false});
+
+  final String content;
+
+  /// 내레이션이면 true(characterId 없이 narrator로 저장).
+  final bool isNarrator;
+
+  /// 캐릭터 발화면 가져온 캐릭터 이름과 매칭을 시도한다.
+  final String? characterName;
+}
+
+/// 다중 캐릭터 가져오기용 인트로 버전 하나(첫 버전이 기본 인트로).
+typedef ImportedIntroVersion = List<ImportedIntroLine>;
 
 /// [PlotImportService.importAsNewPlot]의 결과. 생성된 plotId와 함께, 카드에 실제로
 /// 오프닝(첫 메시지/대안 인사말)이나 로어북 데이터가 있었는지를 알려준다.
@@ -115,6 +142,94 @@ class PlotImportService {
     final hadLorebook = await _importLorebook(plotId, card, mergeLorebookId: mergeLorebookId);
 
     return PlotImportResult(plotId: plotId, hadIntro: hadIntro, hadLorebook: hadLorebook);
+  }
+
+  /// 다중 캐릭터 플롯(제타 등)을 가져온다. [targetPlotId]가 null이면 새 플롯을
+  /// 만들고, 아니면 그 플롯에 캐릭터들을 추가한다(기존 데이터는 손대지 않음).
+  ///
+  /// 인트로는 버전별 대사 목록으로 받는다: 내레이션 라인은 narrator로, 캐릭터
+  /// 라인은 이름이 맞는 캐릭터(없으면 첫 캐릭터)의 발화로 저장한다.
+  Future<PlotImportResult> importMultiCharacterPlot({
+    required String title,
+    required String description,
+    String creatorNotes = '',
+    List<String> hashtags = const [],
+    Uint8List? coverBytes,
+    required List<ImportedCharacter> characters,
+    List<ImportedIntroVersion> introVersions = const [],
+    int? targetPlotId,
+  }) async {
+    String? imagePath;
+    if (coverBytes != null) {
+      imagePath = await _imageStore.saveBytes('card', coverBytes);
+    }
+    final plotId = targetPlotId ??
+        await _plotRepository.upsertPlot(
+          title: _truncate(title, _titleMaxLength),
+          description: description.isNotEmpty ? description : '(가져온 캐릭터 카드)',
+          shortIntro: _truncate(creatorNotes, _shortIntroMaxLength),
+          hashtags: hashtags.take(_maxHashtags).toList(),
+          coverImagePath: imagePath,
+        );
+
+    final existingCharacters = await _characterRepository.getByPlot(plotId);
+    final characterIdsByName = <String, int>{};
+    var fallbackCharacterId = existingCharacters.isEmpty ? null : existingCharacters.first.id;
+    var sortOrder = existingCharacters.length;
+    for (var i = 0; i < characters.length; i++) {
+      final character = characters[i];
+      String? charImagePath;
+      if (character.avatarBytes != null) {
+        charImagePath = await _imageStore.saveBytes('card', character.avatarBytes!);
+      }
+      final characterName = _truncate(character.name, _nameMaxLength);
+      final characterId = await _characterRepository.add(
+        plotId: plotId,
+        name: characterName.isEmpty ? '캐릭터 ${sortOrder + 1}' : characterName,
+        description: character.description,
+        imagePath: charImagePath,
+        isRepresentative: existingCharacters.isEmpty && i == 0,
+        sortOrder: sortOrder++,
+      );
+      if (characterName.isNotEmpty) {
+        characterIdsByName[character.name.trim()] = characterId;
+      }
+      fallbackCharacterId ??= characterId;
+    }
+
+    var hadIntro = false;
+    var firstVersion = true;
+    for (final version in introVersions) {
+      if (version.isEmpty) continue;
+      final versionId = firstVersion
+          ? await _introRepository.ensureDefaultVersion(plotId)
+          : await _introRepository.addVersion(plotId);
+      firstVersion = false;
+      for (final line in version) {
+        if (line.isNarrator) {
+          await _introRepository.add(
+            plotId: plotId,
+            introVersionId: versionId,
+            characterId: null,
+            type: IntroEntryType.narrator,
+            content: line.content,
+          );
+        } else {
+          // 화자 이름이 가져온 캐릭터와 맞으면 그 캐릭터, 아니면 첫 캐릭터 발화로 본다.
+          await _introRepository.add(
+            plotId: plotId,
+            introVersionId: versionId,
+            characterId:
+                characterIdsByName[line.characterName?.trim() ?? ''] ?? fallbackCharacterId,
+            type: IntroEntryType.character,
+            content: line.content,
+          );
+        }
+      }
+      hadIntro = true;
+    }
+
+    return PlotImportResult(plotId: plotId, hadIntro: hadIntro, hadLorebook: false);
   }
 
   /// 인트로를 실제로 만들었으면 true, 카드에 오프닝이 아예 없어서 건너뛰었으면 false.

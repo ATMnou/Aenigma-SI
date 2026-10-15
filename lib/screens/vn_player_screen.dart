@@ -20,6 +20,7 @@ import '../data/theme/color_palette.dart';
 import '../data/theme/palette_scope.dart';
 import '../l10n/app_localizations.dart';
 import '../widgets/dashed_box.dart';
+import '../widgets/formatted_message_text.dart';
 import '../widgets/start_fresh_dialog.dart';
 import 'ai_preset_screen.dart';
 import 'vn_plot_edit_screen.dart';
@@ -1393,7 +1394,11 @@ class _VnPlayerScreenState extends State<VnPlayerScreen> {
           else if (!hasText)
             Text(l10n.vnPlayEmptyStateMessage, style: const TextStyle(color: Colors.white54, fontSize: 14))
           else
-            _FormattedMessageText(display.text, style: const TextStyle(color: Colors.white, fontSize: 16, height: 1.45)),
+            FormattedMessageText(
+              display.text,
+              style: const TextStyle(color: Colors.white, fontSize: 16, height: 1.45),
+              italicAlpha: 0.75,
+            ),
         ],
       ),
     );
@@ -1765,39 +1770,6 @@ class _SpeakerPill extends StatelessWidget {
       decoration: BoxDecoration(color: p.primary, borderRadius: BorderRadius.circular(20)),
       child: Text(name, style: const TextStyle(color: Colors.white, fontSize: 13, fontWeight: FontWeight.w600)),
     );
-  }
-}
-
-final _vnActionTextPattern = RegExp(r'\*([^*]+)\*');
-
-/// `*지문/행동*` 구간을 이탤릭으로 렌더링한다([chat_screen.dart]의 동명 위젯과 같은 방식이지만,
-/// Dart의 라이브러리 단위 프라이버시 덕분에 이 파일 안에서만 쓰이는 별도 클래스다).
-class _FormattedMessageText extends StatelessWidget {
-  const _FormattedMessageText(this.content, {required this.style});
-
-  final String content;
-  final TextStyle style;
-
-  @override
-  Widget build(BuildContext context) {
-    final spans = <TextSpan>[];
-    var last = 0;
-    for (final match in _vnActionTextPattern.allMatches(content)) {
-      if (match.start > last) {
-        spans.add(TextSpan(text: content.substring(last, match.start)));
-      }
-      spans.add(
-        TextSpan(
-          text: match.group(1),
-          style: style.copyWith(fontStyle: FontStyle.italic, color: style.color?.withValues(alpha: 0.75)),
-        ),
-      );
-      last = match.end;
-    }
-    if (last < content.length) {
-      spans.add(TextSpan(text: content.substring(last)));
-    }
-    return Text.rich(TextSpan(style: style, children: spans));
   }
 }
 

@@ -794,6 +794,204 @@ abstract class AppLocalizations {
   /// **'마이페이지'**
   String get navMyPage;
 
+  /// No description provided for @navExplore.
+  ///
+  /// In ko, this message translates to:
+  /// **'탐색'**
+  String get navExplore;
+
+  /// No description provided for @exploreTitle.
+  ///
+  /// In ko, this message translates to:
+  /// **'탐색'**
+  String get exploreTitle;
+
+  /// No description provided for @exploreChubSectionTitle.
+  ///
+  /// In ko, this message translates to:
+  /// **'Chub AI'**
+  String get exploreChubSectionTitle;
+
+  /// No description provided for @exploreChubSectionSubtitle.
+  ///
+  /// In ko, this message translates to:
+  /// **'캐릭터 카드 데이터베이스를 검색해서 바로 가져와요'**
+  String get exploreChubSectionSubtitle;
+
+  /// No description provided for @exploreChubSearchHint.
+  ///
+  /// In ko, this message translates to:
+  /// **'검색어를 입력하세요'**
+  String get exploreChubSearchHint;
+
+  /// No description provided for @exploreChubSearchEmpty.
+  ///
+  /// In ko, this message translates to:
+  /// **'검색 결과가 없어요'**
+  String get exploreChubSearchEmpty;
+
+  /// No description provided for @exploreChubLoadMore.
+  ///
+  /// In ko, this message translates to:
+  /// **'더 보기'**
+  String get exploreChubLoadMore;
+
+  /// No description provided for @exploreChubCountryBlocked.
+  ///
+  /// In ko, this message translates to:
+  /// **'Chub AI가 이 지역의 접근을 차단했어요. VPN이 필요할 수 있어요.'**
+  String get exploreChubCountryBlocked;
+
+  /// No description provided for @exploreChubStarsLabel.
+  ///
+  /// In ko, this message translates to:
+  /// **'별점'**
+  String get exploreChubStarsLabel;
+
+  /// No description provided for @exploreDatacatSectionTitle.
+  ///
+  /// In ko, this message translates to:
+  /// **'Datacat'**
+  String get exploreDatacatSectionTitle;
+
+  /// No description provided for @exploreDatacatSectionSubtitle.
+  ///
+  /// In ko, this message translates to:
+  /// **'20만+ 공개 캐릭터 카드를 검색해서 바로 가져와요'**
+  String get exploreDatacatSectionSubtitle;
+
+  /// No description provided for @exploreWebCloneSectionTitle.
+  ///
+  /// In ko, this message translates to:
+  /// **'웹에서 복제'**
+  String get exploreWebCloneSectionTitle;
+
+  /// No description provided for @exploreWebCloneSectionSubtitle.
+  ///
+  /// In ko, this message translates to:
+  /// **'JanitorAI·Zeta 캐릭터 페이지의 공개 텍스트를 그대로 가져와요'**
+  String get exploreWebCloneSectionSubtitle;
+
+  /// No description provided for @exploreWebCloneUnsupportedPlatform.
+  ///
+  /// In ko, this message translates to:
+  /// **'웹 복제는 Android와 Windows에서 지원해요.'**
+  String get exploreWebCloneUnsupportedPlatform;
+
+  /// No description provided for @exploreCloneJanitorSubtitle.
+  ///
+  /// In ko, this message translates to:
+  /// **'캐릭터 페이지에서 공개된 정의를 복제'**
+  String get exploreCloneJanitorSubtitle;
+
+  /// No description provided for @exploreCloneZetaTitle.
+  ///
+  /// In ko, this message translates to:
+  /// **'Zeta (제타)'**
+  String get exploreCloneZetaTitle;
+
+  /// No description provided for @exploreCloneZetaSubtitle.
+  ///
+  /// In ko, this message translates to:
+  /// **'플롯 프로필 페이지에서 공개 텍스트를 복제'**
+  String get exploreCloneZetaSubtitle;
+
+  /// No description provided for @exploreCloneFab.
+  ///
+  /// In ko, this message translates to:
+  /// **'복제'**
+  String get exploreCloneFab;
+
+  /// No description provided for @exploreCloneWindowsHint.
+  ///
+  /// In ko, this message translates to:
+  /// **'웹뷰 창에서 캐릭터(플롯) 페이지로 이동한 뒤 \'MicroZed로 복제\' 버튼을 누르세요.'**
+  String get exploreCloneWindowsHint;
+
+  /// No description provided for @exploreCloneWindowsButton.
+  ///
+  /// In ko, this message translates to:
+  /// **'MicroZed로 복제'**
+  String get exploreCloneWindowsButton;
+
+  /// No description provided for @exploreCloneNotCharacterPage.
+  ///
+  /// In ko, this message translates to:
+  /// **'캐릭터(플롯) 상세 페이지에서 복제할 수 있어요.'**
+  String get exploreCloneNotCharacterPage;
+
+  /// No description provided for @exploreCloneJanitorHidden.
+  ///
+  /// In ko, this message translates to:
+  /// **'이 봇은 정의(프롬프트)를 비공개로 숨겨서 복제할 수 없어요.'**
+  String get exploreCloneJanitorHidden;
+
+  /// No description provided for @exploreCloneJanitorLoginRequired.
+  ///
+  /// In ko, this message translates to:
+  /// **'정의를 보려면 JanitorAI 로그인이 필요해요. 웹뷰에서 먼저 로그인해 주세요.'**
+  String get exploreCloneJanitorLoginRequired;
+
+  /// No description provided for @exploreCloneZetaNoticeTitle.
+  ///
+  /// In ko, this message translates to:
+  /// **'복제 전 확인'**
+  String get exploreCloneZetaNoticeTitle;
+
+  /// No description provided for @exploreCloneZetaNoticeBody.
+  ///
+  /// In ko, this message translates to:
+  /// **'제타는 비공개 설정 여부를 앱이 확실하게 판단하기 어려워요. 이 내용이 공개된 텍스트인지 직접 확인한 뒤 복제해 주세요.'**
+  String get exploreCloneZetaNoticeBody;
+
+  /// No description provided for @exploreCloneZetaProceed.
+  ///
+  /// In ko, this message translates to:
+  /// **'계속 복제'**
+  String get exploreCloneZetaProceed;
+
+  /// No description provided for @exploreCloneFailed.
+  ///
+  /// In ko, this message translates to:
+  /// **'페이지에서 캐릭터 데이터를 찾지 못했어요.'**
+  String get exploreCloneFailed;
+
+  /// No description provided for @exploreClonePreviewTitle.
+  ///
+  /// In ko, this message translates to:
+  /// **'복제 미리보기'**
+  String get exploreClonePreviewTitle;
+
+  /// No description provided for @exploreClonePreviewNameLabel.
+  ///
+  /// In ko, this message translates to:
+  /// **'이름'**
+  String get exploreClonePreviewNameLabel;
+
+  /// No description provided for @exploreClonePreviewCreatorLabel.
+  ///
+  /// In ko, this message translates to:
+  /// **'제작자'**
+  String get exploreClonePreviewCreatorLabel;
+
+  /// No description provided for @exploreClonePreviewDescriptionLabel.
+  ///
+  /// In ko, this message translates to:
+  /// **'설명'**
+  String get exploreClonePreviewDescriptionLabel;
+
+  /// No description provided for @exploreClonePreviewCharactersLabel.
+  ///
+  /// In ko, this message translates to:
+  /// **'캐릭터'**
+  String get exploreClonePreviewCharactersLabel;
+
+  /// No description provided for @exploreCloneImporting.
+  ///
+  /// In ko, this message translates to:
+  /// **'가져오는 중...'**
+  String get exploreCloneImporting;
+
   /// No description provided for @commonNoSearchResults.
   ///
   /// In ko, this message translates to:
@@ -1742,6 +1940,12 @@ abstract class AppLocalizations {
   /// **'예: gpt-4o-mini, claude-sonnet-5'**
   String get aiPresetModelNameHint;
 
+  /// No description provided for @aiPresetWalletWarning.
+  ///
+  /// In ko, this message translates to:
+  /// **'당신의 지갑이 비명을 지릅니다!'**
+  String get aiPresetWalletWarning;
+
   /// No description provided for @aiPresetApiKeyLabel.
   ///
   /// In ko, this message translates to:
@@ -1807,6 +2011,12 @@ abstract class AppLocalizations {
   /// In ko, this message translates to:
   /// **'이 링크로 가입하면 5달러를 추가로 충전해줘요.'**
   String get apiKeyGuideAtlasCloudReferralNote;
+
+  /// No description provided for @apiKeyGuideNanoGptDescription.
+  ///
+  /// In ko, this message translates to:
+  /// **'ChatGPT·Claude·Gemini 등 수백 개 AI 모델을 한곳에서. 종량제로 쓰고, 프라이버시를 지키며, OpenAI 호환 API로 개발할 수 있어요.'**
+  String get apiKeyGuideNanoGptDescription;
 
   /// No description provided for @aiPresetAdvancedSettingsTitle.
   ///
@@ -4231,6 +4441,12 @@ abstract class AppLocalizations {
   /// In ko, this message translates to:
   /// **'상대가 {count}장을 냈어요'**
   String liarsBarOpponentClaimLabel(Object count);
+
+  /// No description provided for @apiKeyGuideNanoGptReferralNote.
+  ///
+  /// In ko, this message translates to:
+  /// **'이 링크로 가입하면 요금이 5% 할인돼요. (일반 라우팅 사용량은 추천인에게 10%, 구독은 5% 리베이트)'**
+  String get apiKeyGuideNanoGptReferralNote;
 }
 
 class _AppLocalizationsDelegate

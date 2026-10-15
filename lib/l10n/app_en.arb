@@ -1,7 +1,6 @@
 {
   "@@locale": "en",
   "appTitle": "Microzed",
-
   "commonCancel": "Cancel",
   "commonConfirm": "OK",
   "commonDelete": "Delete",
@@ -10,14 +9,12 @@
   "commonAdd": "Add",
   "commonClose": "Close",
   "commonCopy": "Copy",
-
   "settingsLanguage": "Language",
   "settingsLanguageDialogTitle": "Choose language",
   "languageSystemDefault": "System default",
   "languageKorean": "한국어",
   "languageEnglish": "English",
   "languageJapanese": "日本語",
-
   "myPageTitle": "My Page",
   "myPageEditProfileButton": "Edit chat profile",
   "myPageAiPresetButton": "AI preset settings",
@@ -30,7 +27,11 @@
   "myPageExportSuccessMessage": "All data saved.",
   "myPageExportFailureMessage": "Failed to save: {error}",
   "@myPageExportFailureMessage": {
-    "placeholders": { "error": { "type": "Object" } }
+    "placeholders": {
+      "error": {
+        "type": "Object"
+      }
+    }
   },
   "myPageImportDialogTitle": "Import all",
   "myPageImportDialogContent": "All plots/characters/chats/lorebooks/presets currently in the app will be completely replaced by this backup.\nThis cannot be undone. Continue?",
@@ -38,20 +39,29 @@
   "myPageImportSuccessMessage": "Restore complete: {plotCount} plots, {chatMessageCount} chat messages, {lorebookCount} lorebooks",
   "@myPageImportSuccessMessage": {
     "placeholders": {
-      "plotCount": { "type": "Object" },
-      "chatMessageCount": { "type": "Object" },
-      "lorebookCount": { "type": "Object" }
+      "plotCount": {
+        "type": "Object"
+      },
+      "chatMessageCount": {
+        "type": "Object"
+      },
+      "lorebookCount": {
+        "type": "Object"
+      }
     }
   },
   "myPageImportFailureMessage": "Failed to import: {error}",
   "@myPageImportFailureMessage": {
-    "placeholders": { "error": { "type": "Object" } }
+    "placeholders": {
+      "error": {
+        "type": "Object"
+      }
+    }
   },
   "myPageLicensesButton": "Open-source licenses",
   "myPageSourceCodeButton": "GitHub repository",
   "myPageSnapshotSettingsButton": "Snapshot settings",
   "myPageLocalLlmButton": "Local LLM",
-
   "localLlmScreenTitle": "Local LLM",
   "localLlmScreenDescription": "Run an AI model directly on your device, no internet needed. Speed and quality depend on your device and the model size.",
   "localLlmRecommendedSectionTitle": "Recommended models",
@@ -75,13 +85,20 @@
   "localLlmPresetDescription": "On-device local model",
   "localLlmLoadSuccessMessage": "Loaded {modelName}.",
   "@localLlmLoadSuccessMessage": {
-    "placeholders": { "modelName": { "type": "Object" } }
+    "placeholders": {
+      "modelName": {
+        "type": "Object"
+      }
+    }
   },
   "localLlmLoadFailureMessage": "Failed to load the model: {error}",
   "@localLlmLoadFailureMessage": {
-    "placeholders": { "error": { "type": "Object" } }
+    "placeholders": {
+      "error": {
+        "type": "Object"
+      }
+    }
   },
-
   "preferencesTitle": "Preferences",
   "preferencesImageDisplayModeLabel": "Image display",
   "preferencesImageDisplayModeDescription": "Choose how intro/snapshot images are shown in chat.",
@@ -96,7 +113,13 @@
   "paletteAddButton": "Add preset",
   "paletteDeleteConfirmTitle": "Delete preset",
   "paletteDeleteConfirmContent": "Delete the '{name}' preset? This can't be undone.",
-  "@paletteDeleteConfirmContent": { "placeholders": { "name": { "type": "String" } } },
+  "@paletteDeleteConfirmContent": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "paletteEditNewTitle": "Add preset",
   "paletteEditEditTitle": "Edit preset",
   "paletteEditNameEmptyMessage": "Please enter a preset name.",
@@ -123,14 +146,25 @@
   "colorPickerQuickPicksLabel": "Quick picks",
   "preferencesVersionSectionTitle": "Version",
   "preferencesCurrentVersionLabel": "Current version {version}",
-  "@preferencesCurrentVersionLabel": { "placeholders": { "version": { "type": "String" } } },
+  "@preferencesCurrentVersionLabel": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
   "preferencesCheckUpdateButton": "Check for updates",
   "preferencesUpdateAvailableMessage": "Version {version} is available.",
-  "@preferencesUpdateAvailableMessage": { "placeholders": { "version": { "type": "String" } } },
+  "@preferencesUpdateAvailableMessage": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
   "preferencesUpToDateMessage": "You're on the latest version.",
   "preferencesUpdateCheckFailedMessage": "Couldn't check for updates.",
   "preferencesViewReleaseButton": "View release",
-
   "preferencesDangerZoneTitle": "Danger zone",
   "preferencesResetAllDescription": "Erases all data stored on this device — plots, characters, chats, lorebooks, presets, images — and returns the app to its freshly-installed state. Downloaded local LLM model files are kept. This cannot be undone.",
   "preferencesResetAllButton": "Reset everything",
@@ -138,39 +172,93 @@
   "preferencesResetConfirmWord": "RESET",
   "preferencesResetTypeToConfirm": "Type \"{word}\" below to continue.",
   "@preferencesResetTypeToConfirm": {
-    "placeholders": { "word": { "type": "Object" } }
+    "placeholders": {
+      "word": {
+        "type": "Object"
+      }
+    }
   },
   "preferencesResetSuccessMessage": "All data has been reset.",
   "preferencesResetFailureMessage": "Reset failed: {error}",
   "@preferencesResetFailureMessage": {
-    "placeholders": { "error": { "type": "Object" } }
+    "placeholders": {
+      "error": {
+        "type": "Object"
+      }
+    }
   },
-
   "navHome": "Home",
   "navChat": "Chat",
   "navCreate": "Create",
   "navMyPage": "My Page",
-
+  "navExplore": "Explore",
+  "exploreTitle": "Explore",
+  "exploreChubSectionTitle": "Chub AI",
+  "exploreChubSectionSubtitle": "Search the character card database and import instantly",
+  "exploreChubSearchHint": "Enter a search term",
+  "exploreChubSearchEmpty": "No results",
+  "exploreChubLoadMore": "Load more",
+  "exploreChubCountryBlocked": "Chub AI blocks access from this region. You may need a VPN.",
+  "exploreChubStarsLabel": "stars",
+  "exploreDatacatSectionTitle": "Datacat",
+  "exploreDatacatSectionSubtitle": "Search 200K+ public character cards and import instantly",
+  "exploreWebCloneSectionTitle": "Clone from the web",
+  "exploreWebCloneSectionSubtitle": "Import public text straight from JanitorAI and Zeta character pages",
+  "exploreWebCloneUnsupportedPlatform": "Web cloning is supported on Android and Windows.",
+  "exploreCloneJanitorSubtitle": "Clone public definitions from character pages",
+  "exploreCloneZetaTitle": "Zeta",
+  "exploreCloneZetaSubtitle": "Clone public text from plot profile pages",
+  "exploreCloneFab": "Clone",
+  "exploreCloneWindowsHint": "Open a character (plot) page in the webview window, then press \"Clone to MicroZed\".",
+  "exploreCloneWindowsButton": "Clone to MicroZed",
+  "exploreCloneNotCharacterPage": "Open a character (plot) page to clone it.",
+  "exploreCloneJanitorHidden": "This bot hides its definition, so it can't be cloned.",
+  "exploreCloneJanitorLoginRequired": "Sign in to JanitorAI first — the definition is only visible when logged in.",
+  "exploreCloneZetaNoticeTitle": "Before cloning",
+  "exploreCloneZetaNoticeBody": "The app can't reliably tell whether Zeta content is private. Please confirm the text is public before cloning.",
+  "exploreCloneZetaProceed": "Continue cloning",
+  "exploreCloneFailed": "Couldn't find character data on this page.",
+  "exploreClonePreviewTitle": "Clone preview",
+  "exploreClonePreviewNameLabel": "Name",
+  "exploreClonePreviewCreatorLabel": "Creator",
+  "exploreClonePreviewDescriptionLabel": "Description",
+  "exploreClonePreviewCharactersLabel": "Characters",
+  "exploreCloneImporting": "Importing...",
   "commonNoSearchResults": "No search results",
   "searchHintPlot": "Search by title, description, hashtags",
   "searchHintLorebook": "Search lorebook titles",
   "totalCountLabel": "{count} total",
-  "@totalCountLabel": { "placeholders": { "count": { "type": "Object" } } },
+  "@totalCountLabel": {
+    "placeholders": {
+      "count": {
+        "type": "Object"
+      }
+    }
+  },
   "conversationCountLabel": "{count} chats",
-  "@conversationCountLabel": { "placeholders": { "count": { "type": "Object" } } },
-
+  "@conversationCountLabel": {
+    "placeholders": {
+      "count": {
+        "type": "Object"
+      }
+    }
+  },
   "homeTabFilterRecommended": "All",
   "homeTabFilterGames": "Games",
   "homeNoPlotsYet": "You haven't created any plots yet",
-
   "conversationTabTitle": "Chats",
   "conversationTabEmpty": "No conversations yet",
   "conversationTabSelectedCount": "{count} selected",
-  "@conversationTabSelectedCount": { "placeholders": { "count": { "type": "int" } } },
+  "@conversationTabSelectedCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "conversationTabDeleteConfirmTitle": "Delete chats",
   "conversationTabDeleteConfirmContent": "Delete the selected chats? This can't be undone.",
   "conversationTilePlaceholder": "Start a conversation",
-
   "createTabPlotLabel": "Plots",
   "createTabLorebookLabel": "Lorebooks",
   "createTabNoLorebooksYet": "You haven't created any lorebooks yet",
@@ -178,7 +266,14 @@
   "createTabLorebookNote2": "• Editing or deleting a lorebook applies instantly to every linked plot. Please double-check before making changes.",
   "lorebookTileStats": "{count} chats · {linked} linked plots",
   "@lorebookTileStats": {
-    "placeholders": { "count": { "type": "Object" }, "linked": { "type": "Object" } }
+    "placeholders": {
+      "count": {
+        "type": "Object"
+      },
+      "linked": {
+        "type": "Object"
+      }
+    }
   },
   "createTabImportButton": "Import",
   "createTabImportSheetTitle": "Import a SillyTavern card",
@@ -192,7 +287,13 @@
   "createTabImportConfirmButton": "Import",
   "createTabNoIntroWarning": "This card has no opening message, so the intro tab was left blank. Please write one yourself in the \"Intro\" tab.",
   "createTabImportFailureMessage": "Failed to import: {error}",
-  "@createTabImportFailureMessage": { "placeholders": { "error": { "type": "Object" } } },
+  "@createTabImportFailureMessage": {
+    "placeholders": {
+      "error": {
+        "type": "Object"
+      }
+    }
+  },
   "createTabCreateButton": "Create",
   "createTabPlotTypeFilterAll": "All",
   "createTabPlotTypeFilterStoryChat": "Story Chat",
@@ -207,14 +308,19 @@
   "createTabDeleteLorebookConfirmContent": "This will apply instantly to every linked plot.",
   "createTabDeletePlotConfirmTitle": "Delete this plot?",
   "createTabDeletePlotConfirmContent": "The plot and its conversations can't be recovered once deleted.",
-
   "chatDefaultUserName": "User",
   "chatDefaultCharacterName": "Character",
   "chatSelectPresetFirstMessage": "Please choose an AI preset first",
   "chatReasoningInProgressLabel": "Thinking...",
   "chatGenerateFailureMessage": "Failed to generate AI reply: {error}",
   "chatGeneratingIndicator": "Generating reply...",
-  "@chatGenerateFailureMessage": { "placeholders": { "error": { "type": "Object" } } },
+  "@chatGenerateFailureMessage": {
+    "placeholders": {
+      "error": {
+        "type": "Object"
+      }
+    }
+  },
   "chatReviseDialogTitle": "Revise with AI",
   "chatReviseDialogHint": "Tell it how to change this (e.g. make it shorter)",
   "chatReviseConfirmButton": "Revise",
@@ -242,12 +348,23 @@
   "chatSuggestSheetTitle": "Suggested replies",
   "chatSuggestUseHint": "Tap to fill the input, or tap the arrow to send right away.",
   "chatSuggestFailureMessage": "Failed to generate suggestions: {error}",
-  "@chatSuggestFailureMessage": { "placeholders": { "error": { "type": "Object" } } },
+  "@chatSuggestFailureMessage": {
+    "placeholders": {
+      "error": {
+        "type": "Object"
+      }
+    }
+  },
   "chatSuggestEmptyMessage": "Couldn't come up with any suggestions.",
   "chatSnapshotFailureMessage": "Failed to generate snapshot: {error}",
-  "@chatSnapshotFailureMessage": { "placeholders": { "error": { "type": "Object" } } },
+  "@chatSnapshotFailureMessage": {
+    "placeholders": {
+      "error": {
+        "type": "Object"
+      }
+    }
+  },
   "chatSnapshotNotConfiguredMessage": "Set up an image generation API key first, in My Page > Snapshot settings.",
-
   "characterDetailExportMenuItem": "Export",
   "characterDetailContinueChatButton": "Chat",
   "characterDetailCharacterSectionTitle": "Character",
@@ -255,12 +372,17 @@
   "characterDetailIntroNarratorLabel": "Narration",
   "characterDetailIntroUserLabel": "Me",
   "characterDetailIntroImageLabel": "Image",
-
   "plotEditTabPrompt": "Prompt",
   "plotEditTabLorebook": "Lorebook",
   "plotEditTabAbout": "About",
   "plotEditDefaultCharacterName": "Character {index}",
-  "@plotEditDefaultCharacterName": { "placeholders": { "index": { "type": "Object" } } },
+  "@plotEditDefaultCharacterName": {
+    "placeholders": {
+      "index": {
+        "type": "Object"
+      }
+    }
+  },
   "plotEditAppBarTitle": "Plot",
   "plotEditExportCardMenuItem": "Export as SillyTavern card",
   "plotEditExportDataMenuItem": "Export in native format (all data)",
@@ -269,9 +391,21 @@
   "plotEditExportSuccessMessage": "Exported as a SillyTavern card.",
   "plotEditExportDataSuccessMessage": "Exported in native format (.mzplot).",
   "plotEditExportFailureMessage": "Failed to export: {error}",
-  "@plotEditExportFailureMessage": { "placeholders": { "error": { "type": "Object" } } },
+  "@plotEditExportFailureMessage": {
+    "placeholders": {
+      "error": {
+        "type": "Object"
+      }
+    }
+  },
   "plotEditCharCountLabel": "{count} chars",
-  "@plotEditCharCountLabel": { "placeholders": { "count": { "type": "Object" } } },
+  "@plotEditCharCountLabel": {
+    "placeholders": {
+      "count": {
+        "type": "Object"
+      }
+    }
+  },
   "plotEditBasicSettingsTitle": "Basic settings",
   "plotEditTitleFieldLabel": "Title",
   "plotEditDescriptionFieldLabel": "Description",
@@ -284,12 +418,22 @@
   "plotEditLorebookConnectDescription": "Whenever a keyword registered in the lorebook is mentioned,\nits content is sent to the AI",
   "plotEditLorebookConnectButton": "Connect lorebook ({linked})",
   "@plotEditLorebookConnectButton": {
-    "placeholders": { "linked": { "type": "Object" } }
+    "placeholders": {
+      "linked": {
+        "type": "Object"
+      }
+    }
   },
   "plotEditIntroHintNarrator": "*Describe the situation*",
   "plotEditIntroHintUser": "Type the user's message",
   "plotEditIntroHintCharacter": "Type {name}'s line",
-  "@plotEditIntroHintCharacter": { "placeholders": { "name": { "type": "Object" } } },
+  "@plotEditIntroHintCharacter": {
+    "placeholders": {
+      "name": {
+        "type": "Object"
+      }
+    }
+  },
   "plotEditEditContentDialogTitle": "Edit content",
   "plotEditIntroSavePlotFirst": "Save the plot first to write an intro.\nEnter the title/characters in the Prompt tab and tap the save button above.",
   "plotEditIntroAiGenerateButton": "Generate with AI",
@@ -303,7 +447,11 @@
   "plotProfileUseGlobalNameLabel": "Use the playing user's name",
   "plotProfileUseGlobalNameDescription": "When checked, this uses your My Page default profile's name ({name})",
   "@plotProfileUseGlobalNameDescription": {
-    "placeholders": { "name": { "type": "String" } }
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
   },
   "plotProfileShortIntroLabel": "Short intro",
   "plotProfileShortIntroDescription": "A one-line blurb shown on the card. Not sent to the AI.",
@@ -323,14 +471,18 @@
   "plotEditShortIntroHint": "Write a short intro to show alongside the title",
   "plotEditHashtagsLabel": "Hashtags",
   "plotEditHashtagAddButton": "Add {count}/10",
-  "@plotEditHashtagAddButton": { "placeholders": { "count": { "type": "Object" } } },
+  "@plotEditHashtagAddButton": {
+    "placeholders": {
+      "count": {
+        "type": "Object"
+      }
+    }
+  },
   "plotEditAboutSectionTitle": "About",
   "plotEditAboutSectionDescription": "Add content and images to show on the detail page.\nThis isn't sent to the AI.",
   "plotEditAboutFieldHint": "Write content to show on the detail page.\nThis isn't sent to the AI.",
-
   "aiPresetScreenDescription": "Create and manage the AI presets used in chats.",
   "aiPresetScreenAddButton": "Add preset",
-
   "aiPresetEditTitleEdit": "Edit preset",
   "aiPresetEditTitleCreate": "Add preset",
   "aiPresetNameHint": "e.g. Default style",
@@ -338,6 +490,7 @@
   "aiPresetBaseUrlHint": "e.g. https://api.openai.com/v1",
   "aiPresetModelNameLabel": "Model name",
   "aiPresetModelNameHint": "e.g. gpt-4o-mini, claude-sonnet-5",
+  "aiPresetWalletWarning": "Your wallet is screaming!",
   "aiPresetApiKeyLabel": "API key",
   "aiPresetApiKeyStorageNote": "Stored securely on this device only",
   "aiPresetApiKeyHint": "Enter your own API key",
@@ -349,6 +502,7 @@
   "apiKeyGuideFeatherlessReferralNote": "Sign up with this link for $10 off your first month.",
   "apiKeyGuideAtlasCloudDescription": "Pay-as-you-go access to a range of models.",
   "apiKeyGuideAtlasCloudReferralNote": "Sign up with this link for an extra $5 in credit.",
+  "apiKeyGuideNanoGptDescription": "ChatGPT, Claude, Gemini and hundreds more AI models in one place. Pay as you go, stay private, and build with an OpenAI-compatible API.",
   "aiPresetAdvancedSettingsTitle": "Advanced settings",
   "aiPresetAdvancedSettingsDescription": "All optional. Leave blank to omit from requests.",
   "aiPresetTemperatureHint": "e.g. 1.0",
@@ -381,12 +535,15 @@
   "aiPresetOpenRouterExcludeChinaDescription": "Exclude China-based providers (e.g. Alibaba) from routing.",
   "aiPresetOpenRouterExcludeTrainingLabel": "Exclude training-data providers",
   "aiPresetOpenRouterExcludeTrainingDescription": "Exclude providers that may use request data for training.",
-
   "lorebookConnectTitle": "Connect lorebook",
   "lorebookConnectNoneButton": "Not connected",
   "lorebookConnectConfirmButton": "Connect ({count})",
   "@lorebookConnectConfirmButton": {
-    "placeholders": { "count": { "type": "Object" } }
+    "placeholders": {
+      "count": {
+        "type": "Object"
+      }
+    }
   },
   "lorebookDetailDeletedMessage": "This lorebook has been deleted",
   "lorebookInfoTabLabel": "Lore info",
@@ -403,7 +560,13 @@
   "lorebookEditEntriesSectionTitle": "Entries",
   "lorebookEditAddEntryButton": "Add entry",
   "lorebookEditEntryCardTitle": "Entry {index}",
-  "@lorebookEditEntryCardTitle": { "placeholders": { "index": { "type": "Object" } } },
+  "@lorebookEditEntryCardTitle": {
+    "placeholders": {
+      "index": {
+        "type": "Object"
+      }
+    }
+  },
   "lorebookEditEntryTitleHint": "Enter a title",
   "lorebookEditKeywordsLabel": "Keywords",
   "lorebookEditKeywordsHint": "Separate keywords with commas.\nWhenever one is mentioned, the content below is sent to the AI.",
@@ -412,8 +575,13 @@
   "lorebookEditConnectPlotsTitle": "Connect plots",
   "lorebookEditConnectPlotsDescription": "Once connected, the lorebook's world info\nis sent to the AI whenever a keyword is mentioned",
   "lorebookConnectButtonWithCount": "Connect ({count})",
-  "@lorebookConnectButtonWithCount": { "placeholders": { "count": { "type": "Object" } } },
-
+  "@lorebookConnectButtonWithCount": {
+    "placeholders": {
+      "count": {
+        "type": "Object"
+      }
+    }
+  },
   "profileEditNameDescription": "This is what characters will call me",
   "profileEditDescriptionLabel": "Description (optional)",
   "profileEditVnStandingImageLabel": "Visual novel standing image",
@@ -423,28 +591,62 @@
   "profileExportButton": "Export as dedicated format",
   "profileExportSuccessMessage": "Exported the conversation profile.",
   "profileExportFailureMessage": "Export failed: {error}",
-  "@profileExportFailureMessage": { "placeholders": { "error": { "type": "Object" } } },
+  "@profileExportFailureMessage": {
+    "placeholders": {
+      "error": {
+        "type": "Object"
+      }
+    }
+  },
   "profileImportButton": "Import from dedicated format",
   "profileImportSuccessMessage": "Imported the conversation profile.",
   "profileImportFailureMessage": "Import failed: {error}",
-  "@profileImportFailureMessage": { "placeholders": { "error": { "type": "Object" } } },
+  "@profileImportFailureMessage": {
+    "placeholders": {
+      "error": {
+        "type": "Object"
+      }
+    }
+  },
   "profileEditScopeSectionTitle": "Applies to",
   "profileEditDefaultSectionTitle": "Default chat profile",
   "profileEditApplyDefaultTitle": "Apply this profile to new chats",
   "profileEditApplyDefaultDescription": "You can switch profiles mid-chat",
-
   "resumeNoSavedConversations": "No saved conversations",
   "resumeJustNow": "Just now",
   "resumeMinutesAgo": "{count} min ago",
-  "@resumeMinutesAgo": { "placeholders": { "count": { "type": "Object" } } },
+  "@resumeMinutesAgo": {
+    "placeholders": {
+      "count": {
+        "type": "Object"
+      }
+    }
+  },
   "resumeHoursAgo": "{count} hr ago",
-  "@resumeHoursAgo": { "placeholders": { "count": { "type": "Object" } } },
+  "@resumeHoursAgo": {
+    "placeholders": {
+      "count": {
+        "type": "Object"
+      }
+    }
+  },
   "resumeDaysAgo": "{count} d ago",
-  "@resumeDaysAgo": { "placeholders": { "count": { "type": "Object" } } },
+  "@resumeDaysAgo": {
+    "placeholders": {
+      "count": {
+        "type": "Object"
+      }
+    }
+  },
   "resumeSavedAtLabel": "Chat saved at {date}",
-  "@resumeSavedAtLabel": { "placeholders": { "date": { "type": "Object" } } },
+  "@resumeSavedAtLabel": {
+    "placeholders": {
+      "date": {
+        "type": "Object"
+      }
+    }
+  },
   "resumeNoSavedMessage": "No saved messages",
-
   "tokenUsageTitle": "Token usage history",
   "tokenUsageDeleteAllButton": "Delete all",
   "tokenUsageDeleteAllConfirmTitle": "Delete all history?",
@@ -452,19 +654,34 @@
   "tokenUsageEmptyMessage": "No usage history yet",
   "tokenUsageProviderLabel": "Provider: {provider} · {presetName}",
   "@tokenUsageProviderLabel": {
-    "placeholders": { "provider": { "type": "Object" }, "presetName": { "type": "Object" } }
+    "placeholders": {
+      "provider": {
+        "type": "Object"
+      },
+      "presetName": {
+        "type": "Object"
+      }
+    }
   },
   "tokenUsageBreakdown": "In {prompt} · Out {completion} · Total {total}",
   "@tokenUsageBreakdown": {
-    "placeholders": { "prompt": { "type": "Object" }, "completion": { "type": "Object" }, "total": { "type": "Object" } }
+    "placeholders": {
+      "prompt": {
+        "type": "Object"
+      },
+      "completion": {
+        "type": "Object"
+      },
+      "total": {
+        "type": "Object"
+      }
+    }
   },
-
   "startFreshDialogTitle": "Start this chat over?",
   "startFreshDialogDescription": "Saved chats can always be resumed later\nfrom \"Resume\"",
   "startFreshDialogSaveCheckbox": "Save the current chat",
   "startFreshFromHereDialogTitle": "Start over from here?",
   "startFreshFromHereDialogDescription": "The existing chat can always be resumed later\nfrom \"Resume\"",
-
   "systemPromptButtonLabel": "System prompt settings",
   "systemPromptWarning": "Please only edit this if truly necessary. Editing it incorrectly can make the AI's replies behave strangely.",
   "systemPromptPlaceholderHintTitle": "Available placeholders",
@@ -474,7 +691,6 @@
   "systemPromptResetConfirmContent": "Your current edits will be discarded and the default system prompt will be restored.",
   "systemPromptSavedMessage": "Saved.",
   "systemPromptResetDoneMessage": "Reset to default.",
-
   "snapshotSettingsTitle": "Snapshot settings",
   "snapshotSettingsDescription": "When you tap snapshot in a chat, the AI summarizes the current scene and generates an image using the endpoint set up below.",
   "snapshotSettingsProviderLabel": "Image generation endpoint",
@@ -484,7 +700,6 @@
   "snapshotSettingsModelNameHint": "e.g. google/gemini-2.5-flash-image",
   "snapshotSettingsSaveButton": "Save",
   "snapshotSettingsSavedMessage": "Saved.",
-
   "createTabAiGenerateButton": "Generate with AI",
   "plotAiGenerateTitle": "Generate plot with AI",
   "plotAiGeneratePresetLabel": "AI preset to use",
@@ -507,7 +722,6 @@
   "plotAiGeneratePromptEmptyMessage": "Describe what plot you want first.",
   "plotAiGenerateFailureMessage": "Failed to generate plot: {error}",
   "plotAiGenerateGeneratingMessage": "AI is generating the plot...",
-
   "lanSyncSectionTitle": "LAN sync",
   "lanSyncScreenTitle": "LAN sync",
   "lanSyncExportSectionTitle": "Export from this device",
@@ -530,20 +744,36 @@
   "lanSyncImportConfirmTitle": "Replace all data",
   "lanSyncImportConfirmContent": "This overwrites all data on this device with what's received. This can't be undone.",
   "lanSyncImportFailedMessage": "Import failed: {error}",
-
   "createTabSelectedCount": "{count} selected",
-  "@createTabSelectedCount": { "placeholders": { "count": { "type": "int" } } },
+  "@createTabSelectedCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "createTabDeleteSelectedConfirmTitle": "Delete plots",
   "createTabDeleteSelectedConfirmContent": "Delete the selected plots? This can't be undone.",
   "createTabExportPackageButton": "Export as package (.mzpack)",
   "createTabExportPackageSuccessMessage": "Exported {count} plots.",
-  "@createTabExportPackageSuccessMessage": { "placeholders": { "count": { "type": "int" } } },
+  "@createTabExportPackageSuccessMessage": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "createTabExportPackageFailureMessage": "Failed to export: {error}",
   "createTabImportFromPackageTitle": "Import from plot package (.mzpack)",
   "createTabImportFromPackageSubtitle": "Import multiple plots at once",
   "createTabImportPackageSuccessMessage": "Imported {count} plots.",
-  "@createTabImportPackageSuccessMessage": { "placeholders": { "count": { "type": "int" } } },
-
+  "@createTabImportPackageSuccessMessage": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "conversationTabTalkLabel": "Talk",
   "characterDetailTalkButton": "ZedTalk",
   "talkListEmpty": "No ZedTalk chats yet",
@@ -571,12 +801,30 @@
   "lorebookImportButtonTooltip": "Import (SillyTavern World Info / JanitorAI)",
   "lorebookExportButtonTooltip": "Export as SillyTavern World Info",
   "lorebookImportSuccessMessage": "Loaded {count} entries. Tap Save to actually apply them.",
-  "@lorebookImportSuccessMessage": { "placeholders": { "count": { "type": "Object" } } },
+  "@lorebookImportSuccessMessage": {
+    "placeholders": {
+      "count": {
+        "type": "Object"
+      }
+    }
+  },
   "lorebookImportFailureMessage": "Import failed: {error}",
-  "@lorebookImportFailureMessage": { "placeholders": { "error": { "type": "Object" } } },
+  "@lorebookImportFailureMessage": {
+    "placeholders": {
+      "error": {
+        "type": "Object"
+      }
+    }
+  },
   "lorebookExportSuccessMessage": "Exported as World Info JSON.",
   "lorebookExportFailureMessage": "Export failed: {error}",
-  "@lorebookExportFailureMessage": { "placeholders": { "error": { "type": "Object" } } },
+  "@lorebookExportFailureMessage": {
+    "placeholders": {
+      "error": {
+        "type": "Object"
+      }
+    }
+  },
   "createTabImportTargetSheetTitle": "Choose where to import into",
   "createTabImportTargetNewPlot": "Create as a new plot",
   "createTabImportLorebookTargetSheetTitle": "How should the lorebook be added?",
@@ -591,7 +839,6 @@
   "summarySettingsPresetDefaultOption": "Use the same preset as the chat",
   "summarySettingsSaveButton": "Save",
   "summarySettingsSavedMessage": "Saved.",
-
   "vnEditAppBarTitleCreate": "Create visual novel",
   "vnEditAppBarTitleEdit": "Edit visual novel",
   "vnEditSaveButtonCreate": "Create",
@@ -604,12 +851,24 @@
   "vnEditTitleFieldLabel": "Title",
   "vnEditTitleFieldHint": "Enter the plot's title",
   "vnEditCharCountLabel": "{count} chars",
-  "@vnEditCharCountLabel": { "placeholders": { "count": { "type": "int" } } },
+  "@vnEditCharCountLabel": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "vnEditWorldviewLabel": "Worldview",
   "vnEditWorldviewHint": "Write your own original worldview",
   "vnEditHashtagsLabel": "Hashtags",
   "vnEditHashtagAddButton": "Add {count}/10",
-  "@vnEditHashtagAddButton": { "placeholders": { "count": { "type": "int" } } },
+  "@vnEditHashtagAddButton": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "vnEditAddHashtagDialogTitle": "Add hashtag",
   "vnEditHashtagHint": "Enter without the #",
   "vnEditCharactersSectionTitle": "Characters",
@@ -644,7 +903,13 @@
   "vnEditSpritePlacementSectionTitle": "Character placement",
   "vnEditSpritePlacementPreviewEmptyMessage": "Add a character image to preview",
   "vnEditSpriteScaleLabel": "Scale {scale}x",
-  "@vnEditSpriteScaleLabel": { "placeholders": { "scale": { "type": "String" } } },
+  "@vnEditSpriteScaleLabel": {
+    "placeholders": {
+      "scale": {
+        "type": "String"
+      }
+    }
+  },
   "vnEditSpriteOffsetXLabel": "Horizontal position",
   "vnEditSpriteOffsetYLabel": "Vertical position",
   "vnEditExpressionSectionTitle": "Expression images (optional)",
@@ -668,7 +933,13 @@
   "vnEditIntroContentHint": "Enter the content",
   "vnEditDirectionCaptionHint": "Enter a short caption",
   "vnEditChoicesSectionTitle": "Choices {count}/4",
-  "@vnEditChoicesSectionTitle": { "placeholders": { "count": { "type": "int" } } },
+  "@vnEditChoicesSectionTitle": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "vnEditAddChoiceButton": "Add choice",
   "vnEditChoiceContentHint": "Enter the choice text",
   "vnEditUseDiceLabel": "Use dice",
@@ -689,7 +960,6 @@
   "vnEditAiAssistDescription": "The AI polishes the player's input and shows the playable character's image alongside it.",
   "vnEditDiceEventLabel": "Dice events",
   "vnEditDiceEventDescription": "At key moments, the player rolls the dice themselves.\nThe outcome decides success or failure.",
-
   "vnPlayAddPlayableCharacterCardTitle": "New playable\ncharacter",
   "vnPlayAiAssistTooltip": "Get AI input help",
   "vnPlayBackToChoicesButton": "Back to choices",
@@ -703,7 +973,22 @@
   "vnPlayDiceConfirmButton": "Confirm",
   "vnPlayDiceGoalLabel": "Goal",
   "vnPlayDiceResultDetail": "{roll} + {bonus} = {total} / Target {target}",
-  "@vnPlayDiceResultDetail": { "placeholders": { "roll": { "type": "int" }, "bonus": { "type": "int" }, "total": { "type": "int" }, "target": { "type": "int" } } },
+  "@vnPlayDiceResultDetail": {
+    "placeholders": {
+      "roll": {
+        "type": "int"
+      },
+      "bonus": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      },
+      "target": {
+        "type": "int"
+      }
+    }
+  },
   "vnPlayDiceResultFailure": "Failure...",
   "vnPlayDiceResultSuccess": "Success!",
   "vnPlayDiceRollButton": "Roll the dice of fate",
@@ -713,7 +998,13 @@
   "vnPlayEmptyStateMessage": "The story hasn't started yet",
   "vnPlayFreeInputHint": "Type an action or line...",
   "vnPlayGenerateFailureMessage": "Failed to generate the story: {error}",
-  "@vnPlayGenerateFailureMessage": { "placeholders": { "error": { "type": "Object" } } },
+  "@vnPlayGenerateFailureMessage": {
+    "placeholders": {
+      "error": {
+        "type": "Object"
+      }
+    }
+  },
   "vnPlayGeneratingIndicator": "Generating the story...",
   "vnPlayHistoryEmptyMessage": "No history yet",
   "vnPlayHistoryMenuItem": "View history",
@@ -744,7 +1035,6 @@
   "vnPlaySuggestionsEmptyMessage": "No choices to suggest",
   "vnPlaySuggestionsLoadingLabel": "Thinking of what happens next...",
   "vnPlayUntitledPlotTitle": "Untitled",
-
   "gamesHomeTitle": "Games",
   "gamesHomeChessTitle": "Chess",
   "gamesHomeChessSubtitle": "Play a game of chess against a character",
@@ -755,9 +1045,20 @@
   "gamesHomeLiarsBarTitle": "Liar's Bar",
   "gamesHomeLiarsBarSubtitle": "A bluffing card game where you drain the opponent's life",
   "gamesHomeRecordSummary": "{wins}W {losses}L {draws}D",
-  "@gamesHomeRecordSummary": { "placeholders": { "wins": { "type": "Object" }, "losses": { "type": "Object" }, "draws": { "type": "Object" } } },
+  "@gamesHomeRecordSummary": {
+    "placeholders": {
+      "wins": {
+        "type": "Object"
+      },
+      "losses": {
+        "type": "Object"
+      },
+      "draws": {
+        "type": "Object"
+      }
+    }
+  },
   "gamesHomeNoRecord": "No games played yet",
-
   "gameOpponentPickerTitle": "Choose an opponent",
   "gameOpponentPickerDifficultyLabel": "Difficulty",
   "gameOpponentPickerEmptyMessage": "No characters to choose from.\nCreate a character in a plot first",
@@ -765,7 +1066,6 @@
   "gameOpponentPickerUseLlmDescription": "When on, the AI preset (your default preset) decides the opponent's moves instead of the built-in algorithm. Falls back automatically if it fails.",
   "gameOpponentPickerSpeakEveryMoveLabel": "Comment on every move",
   "gameOpponentPickerSpeakEveryMoveDescription": "When on, the opponent says a short in-character line after every move.",
-
   "gameYouLabel": "You",
   "gameYourTurnLabel": "Your turn",
   "gameOpponentTurnLabel": "Opponent's turn",
@@ -776,23 +1076,19 @@
   "gameYouWinTitle": "You win!",
   "gameYouLoseTitle": "You lose",
   "gameDrawTitle": "Draw",
-
   "chessCheckLabel": "Check",
   "chessCheckmateMessage": "Checkmate",
   "chessStalemateMessage": "Stalemate, it's a draw",
   "chessPromotionTitle": "Choose a piece to promote to",
   "chessCapturedByYouLabel": "Captured by you",
   "chessCapturedByOpponentLabel": "Captured by opponent",
-
   "omokWinMessage": "Five in a row!",
-
   "unoYourHandLabel": "Your hand",
   "unoOpponentHandLabel": "Opponent's hand",
   "unoDrawPileTooltip": "Draw a card",
   "unoChooseColorTitle": "Choose a color",
   "unoUnoCalloutLabel": "UNO!",
   "unoCannotPlayMessage": "No playable card, drew one instead",
-
   "liarsBarTargetCardLabel": "This round's target card",
   "liarsBarYourHandLabel": "Your hand",
   "liarsBarSelectHint": "Choose 1 to 3 cards to play",
@@ -803,5 +1099,12 @@
   "liarsBarRevealBluffMessage": "It was a bluff",
   "liarsBarLifeLabel": "Life",
   "liarsBarOpponentClaimLabel": "Opponent played {count} card(s)",
-  "@liarsBarOpponentClaimLabel": { "placeholders": { "count": { "type": "Object" } } }
+  "@liarsBarOpponentClaimLabel": {
+    "placeholders": {
+      "count": {
+        "type": "Object"
+      }
+    }
+  },
+  "apiKeyGuideNanoGptReferralNote": "Sign up with this link for 5% off your charges; eligible usage earns the referrer 10% (5% on subscriptions)."
 }

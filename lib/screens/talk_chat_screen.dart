@@ -16,6 +16,7 @@ import '../data/repositories/plot_repository.dart';
 import '../data/repositories/talk_message_repository.dart';
 import '../data/repositories/talk_session_repository.dart';
 import '../l10n/app_localizations.dart';
+import '../widgets/formatted_message_text.dart';
 import '../widgets/local_avatar.dart';
 import 'conversation_profile_edit_screen.dart';
 import 'talk_character_picker_screen.dart';
@@ -1232,7 +1233,11 @@ class _TalkBubble extends StatelessWidget {
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
               decoration: BoxDecoration(color: bubbleColor, borderRadius: BorderRadius.circular(16)),
-              child: Text(text, style: TextStyle(color: PaletteScope.of(context).textPrimary, fontSize: 14.5, height: 1.35)),
+              child: FormattedMessageText(
+                text,
+                style: TextStyle(color: PaletteScope.of(context).textPrimary, fontSize: 14.5, height: 1.35),
+                italicAlpha: 0.75,
+              ),
             ),
         ],
       ),

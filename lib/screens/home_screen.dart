@@ -8,6 +8,7 @@ import '../l10n/app_localizations.dart';
 import 'character_detail_screen.dart';
 import 'conversation_tab.dart';
 import 'create_tab.dart';
+import 'explore_tab.dart';
 import 'games/games_home_screen.dart';
 import 'my_page_tab.dart';
 import 'vn_player_screen.dart';
@@ -28,6 +29,7 @@ class _HomeScreenState extends State<HomeScreen> {
 
   final _tabs = const [
     _HomeTab(),
+    ExploreTab(),
     ConversationTab(),
     CreateTab(),
     MyPageTab(),
@@ -61,6 +63,7 @@ class _HomeScreenState extends State<HomeScreen> {
       showUnselectedLabels: true,
       items: [
         BottomNavigationBarItem(icon: const Icon(Icons.home), label: l10n.navHome),
+        BottomNavigationBarItem(icon: const Icon(Icons.explore_outlined), label: l10n.navExplore),
         BottomNavigationBarItem(icon: const Icon(Icons.chat_bubble_outline), label: l10n.navChat),
         BottomNavigationBarItem(icon: const Icon(Icons.add_circle_outline), label: l10n.navCreate),
         BottomNavigationBarItem(icon: const Icon(Icons.person_outline), label: l10n.navMyPage),

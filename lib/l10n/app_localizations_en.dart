@@ -390,6 +390,118 @@ class AppLocalizationsEn extends AppLocalizations {
   String get navMyPage => 'My Page';
 
   @override
+  String get navExplore => 'Explore';
+
+  @override
+  String get exploreTitle => 'Explore';
+
+  @override
+  String get exploreChubSectionTitle => 'Chub AI';
+
+  @override
+  String get exploreChubSectionSubtitle =>
+      'Search the character card database and import instantly';
+
+  @override
+  String get exploreChubSearchHint => 'Enter a search term';
+
+  @override
+  String get exploreChubSearchEmpty => 'No results';
+
+  @override
+  String get exploreChubLoadMore => 'Load more';
+
+  @override
+  String get exploreChubCountryBlocked =>
+      'Chub AI blocks access from this region. You may need a VPN.';
+
+  @override
+  String get exploreChubStarsLabel => 'stars';
+
+  @override
+  String get exploreDatacatSectionTitle => 'Datacat';
+
+  @override
+  String get exploreDatacatSectionSubtitle =>
+      'Search 200K+ public character cards and import instantly';
+
+  @override
+  String get exploreWebCloneSectionTitle => 'Clone from the web';
+
+  @override
+  String get exploreWebCloneSectionSubtitle =>
+      'Import public text straight from JanitorAI and Zeta character pages';
+
+  @override
+  String get exploreWebCloneUnsupportedPlatform =>
+      'Web cloning is supported on Android and Windows.';
+
+  @override
+  String get exploreCloneJanitorSubtitle =>
+      'Clone public definitions from character pages';
+
+  @override
+  String get exploreCloneZetaTitle => 'Zeta';
+
+  @override
+  String get exploreCloneZetaSubtitle =>
+      'Clone public text from plot profile pages';
+
+  @override
+  String get exploreCloneFab => 'Clone';
+
+  @override
+  String get exploreCloneWindowsHint =>
+      'Open a character (plot) page in the webview window, then press \"Clone to MicroZed\".';
+
+  @override
+  String get exploreCloneWindowsButton => 'Clone to MicroZed';
+
+  @override
+  String get exploreCloneNotCharacterPage =>
+      'Open a character (plot) page to clone it.';
+
+  @override
+  String get exploreCloneJanitorHidden =>
+      'This bot hides its definition, so it can\'t be cloned.';
+
+  @override
+  String get exploreCloneJanitorLoginRequired =>
+      'Sign in to JanitorAI first — the definition is only visible when logged in.';
+
+  @override
+  String get exploreCloneZetaNoticeTitle => 'Before cloning';
+
+  @override
+  String get exploreCloneZetaNoticeBody =>
+      'The app can\'t reliably tell whether Zeta content is private. Please confirm the text is public before cloning.';
+
+  @override
+  String get exploreCloneZetaProceed => 'Continue cloning';
+
+  @override
+  String get exploreCloneFailed =>
+      'Couldn\'t find character data on this page.';
+
+  @override
+  String get exploreClonePreviewTitle => 'Clone preview';
+
+  @override
+  String get exploreClonePreviewNameLabel => 'Name';
+
+  @override
+  String get exploreClonePreviewCreatorLabel => 'Creator';
+
+  @override
+  String get exploreClonePreviewDescriptionLabel => 'Description';
+
+  @override
+  String get exploreClonePreviewCharactersLabel => 'Characters';
+
+  @override
+  String get exploreCloneImporting => 'Importing...';
+
+  @override
   String get commonNoSearchResults => 'No search results';
 
   @override
@@ -928,6 +1040,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get aiPresetModelNameHint => 'e.g. gpt-4o-mini, claude-sonnet-5';
 
   @override
+  String get aiPresetWalletWarning => 'Your wallet is screaming!';
+
+  @override
   String get aiPresetApiKeyLabel => 'API key';
 
   @override
@@ -964,6 +1079,10 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get apiKeyGuideAtlasCloudReferralNote =>
       'Sign up with this link for an extra \$5 in credit.';
+
+  @override
+  String get apiKeyGuideNanoGptDescription =>
+      'ChatGPT, Claude, Gemini and hundreds more AI models in one place. Pay as you go, stay private, and build with an OpenAI-compatible API.';
 
   @override
   String get aiPresetAdvancedSettingsTitle => 'Advanced settings';
@@ -2312,4 +2431,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String liarsBarOpponentClaimLabel(Object count) {
     return 'Opponent played $count card(s)';
   }
+
+  @override
+  String get apiKeyGuideNanoGptReferralNote =>
+      'Sign up with this link for 5% off your charges; eligible usage earns the referrer 10% (5% on subscriptions).';
 }

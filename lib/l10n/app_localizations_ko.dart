@@ -384,6 +384,111 @@ class AppLocalizationsKo extends AppLocalizations {
   String get navMyPage => '마이페이지';
 
   @override
+  String get navExplore => '탐색';
+
+  @override
+  String get exploreTitle => '탐색';
+
+  @override
+  String get exploreChubSectionTitle => 'Chub AI';
+
+  @override
+  String get exploreChubSectionSubtitle => '캐릭터 카드 데이터베이스를 검색해서 바로 가져와요';
+
+  @override
+  String get exploreChubSearchHint => '검색어를 입력하세요';
+
+  @override
+  String get exploreChubSearchEmpty => '검색 결과가 없어요';
+
+  @override
+  String get exploreChubLoadMore => '더 보기';
+
+  @override
+  String get exploreChubCountryBlocked =>
+      'Chub AI가 이 지역의 접근을 차단했어요. VPN이 필요할 수 있어요.';
+
+  @override
+  String get exploreChubStarsLabel => '별점';
+
+  @override
+  String get exploreDatacatSectionTitle => 'Datacat';
+
+  @override
+  String get exploreDatacatSectionSubtitle => '20만+ 공개 캐릭터 카드를 검색해서 바로 가져와요';
+
+  @override
+  String get exploreWebCloneSectionTitle => '웹에서 복제';
+
+  @override
+  String get exploreWebCloneSectionSubtitle =>
+      'JanitorAI·Zeta 캐릭터 페이지의 공개 텍스트를 그대로 가져와요';
+
+  @override
+  String get exploreWebCloneUnsupportedPlatform =>
+      '웹 복제는 Android와 Windows에서 지원해요.';
+
+  @override
+  String get exploreCloneJanitorSubtitle => '캐릭터 페이지에서 공개된 정의를 복제';
+
+  @override
+  String get exploreCloneZetaTitle => 'Zeta (제타)';
+
+  @override
+  String get exploreCloneZetaSubtitle => '플롯 프로필 페이지에서 공개 텍스트를 복제';
+
+  @override
+  String get exploreCloneFab => '복제';
+
+  @override
+  String get exploreCloneWindowsHint =>
+      '웹뷰 창에서 캐릭터(플롯) 페이지로 이동한 뒤 \'MicroZed로 복제\' 버튼을 누르세요.';
+
+  @override
+  String get exploreCloneWindowsButton => 'MicroZed로 복제';
+
+  @override
+  String get exploreCloneNotCharacterPage => '캐릭터(플롯) 상세 페이지에서 복제할 수 있어요.';
+
+  @override
+  String get exploreCloneJanitorHidden => '이 봇은 정의(프롬프트)를 비공개로 숨겨서 복제할 수 없어요.';
+
+  @override
+  String get exploreCloneJanitorLoginRequired =>
+      '정의를 보려면 JanitorAI 로그인이 필요해요. 웹뷰에서 먼저 로그인해 주세요.';
+
+  @override
+  String get exploreCloneZetaNoticeTitle => '복제 전 확인';
+
+  @override
+  String get exploreCloneZetaNoticeBody =>
+      '제타는 비공개 설정 여부를 앱이 확실하게 판단하기 어려워요. 이 내용이 공개된 텍스트인지 직접 확인한 뒤 복제해 주세요.';
+
+  @override
+  String get exploreCloneZetaProceed => '계속 복제';
+
+  @override
+  String get exploreCloneFailed => '페이지에서 캐릭터 데이터를 찾지 못했어요.';
+
+  @override
+  String get exploreClonePreviewTitle => '복제 미리보기';
+
+  @override
+  String get exploreClonePreviewNameLabel => '이름';
+
+  @override
+  String get exploreClonePreviewCreatorLabel => '제작자';
+
+  @override
+  String get exploreClonePreviewDescriptionLabel => '설명';
+
+  @override
+  String get exploreClonePreviewCharactersLabel => '캐릭터';
+
+  @override
+  String get exploreCloneImporting => '가져오는 중...';
+
+  @override
   String get commonNoSearchResults => '검색 결과가 없어요';
 
   @override
@@ -904,6 +1009,9 @@ class AppLocalizationsKo extends AppLocalizations {
   String get aiPresetModelNameHint => '예: gpt-4o-mini, claude-sonnet-5';
 
   @override
+  String get aiPresetWalletWarning => '당신의 지갑이 비명을 지릅니다!';
+
+  @override
   String get aiPresetApiKeyLabel => 'API 키';
 
   @override
@@ -938,6 +1046,10 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get apiKeyGuideAtlasCloudReferralNote => '이 링크로 가입하면 5달러를 추가로 충전해줘요.';
+
+  @override
+  String get apiKeyGuideNanoGptDescription =>
+      'ChatGPT·Claude·Gemini 등 수백 개 AI 모델을 한곳에서. 종량제로 쓰고, 프라이버시를 지키며, OpenAI 호환 API로 개발할 수 있어요.';
 
   @override
   String get aiPresetAdvancedSettingsTitle => '고급 설정';
@@ -2248,4 +2360,8 @@ class AppLocalizationsKo extends AppLocalizations {
   String liarsBarOpponentClaimLabel(Object count) {
     return '상대가 $count장을 냈어요';
   }
+
+  @override
+  String get apiKeyGuideNanoGptReferralNote =>
+      '이 링크로 가입하면 요금이 5% 할인돼요. (일반 라우팅 사용량은 추천인에게 10%, 구독은 5% 리베이트)';
 }

@@ -1,7 +1,6 @@
 {
   "@@locale": "ko",
   "appTitle": "Microzed",
-
   "commonCancel": "취소",
   "commonConfirm": "확인",
   "commonDelete": "삭제",
@@ -10,14 +9,12 @@
   "commonAdd": "추가",
   "commonClose": "닫기",
   "commonCopy": "복사",
-
   "settingsLanguage": "언어",
   "settingsLanguageDialogTitle": "언어 선택",
   "languageSystemDefault": "시스템 기본",
   "languageKorean": "한국어",
   "languageEnglish": "English",
   "languageJapanese": "日本語",
-
   "myPageTitle": "마이페이지",
   "myPageEditProfileButton": "대화 프로필 편집",
   "myPageAiPresetButton": "AI 프리셋 설정",
@@ -30,7 +27,11 @@
   "myPageExportSuccessMessage": "전체 데이터를 저장했어요.",
   "myPageExportFailureMessage": "저장에 실패했어요: {error}",
   "@myPageExportFailureMessage": {
-    "placeholders": { "error": { "type": "Object" } }
+    "placeholders": {
+      "error": {
+        "type": "Object"
+      }
+    }
   },
   "myPageImportDialogTitle": "전체 불러오기",
   "myPageImportDialogContent": "지금 앱에 있는 모든 플롯/캐릭터/대화/로어북/프리셋이 이 백업 내용으로 완전히 대체돼요.\n이 작업은 되돌릴 수 없어요. 계속할까요?",
@@ -38,20 +39,29 @@
   "myPageImportSuccessMessage": "복원 완료: 플롯 {plotCount}개, 대화 메시지 {chatMessageCount}개, 로어북 {lorebookCount}개",
   "@myPageImportSuccessMessage": {
     "placeholders": {
-      "plotCount": { "type": "Object" },
-      "chatMessageCount": { "type": "Object" },
-      "lorebookCount": { "type": "Object" }
+      "plotCount": {
+        "type": "Object"
+      },
+      "chatMessageCount": {
+        "type": "Object"
+      },
+      "lorebookCount": {
+        "type": "Object"
+      }
     }
   },
   "myPageImportFailureMessage": "불러오기에 실패했어요: {error}",
   "@myPageImportFailureMessage": {
-    "placeholders": { "error": { "type": "Object" } }
+    "placeholders": {
+      "error": {
+        "type": "Object"
+      }
+    }
   },
   "myPageLicensesButton": "오픈소스 라이선스",
   "myPageSourceCodeButton": "GitHub 저장소",
   "myPageSnapshotSettingsButton": "스냅샷 설정",
   "myPageLocalLlmButton": "로컬 LLM",
-
   "localLlmScreenTitle": "로컬 LLM",
   "localLlmScreenDescription": "인터넷 연결 없이 기기에서 직접 AI 모델을 돌려요. 응답 속도와 품질은 기기 사양과 모델 크기에 따라 달라져요.",
   "localLlmRecommendedSectionTitle": "추천 모델",
@@ -75,13 +85,20 @@
   "localLlmPresetDescription": "기기에 내장된 로컬 모델",
   "localLlmLoadSuccessMessage": "{modelName} 모델을 불러왔어요.",
   "@localLlmLoadSuccessMessage": {
-    "placeholders": { "modelName": { "type": "Object" } }
+    "placeholders": {
+      "modelName": {
+        "type": "Object"
+      }
+    }
   },
   "localLlmLoadFailureMessage": "모델을 불러오지 못했어요: {error}",
   "@localLlmLoadFailureMessage": {
-    "placeholders": { "error": { "type": "Object" } }
+    "placeholders": {
+      "error": {
+        "type": "Object"
+      }
+    }
   },
-
   "preferencesTitle": "환경설정",
   "preferencesImageDisplayModeLabel": "이미지 표시 방식",
   "preferencesImageDisplayModeDescription": "인트로/스냅샷 이미지를 채팅에서 어떻게 보여줄지 골라요.",
@@ -96,7 +113,13 @@
   "paletteAddButton": "프리셋 추가",
   "paletteDeleteConfirmTitle": "프리셋 삭제",
   "paletteDeleteConfirmContent": "'{name}' 프리셋을 삭제할까요? 이 작업은 되돌릴 수 없어요.",
-  "@paletteDeleteConfirmContent": { "placeholders": { "name": { "type": "String" } } },
+  "@paletteDeleteConfirmContent": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "paletteEditNewTitle": "프리셋 추가",
   "paletteEditEditTitle": "프리셋 편집",
   "paletteEditNameEmptyMessage": "프리셋 이름을 입력해주세요.",
@@ -123,14 +146,25 @@
   "colorPickerQuickPicksLabel": "빠른 선택",
   "preferencesVersionSectionTitle": "버전 정보",
   "preferencesCurrentVersionLabel": "현재 버전 {version}",
-  "@preferencesCurrentVersionLabel": { "placeholders": { "version": { "type": "String" } } },
+  "@preferencesCurrentVersionLabel": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
   "preferencesCheckUpdateButton": "업데이트 확인",
   "preferencesUpdateAvailableMessage": "새 버전 {version}이(가) 있어요.",
-  "@preferencesUpdateAvailableMessage": { "placeholders": { "version": { "type": "String" } } },
+  "@preferencesUpdateAvailableMessage": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
   "preferencesUpToDateMessage": "최신 버전을 사용하고 있어요.",
   "preferencesUpdateCheckFailedMessage": "업데이트 확인에 실패했어요.",
   "preferencesViewReleaseButton": "릴리스 보기",
-
   "preferencesDangerZoneTitle": "위험 구역",
   "preferencesResetAllDescription": "플롯/캐릭터/대화/로어북/프리셋/이미지 등 이 기기에 저장된 모든 데이터를 지우고 앱을 처음 설치했을 때 상태로 되돌려요. 다운로드해둔 로컬 LLM 모델 파일은 지우지 않아요. 이 작업은 되돌릴 수 없어요.",
   "preferencesResetAllButton": "전체 초기화",
@@ -138,39 +172,93 @@
   "preferencesResetConfirmWord": "초기화",
   "preferencesResetTypeToConfirm": "계속하려면 아래에 \"{word}\"를 입력해주세요.",
   "@preferencesResetTypeToConfirm": {
-    "placeholders": { "word": { "type": "Object" } }
+    "placeholders": {
+      "word": {
+        "type": "Object"
+      }
+    }
   },
   "preferencesResetSuccessMessage": "모든 데이터를 초기화했어요.",
   "preferencesResetFailureMessage": "초기화에 실패했어요: {error}",
   "@preferencesResetFailureMessage": {
-    "placeholders": { "error": { "type": "Object" } }
+    "placeholders": {
+      "error": {
+        "type": "Object"
+      }
+    }
   },
-
   "navHome": "홈",
   "navChat": "대화",
   "navCreate": "제작",
   "navMyPage": "마이페이지",
-
+  "navExplore": "탐색",
+  "exploreTitle": "탐색",
+  "exploreChubSectionTitle": "Chub AI",
+  "exploreChubSectionSubtitle": "캐릭터 카드 데이터베이스를 검색해서 바로 가져와요",
+  "exploreChubSearchHint": "검색어를 입력하세요",
+  "exploreChubSearchEmpty": "검색 결과가 없어요",
+  "exploreChubLoadMore": "더 보기",
+  "exploreChubCountryBlocked": "Chub AI가 이 지역의 접근을 차단했어요. VPN이 필요할 수 있어요.",
+  "exploreChubStarsLabel": "별점",
+  "exploreDatacatSectionTitle": "Datacat",
+  "exploreDatacatSectionSubtitle": "20만+ 공개 캐릭터 카드를 검색해서 바로 가져와요",
+  "exploreWebCloneSectionTitle": "웹에서 복제",
+  "exploreWebCloneSectionSubtitle": "JanitorAI·Zeta 캐릭터 페이지의 공개 텍스트를 그대로 가져와요",
+  "exploreWebCloneUnsupportedPlatform": "웹 복제는 Android와 Windows에서 지원해요.",
+  "exploreCloneJanitorSubtitle": "캐릭터 페이지에서 공개된 정의를 복제",
+  "exploreCloneZetaTitle": "Zeta (제타)",
+  "exploreCloneZetaSubtitle": "플롯 프로필 페이지에서 공개 텍스트를 복제",
+  "exploreCloneFab": "복제",
+  "exploreCloneWindowsHint": "웹뷰 창에서 캐릭터(플롯) 페이지로 이동한 뒤 'MicroZed로 복제' 버튼을 누르세요.",
+  "exploreCloneWindowsButton": "MicroZed로 복제",
+  "exploreCloneNotCharacterPage": "캐릭터(플롯) 상세 페이지에서 복제할 수 있어요.",
+  "exploreCloneJanitorHidden": "이 봇은 정의(프롬프트)를 비공개로 숨겨서 복제할 수 없어요.",
+  "exploreCloneJanitorLoginRequired": "정의를 보려면 JanitorAI 로그인이 필요해요. 웹뷰에서 먼저 로그인해 주세요.",
+  "exploreCloneZetaNoticeTitle": "복제 전 확인",
+  "exploreCloneZetaNoticeBody": "제타는 비공개 설정 여부를 앱이 확실하게 판단하기 어려워요. 이 내용이 공개된 텍스트인지 직접 확인한 뒤 복제해 주세요.",
+  "exploreCloneZetaProceed": "계속 복제",
+  "exploreCloneFailed": "페이지에서 캐릭터 데이터를 찾지 못했어요.",
+  "exploreClonePreviewTitle": "복제 미리보기",
+  "exploreClonePreviewNameLabel": "이름",
+  "exploreClonePreviewCreatorLabel": "제작자",
+  "exploreClonePreviewDescriptionLabel": "설명",
+  "exploreClonePreviewCharactersLabel": "캐릭터",
+  "exploreCloneImporting": "가져오는 중...",
   "commonNoSearchResults": "검색 결과가 없어요",
   "searchHintPlot": "플롯 제목, 소개, 해시태그 검색",
   "searchHintLorebook": "로어북 제목 검색",
   "totalCountLabel": "총 {count}개",
-  "@totalCountLabel": { "placeholders": { "count": { "type": "Object" } } },
+  "@totalCountLabel": {
+    "placeholders": {
+      "count": {
+        "type": "Object"
+      }
+    }
+  },
   "conversationCountLabel": "대화량 {count}",
-  "@conversationCountLabel": { "placeholders": { "count": { "type": "Object" } } },
-
+  "@conversationCountLabel": {
+    "placeholders": {
+      "count": {
+        "type": "Object"
+      }
+    }
+  },
   "homeTabFilterRecommended": "전체",
   "homeTabFilterGames": "게임",
   "homeNoPlotsYet": "아직 만든 플롯이 없어요",
-
   "conversationTabTitle": "대화",
   "conversationTabEmpty": "아직 진행 중인 대화가 없어요",
   "conversationTabSelectedCount": "{count}개 선택됨",
-  "@conversationTabSelectedCount": { "placeholders": { "count": { "type": "int" } } },
+  "@conversationTabSelectedCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "conversationTabDeleteConfirmTitle": "대화방 삭제",
   "conversationTabDeleteConfirmContent": "선택한 대화방을 삭제할까요? 되돌릴 수 없어요.",
   "conversationTilePlaceholder": "대화를 시작해보세요",
-
   "createTabPlotLabel": "플롯",
   "createTabLorebookLabel": "로어북",
   "createTabNoLorebooksYet": "아직 만든 로어북이 없어요",
@@ -178,7 +266,14 @@
   "createTabLorebookNote2": "• 로어북을 수정하거나 삭제하면 연결된 모든 플롯에 즉시 반영돼요. 변경하실 때 꼭 한 번 더 확인해주세요.",
   "lorebookTileStats": "대화량 {count} · 연결 플롯 {linked}",
   "@lorebookTileStats": {
-    "placeholders": { "count": { "type": "Object" }, "linked": { "type": "Object" } }
+    "placeholders": {
+      "count": {
+        "type": "Object"
+      },
+      "linked": {
+        "type": "Object"
+      }
+    }
   },
   "createTabImportButton": "불러오기",
   "createTabImportSheetTitle": "SillyTavern 카드 불러오기",
@@ -192,7 +287,13 @@
   "createTabImportConfirmButton": "가져오기",
   "createTabNoIntroWarning": "이 카드엔 오프닝 메시지가 없어서 인트로 탭을 비워뒀어요. \"인트로\" 탭에서 직접 작성해주세요.",
   "createTabImportFailureMessage": "불러오기에 실패했어요: {error}",
-  "@createTabImportFailureMessage": { "placeholders": { "error": { "type": "Object" } } },
+  "@createTabImportFailureMessage": {
+    "placeholders": {
+      "error": {
+        "type": "Object"
+      }
+    }
+  },
   "createTabCreateButton": "제작하기",
   "createTabPlotTypeFilterAll": "전체",
   "createTabPlotTypeFilterStoryChat": "스토리챗",
@@ -207,14 +308,19 @@
   "createTabDeleteLorebookConfirmContent": "연결된 모든 플롯에 즉시 반영돼요.",
   "createTabDeletePlotConfirmTitle": "플롯을 삭제할까요?",
   "createTabDeletePlotConfirmContent": "삭제한 플롯과 관련 대화는 되돌릴 수 없어요.",
-
   "chatDefaultUserName": "유저",
   "chatDefaultCharacterName": "캐릭터",
   "chatSelectPresetFirstMessage": "AI 프리셋을 먼저 선택해주세요",
   "chatReasoningInProgressLabel": "생각하는 중...",
   "chatGenerateFailureMessage": "AI 응답 생성에 실패했어요: {error}",
   "chatGeneratingIndicator": "답변 생성 중...",
-  "@chatGenerateFailureMessage": { "placeholders": { "error": { "type": "Object" } } },
+  "@chatGenerateFailureMessage": {
+    "placeholders": {
+      "error": {
+        "type": "Object"
+      }
+    }
+  },
   "chatReviseDialogTitle": "AI 수정",
   "chatReviseDialogHint": "어떻게 고칠지 알려주세요 (예: 더 짧게)",
   "chatReviseConfirmButton": "수정하기",
@@ -242,12 +348,23 @@
   "chatSuggestSheetTitle": "다음 대화 추천",
   "chatSuggestUseHint": "탭하면 입력창에 채워지고, 화살표를 누르면 바로 보내요.",
   "chatSuggestFailureMessage": "다음 대화 추천 생성에 실패했어요: {error}",
-  "@chatSuggestFailureMessage": { "placeholders": { "error": { "type": "Object" } } },
+  "@chatSuggestFailureMessage": {
+    "placeholders": {
+      "error": {
+        "type": "Object"
+      }
+    }
+  },
   "chatSuggestEmptyMessage": "추천할 만한 대화를 찾지 못했어요.",
   "chatSnapshotFailureMessage": "스냅샷 생성에 실패했어요: {error}",
-  "@chatSnapshotFailureMessage": { "placeholders": { "error": { "type": "Object" } } },
+  "@chatSnapshotFailureMessage": {
+    "placeholders": {
+      "error": {
+        "type": "Object"
+      }
+    }
+  },
   "chatSnapshotNotConfiguredMessage": "마이페이지 > 스냅샷 설정에서 이미지 생성 API 키를 먼저 등록해주세요.",
-
   "characterDetailExportMenuItem": "내보내기",
   "characterDetailContinueChatButton": "대화하기",
   "characterDetailCharacterSectionTitle": "캐릭터",
@@ -255,12 +372,17 @@
   "characterDetailIntroNarratorLabel": "내레이션",
   "characterDetailIntroUserLabel": "나",
   "characterDetailIntroImageLabel": "이미지",
-
   "plotEditTabPrompt": "프롬프트",
   "plotEditTabLorebook": "로어북",
   "plotEditTabAbout": "소개",
   "plotEditDefaultCharacterName": "캐릭터 {index}",
-  "@plotEditDefaultCharacterName": { "placeholders": { "index": { "type": "Object" } } },
+  "@plotEditDefaultCharacterName": {
+    "placeholders": {
+      "index": {
+        "type": "Object"
+      }
+    }
+  },
   "plotEditAppBarTitle": "플롯",
   "plotEditExportCardMenuItem": "SillyTavern 카드로 내보내기",
   "plotEditExportDataMenuItem": "전용 형식으로 내보내기 (전체 데이터)",
@@ -269,9 +391,21 @@
   "plotEditExportSuccessMessage": "SillyTavern 카드로 내보냈어요.",
   "plotEditExportDataSuccessMessage": "전용 형식(.mzplot)으로 내보냈어요.",
   "plotEditExportFailureMessage": "내보내기에 실패했어요: {error}",
-  "@plotEditExportFailureMessage": { "placeholders": { "error": { "type": "Object" } } },
+  "@plotEditExportFailureMessage": {
+    "placeholders": {
+      "error": {
+        "type": "Object"
+      }
+    }
+  },
   "plotEditCharCountLabel": "{count}자",
-  "@plotEditCharCountLabel": { "placeholders": { "count": { "type": "Object" } } },
+  "@plotEditCharCountLabel": {
+    "placeholders": {
+      "count": {
+        "type": "Object"
+      }
+    }
+  },
   "plotEditBasicSettingsTitle": "기본 설정",
   "plotEditTitleFieldLabel": "제목",
   "plotEditDescriptionFieldLabel": "설명",
@@ -284,12 +418,22 @@
   "plotEditLorebookConnectDescription": "로어북에 등록한 키워드가 언급될 때마다\n작성한 내용이 AI에게 전달돼요",
   "plotEditLorebookConnectButton": "로어북 연결 ({linked}개)",
   "@plotEditLorebookConnectButton": {
-    "placeholders": { "linked": { "type": "Object" } }
+    "placeholders": {
+      "linked": {
+        "type": "Object"
+      }
+    }
   },
   "plotEditIntroHintNarrator": "*상황을 설명해주세요*",
   "plotEditIntroHintUser": "유저 메시지를 입력해주세요",
   "plotEditIntroHintCharacter": "{name}의 대사를 입력해주세요",
-  "@plotEditIntroHintCharacter": { "placeholders": { "name": { "type": "Object" } } },
+  "@plotEditIntroHintCharacter": {
+    "placeholders": {
+      "name": {
+        "type": "Object"
+      }
+    }
+  },
   "plotEditEditContentDialogTitle": "내용 수정",
   "plotEditIntroSavePlotFirst": "플롯을 먼저 저장하면 인트로를 작성할 수 있어요.\n프롬프트 탭에서 제목/캐릭터를 입력하고 상단의 저장 버튼을 눌러주세요.",
   "plotEditIntroAiGenerateButton": "AI로 생성",
@@ -303,7 +447,11 @@
   "plotProfileUseGlobalNameLabel": "플레이하는 유저 이름 사용하기",
   "plotProfileUseGlobalNameDescription": "체크하면 마이페이지 기본 프로필 이름({name})을 그대로 가져와요",
   "@plotProfileUseGlobalNameDescription": {
-    "placeholders": { "name": { "type": "String" } }
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
   },
   "plotProfileShortIntroLabel": "짧은 소개",
   "plotProfileShortIntroDescription": "카드에 표시되는 한 줄 소개예요. AI에게는 전달되지 않아요.",
@@ -323,14 +471,18 @@
   "plotEditShortIntroHint": "제목과 함께 보일 짧은 소개를 입력해주세요",
   "plotEditHashtagsLabel": "해시태그",
   "plotEditHashtagAddButton": "추가 {count}/10",
-  "@plotEditHashtagAddButton": { "placeholders": { "count": { "type": "Object" } } },
+  "@plotEditHashtagAddButton": {
+    "placeholders": {
+      "count": {
+        "type": "Object"
+      }
+    }
+  },
   "plotEditAboutSectionTitle": "소개글",
   "plotEditAboutSectionDescription": "상세 페이지에 표시할 내용, 이미지를 추가해 주세요.\n이 내용은 AI에게 전달되지 않아요.",
   "plotEditAboutFieldHint": "상세 페이지에 표시할 내용을 써주세요.\n이 내용은 AI에게 전달되지 않아요.",
-
   "aiPresetScreenDescription": "대화에서 사용할 AI 프리셋을 만들고 관리하세요.",
   "aiPresetScreenAddButton": "프리셋 추가",
-
   "aiPresetEditTitleEdit": "프리셋 수정",
   "aiPresetEditTitleCreate": "프리셋 추가",
   "aiPresetNameHint": "예: 기본 스타일",
@@ -338,6 +490,7 @@
   "aiPresetBaseUrlHint": "예: https://api.openai.com/v1",
   "aiPresetModelNameLabel": "모델명",
   "aiPresetModelNameHint": "예: gpt-4o-mini, claude-sonnet-5",
+  "aiPresetWalletWarning": "당신의 지갑이 비명을 지릅니다!",
   "aiPresetApiKeyLabel": "API 키",
   "aiPresetApiKeyStorageNote": "기기에만 안전하게 저장돼요",
   "aiPresetApiKeyHint": "직접 발급받은 API 키를 입력해주세요",
@@ -349,6 +502,7 @@
   "apiKeyGuideFeatherlessReferralNote": "이 링크로 가입하면 첫 달 10달러 할인 혜택을 받아요.",
   "apiKeyGuideAtlasCloudDescription": "여러 모델을 종량제로 제공하는 서비스예요.",
   "apiKeyGuideAtlasCloudReferralNote": "이 링크로 가입하면 5달러를 추가로 충전해줘요.",
+  "apiKeyGuideNanoGptDescription": "ChatGPT·Claude·Gemini 등 수백 개 AI 모델을 한곳에서. 종량제로 쓰고, 프라이버시를 지키며, OpenAI 호환 API로 개발할 수 있어요.",
   "aiPresetAdvancedSettingsTitle": "고급 설정",
   "aiPresetAdvancedSettingsDescription": "전부 선택 사항이에요. 비워두면 요청에 포함하지 않아요.",
   "aiPresetTemperatureHint": "예: 1.0",
@@ -381,12 +535,15 @@
   "aiPresetOpenRouterExcludeChinaDescription": "알리바바 등 중국 소재 제공자는 라우팅에서 제외해요.",
   "aiPresetOpenRouterExcludeTrainingLabel": "데이터 학습 제공자 제외",
   "aiPresetOpenRouterExcludeTrainingDescription": "요청 데이터를 학습에 활용할 수 있는 제공자는 제외해요.",
-
   "lorebookConnectTitle": "로어북 연결",
   "lorebookConnectNoneButton": "연결 안 함",
   "lorebookConnectConfirmButton": "연결하기 ({count}개)",
   "@lorebookConnectConfirmButton": {
-    "placeholders": { "count": { "type": "Object" } }
+    "placeholders": {
+      "count": {
+        "type": "Object"
+      }
+    }
   },
   "lorebookDetailDeletedMessage": "삭제된 로어북이에요",
   "lorebookInfoTabLabel": "로어 정보",
@@ -403,7 +560,13 @@
   "lorebookEditEntriesSectionTitle": "항목",
   "lorebookEditAddEntryButton": "항목 추가",
   "lorebookEditEntryCardTitle": "항목 {index}",
-  "@lorebookEditEntryCardTitle": { "placeholders": { "index": { "type": "Object" } } },
+  "@lorebookEditEntryCardTitle": {
+    "placeholders": {
+      "index": {
+        "type": "Object"
+      }
+    }
+  },
   "lorebookEditEntryTitleHint": "제목을 입력하세요",
   "lorebookEditKeywordsLabel": "키워드",
   "lorebookEditKeywordsHint": "키워드를 쉼표(,)로 구분해서 입력해주세요.\n입력한 키워드가 언급되면 아래 작성한 내용이 AI에게 전달돼요.",
@@ -412,8 +575,13 @@
   "lorebookEditConnectPlotsTitle": "플롯을 연결해 주세요",
   "lorebookEditConnectPlotsDescription": "플롯을 연결하면 키워드가 언급될 때마다\n로어북의 세계관이 AI에게 전달돼요",
   "lorebookConnectButtonWithCount": "연결하기 ({count})",
-  "@lorebookConnectButtonWithCount": { "placeholders": { "count": { "type": "Object" } } },
-
+  "@lorebookConnectButtonWithCount": {
+    "placeholders": {
+      "count": {
+        "type": "Object"
+      }
+    }
+  },
   "profileEditNameDescription": "캐릭터가 날 이렇게 불러 거예요",
   "profileEditDescriptionLabel": "설명(선택)",
   "profileEditVnStandingImageLabel": "비주얼 노벨 스탠딩 이미지",
@@ -423,28 +591,62 @@
   "profileExportButton": "전용 형식으로 내보내기",
   "profileExportSuccessMessage": "대화 프로필을 내보냈어요.",
   "profileExportFailureMessage": "내보내기에 실패했어요: {error}",
-  "@profileExportFailureMessage": { "placeholders": { "error": { "type": "Object" } } },
+  "@profileExportFailureMessage": {
+    "placeholders": {
+      "error": {
+        "type": "Object"
+      }
+    }
+  },
   "profileImportButton": "전용 형식으로 가져오기",
   "profileImportSuccessMessage": "대화 프로필을 가져왔어요.",
   "profileImportFailureMessage": "가져오기에 실패했어요: {error}",
-  "@profileImportFailureMessage": { "placeholders": { "error": { "type": "Object" } } },
+  "@profileImportFailureMessage": {
+    "placeholders": {
+      "error": {
+        "type": "Object"
+      }
+    }
+  },
   "profileEditScopeSectionTitle": "적용 범위",
   "profileEditDefaultSectionTitle": "기본 대화 프로필",
   "profileEditApplyDefaultTitle": "새로운 대화 시작할 때 이 프로필 적용하기",
   "profileEditApplyDefaultDescription": "대화 중에 다른 프로필로 바꿀 수 있어요",
-
   "resumeNoSavedConversations": "저장된 대화가 없어요",
   "resumeJustNow": "방금 전",
   "resumeMinutesAgo": "{count}분 전",
-  "@resumeMinutesAgo": { "placeholders": { "count": { "type": "Object" } } },
+  "@resumeMinutesAgo": {
+    "placeholders": {
+      "count": {
+        "type": "Object"
+      }
+    }
+  },
   "resumeHoursAgo": "{count}시간 전",
-  "@resumeHoursAgo": { "placeholders": { "count": { "type": "Object" } } },
+  "@resumeHoursAgo": {
+    "placeholders": {
+      "count": {
+        "type": "Object"
+      }
+    }
+  },
   "resumeDaysAgo": "{count}일 전",
-  "@resumeDaysAgo": { "placeholders": { "count": { "type": "Object" } } },
+  "@resumeDaysAgo": {
+    "placeholders": {
+      "count": {
+        "type": "Object"
+      }
+    }
+  },
   "resumeSavedAtLabel": "{date}에 저장된 대화",
-  "@resumeSavedAtLabel": { "placeholders": { "date": { "type": "Object" } } },
+  "@resumeSavedAtLabel": {
+    "placeholders": {
+      "date": {
+        "type": "Object"
+      }
+    }
+  },
   "resumeNoSavedMessage": "저장된 메시지가 없어요",
-
   "tokenUsageTitle": "토큰 사용 내역",
   "tokenUsageDeleteAllButton": "전체 삭제",
   "tokenUsageDeleteAllConfirmTitle": "내역을 전부 삭제할까요?",
@@ -452,19 +654,34 @@
   "tokenUsageEmptyMessage": "아직 사용 내역이 없어요",
   "tokenUsageProviderLabel": "제공자: {provider} · {presetName}",
   "@tokenUsageProviderLabel": {
-    "placeholders": { "provider": { "type": "Object" }, "presetName": { "type": "Object" } }
+    "placeholders": {
+      "provider": {
+        "type": "Object"
+      },
+      "presetName": {
+        "type": "Object"
+      }
+    }
   },
   "tokenUsageBreakdown": "입력 {prompt} · 출력 {completion} · 합계 {total}",
   "@tokenUsageBreakdown": {
-    "placeholders": { "prompt": { "type": "Object" }, "completion": { "type": "Object" }, "total": { "type": "Object" } }
+    "placeholders": {
+      "prompt": {
+        "type": "Object"
+      },
+      "completion": {
+        "type": "Object"
+      },
+      "total": {
+        "type": "Object"
+      }
+    }
   },
-
   "startFreshDialogTitle": "대화를 새로 시작할까요?",
   "startFreshDialogDescription": "저장한 대화는 '이어하기'에서\n언제든 다시 할 수 있어요",
   "startFreshDialogSaveCheckbox": "현재 대화 저장하기",
   "startFreshFromHereDialogTitle": "여기서부터 새로 시작할까요?",
   "startFreshFromHereDialogDescription": "기존 대화는 '이어하기'에서\n언제든 다시 할 수 있어요",
-
   "systemPromptButtonLabel": "시스템 프롬프트 설정",
   "systemPromptWarning": "꼭 필요한 경우에만 수정해 주세요. 잘못 수정하면 AI 응답이 이상해질 수 있어요.",
   "systemPromptPlaceholderHintTitle": "사용 가능한 자리표시자",
@@ -474,7 +691,6 @@
   "systemPromptResetConfirmContent": "지금 수정한 내용은 사라지고 기본 시스템 프롬프트로 돌아가요.",
   "systemPromptSavedMessage": "저장했어요.",
   "systemPromptResetDoneMessage": "기본값으로 되돌렸어요.",
-
   "snapshotSettingsTitle": "스냅샷 설정",
   "snapshotSettingsDescription": "채팅에서 스냅샷을 누르면 지금 상황을 AI가 요약해서, 아래 설정한 엔드포인트로 이미지를 생성해요.",
   "snapshotSettingsProviderLabel": "이미지 생성 엔드포인트",
@@ -484,7 +700,6 @@
   "snapshotSettingsModelNameHint": "예: google/gemini-2.5-flash-image",
   "snapshotSettingsSaveButton": "저장하기",
   "snapshotSettingsSavedMessage": "저장했어요.",
-
   "createTabAiGenerateButton": "AI로 생성",
   "plotAiGenerateTitle": "AI로 플롯 생성",
   "plotAiGeneratePresetLabel": "사용할 AI 프리셋",
@@ -507,7 +722,6 @@
   "plotAiGeneratePromptEmptyMessage": "어떤 플롯을 만들지 먼저 설명해주세요.",
   "plotAiGenerateFailureMessage": "플롯 생성에 실패했어요: {error}",
   "plotAiGenerateGeneratingMessage": "AI가 플롯을 만들고 있어요...",
-
   "lanSyncSectionTitle": "LAN 동기화",
   "lanSyncScreenTitle": "LAN 동기화",
   "lanSyncExportSectionTitle": "이 기기에서 내보내기",
@@ -530,20 +744,36 @@
   "lanSyncImportConfirmTitle": "전체 데이터 교체",
   "lanSyncImportConfirmContent": "받아온 데이터로 이 기기의 전체 데이터를 덮어써요. 되돌릴 수 없어요.",
   "lanSyncImportFailedMessage": "가져오기에 실패했어요: {error}",
-
   "createTabSelectedCount": "{count}개 선택됨",
-  "@createTabSelectedCount": { "placeholders": { "count": { "type": "int" } } },
+  "@createTabSelectedCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "createTabDeleteSelectedConfirmTitle": "플롯 삭제",
   "createTabDeleteSelectedConfirmContent": "선택한 플롯을 삭제할까요? 되돌릴 수 없어요.",
   "createTabExportPackageButton": "패키지로 내보내기(.mzpack)",
   "createTabExportPackageSuccessMessage": "{count}개 플롯을 내보냈어요.",
-  "@createTabExportPackageSuccessMessage": { "placeholders": { "count": { "type": "int" } } },
+  "@createTabExportPackageSuccessMessage": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "createTabExportPackageFailureMessage": "내보내기에 실패했어요: {error}",
   "createTabImportFromPackageTitle": "플롯 패키지에서 가져오기(.mzpack)",
   "createTabImportFromPackageSubtitle": "여러 플롯을 한 번에 불러와요",
   "createTabImportPackageSuccessMessage": "{count}개 플롯을 가져왔어요.",
-  "@createTabImportPackageSuccessMessage": { "placeholders": { "count": { "type": "int" } } },
-
+  "@createTabImportPackageSuccessMessage": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "conversationTabTalkLabel": "톡",
   "characterDetailTalkButton": "ZedTalk",
   "talkListEmpty": "아직 톡한 캐릭터가 없어요",
@@ -571,12 +801,30 @@
   "lorebookImportButtonTooltip": "가져오기 (SillyTavern World Info / JanitorAI)",
   "lorebookExportButtonTooltip": "SillyTavern World Info로 내보내기",
   "lorebookImportSuccessMessage": "{count}개 항목을 불러왔어요. 저장을 눌러야 실제로 반영돼요.",
-  "@lorebookImportSuccessMessage": { "placeholders": { "count": { "type": "Object" } } },
+  "@lorebookImportSuccessMessage": {
+    "placeholders": {
+      "count": {
+        "type": "Object"
+      }
+    }
+  },
   "lorebookImportFailureMessage": "가져오기에 실패했어요: {error}",
-  "@lorebookImportFailureMessage": { "placeholders": { "error": { "type": "Object" } } },
+  "@lorebookImportFailureMessage": {
+    "placeholders": {
+      "error": {
+        "type": "Object"
+      }
+    }
+  },
   "lorebookExportSuccessMessage": "World Info JSON으로 내보냈어요.",
   "lorebookExportFailureMessage": "내보내기에 실패했어요: {error}",
-  "@lorebookExportFailureMessage": { "placeholders": { "error": { "type": "Object" } } },
+  "@lorebookExportFailureMessage": {
+    "placeholders": {
+      "error": {
+        "type": "Object"
+      }
+    }
+  },
   "createTabImportTargetSheetTitle": "가져올 위치를 선택하세요",
   "createTabImportTargetNewPlot": "새 플롯으로 만들기",
   "createTabImportLorebookTargetSheetTitle": "로어북을 어떻게 추가할까요?",
@@ -591,7 +839,6 @@
   "summarySettingsPresetDefaultOption": "채팅과 동일한 프리셋 사용",
   "summarySettingsSaveButton": "저장",
   "summarySettingsSavedMessage": "저장했어요.",
-
   "vnEditAppBarTitleCreate": "비주얼 노벨 만들기",
   "vnEditAppBarTitleEdit": "비주얼 노벨 편집",
   "vnEditSaveButtonCreate": "제작",
@@ -604,12 +851,24 @@
   "vnEditTitleFieldLabel": "제목",
   "vnEditTitleFieldHint": "플롯의 제목을 입력해주세요",
   "vnEditCharCountLabel": "{count}자",
-  "@vnEditCharCountLabel": { "placeholders": { "count": { "type": "int" } } },
+  "@vnEditCharCountLabel": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "vnEditWorldviewLabel": "세계관",
   "vnEditWorldviewHint": "나만의 독창적인 세계관을 직접 써주세요",
   "vnEditHashtagsLabel": "해시태그",
   "vnEditHashtagAddButton": "추가 {count}/10",
-  "@vnEditHashtagAddButton": { "placeholders": { "count": { "type": "int" } } },
+  "@vnEditHashtagAddButton": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "vnEditAddHashtagDialogTitle": "해시태그 추가",
   "vnEditHashtagHint": "# 없이 입력해주세요",
   "vnEditCharactersSectionTitle": "등장인물",
@@ -644,7 +903,13 @@
   "vnEditSpritePlacementSectionTitle": "인물 배치",
   "vnEditSpritePlacementPreviewEmptyMessage": "인물 이미지를 추가하면 미리볼 수 있어요",
   "vnEditSpriteScaleLabel": "크기 배율 {scale}x",
-  "@vnEditSpriteScaleLabel": { "placeholders": { "scale": { "type": "String" } } },
+  "@vnEditSpriteScaleLabel": {
+    "placeholders": {
+      "scale": {
+        "type": "String"
+      }
+    }
+  },
   "vnEditSpriteOffsetXLabel": "가로 위치",
   "vnEditSpriteOffsetYLabel": "세로 위치",
   "vnEditExpressionSectionTitle": "표정 이미지 (선택)",
@@ -668,7 +933,13 @@
   "vnEditIntroContentHint": "내용을 입력해주세요",
   "vnEditDirectionCaptionHint": "짧은 연출 문구를 입력해주세요",
   "vnEditChoicesSectionTitle": "선택지 {count}/4",
-  "@vnEditChoicesSectionTitle": { "placeholders": { "count": { "type": "int" } } },
+  "@vnEditChoicesSectionTitle": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "vnEditAddChoiceButton": "선택지 추가",
   "vnEditChoiceContentHint": "선택지 내용을 입력해주세요",
   "vnEditUseDiceLabel": "주사위 사용",
@@ -689,7 +960,6 @@
   "vnEditAiAssistDescription": "AI가 플레이어의 입력을 다듬어 주고, 플레이어블 캐릭터 이미지를 함께 표시해요.",
   "vnEditDiceEventLabel": "주사위 이벤트",
   "vnEditDiceEventDescription": "중요한 순간에 플레이어가 직접 주사위를 굴려요.\n결과에 따라 성공 여부가 결정돼요.",
-
   "vnPlayAddPlayableCharacterCardTitle": "새 플레이어블\n캐릭터",
   "vnPlayAiAssistTooltip": "AI 입력 도움받기",
   "vnPlayBackToChoicesButton": "선택지로 돌아가기",
@@ -703,7 +973,22 @@
   "vnPlayDiceConfirmButton": "확인",
   "vnPlayDiceGoalLabel": "목표",
   "vnPlayDiceResultDetail": "{roll} + {bonus} = {total} / 목표 {target}",
-  "@vnPlayDiceResultDetail": { "placeholders": { "roll": { "type": "int" }, "bonus": { "type": "int" }, "total": { "type": "int" }, "target": { "type": "int" } } },
+  "@vnPlayDiceResultDetail": {
+    "placeholders": {
+      "roll": {
+        "type": "int"
+      },
+      "bonus": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      },
+      "target": {
+        "type": "int"
+      }
+    }
+  },
   "vnPlayDiceResultFailure": "실패...",
   "vnPlayDiceResultSuccess": "성공!",
   "vnPlayDiceRollButton": "운명의 주사위를 던진다",
@@ -713,7 +998,13 @@
   "vnPlayEmptyStateMessage": "아직 이야기가 시작되지 않았어요",
   "vnPlayFreeInputHint": "행동이나 대사를 입력하세요...",
   "vnPlayGenerateFailureMessage": "이야기를 만드는 데 실패했어요: {error}",
-  "@vnPlayGenerateFailureMessage": { "placeholders": { "error": { "type": "Object" } } },
+  "@vnPlayGenerateFailureMessage": {
+    "placeholders": {
+      "error": {
+        "type": "Object"
+      }
+    }
+  },
   "vnPlayGeneratingIndicator": "이야기를 만드는 중...",
   "vnPlayHistoryEmptyMessage": "아직 대화 기록이 없어요",
   "vnPlayHistoryMenuItem": "히스토리 보기",
@@ -744,7 +1035,6 @@
   "vnPlaySuggestionsEmptyMessage": "제안할 선택지가 없어요",
   "vnPlaySuggestionsLoadingLabel": "다음 행동을 생각하는 중...",
   "vnPlayUntitledPlotTitle": "제목 없음",
-
   "gamesHomeTitle": "게임",
   "gamesHomeChessTitle": "체스",
   "gamesHomeChessSubtitle": "캐릭터와 겨루는 체스 한 판",
@@ -755,9 +1045,20 @@
   "gamesHomeLiarsBarTitle": "라이어스 바",
   "gamesHomeLiarsBarSubtitle": "블러핑으로 상대의 생명을 뺏는 카드 게임",
   "gamesHomeRecordSummary": "{wins}승 {losses}패 {draws}무",
-  "@gamesHomeRecordSummary": { "placeholders": { "wins": { "type": "Object" }, "losses": { "type": "Object" }, "draws": { "type": "Object" } } },
+  "@gamesHomeRecordSummary": {
+    "placeholders": {
+      "wins": {
+        "type": "Object"
+      },
+      "losses": {
+        "type": "Object"
+      },
+      "draws": {
+        "type": "Object"
+      }
+    }
+  },
   "gamesHomeNoRecord": "아직 플레이 기록이 없어요",
-
   "gameOpponentPickerTitle": "상대 캐릭터 선택",
   "gameOpponentPickerDifficultyLabel": "난이도",
   "gameOpponentPickerEmptyMessage": "선택할 수 있는 캐릭터가 없어요.\n먼저 플롯에서 캐릭터를 만들어주세요",
@@ -765,7 +1066,6 @@
   "gameOpponentPickerUseLlmDescription": "켜면 CPU 알고리즘 대신 AI 프리셋(마이페이지 기본 프리셋)이 상대의 수를 판단해요. 실패하면 자동으로 기존 방식으로 진행돼요.",
   "gameOpponentPickerSpeakEveryMoveLabel": "매 수마다 대사",
   "gameOpponentPickerSpeakEveryMoveDescription": "켜면 상대가 수를 둘 때마다 캐릭터 성격에 맞는 짧은 대사를 말해요.",
-
   "gameYouLabel": "나",
   "gameYourTurnLabel": "내 차례",
   "gameOpponentTurnLabel": "상대 차례",
@@ -776,23 +1076,19 @@
   "gameYouWinTitle": "승리!",
   "gameYouLoseTitle": "패배",
   "gameDrawTitle": "무승부",
-
   "chessCheckLabel": "체크",
   "chessCheckmateMessage": "체크메이트예요",
   "chessStalemateMessage": "스테일메이트, 무승부예요",
   "chessPromotionTitle": "승진시킬 기물을 고르세요",
   "chessCapturedByYouLabel": "내가 잡은 기물",
   "chessCapturedByOpponentLabel": "상대가 잡은 기물",
-
   "omokWinMessage": "5개를 이었어요!",
-
   "unoYourHandLabel": "내 손패",
   "unoOpponentHandLabel": "상대 손패",
   "unoDrawPileTooltip": "카드 뽑기",
   "unoChooseColorTitle": "낼 색상을 고르세요",
   "unoUnoCalloutLabel": "UNO!",
   "unoCannotPlayMessage": "낼 수 있는 카드가 없어서 한 장 뽑았어요",
-
   "liarsBarTargetCardLabel": "이번 라운드 목표 카드",
   "liarsBarYourHandLabel": "내 손패",
   "liarsBarSelectHint": "낼 카드를 1~3장 골라주세요",
@@ -803,6 +1099,12 @@
   "liarsBarRevealBluffMessage": "블러핑이었어요",
   "liarsBarLifeLabel": "생명",
   "liarsBarOpponentClaimLabel": "상대가 {count}장을 냈어요",
-  "@liarsBarOpponentClaimLabel": { "placeholders": { "count": { "type": "Object" } } }
-
+  "@liarsBarOpponentClaimLabel": {
+    "placeholders": {
+      "count": {
+        "type": "Object"
+      }
+    }
+  },
+  "apiKeyGuideNanoGptReferralNote": "이 링크로 가입하면 요금이 5% 할인돼요. (일반 라우팅 사용량은 추천인에게 10%, 구독은 5% 리베이트)"
 }

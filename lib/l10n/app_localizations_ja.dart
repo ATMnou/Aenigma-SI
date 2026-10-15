@@ -384,6 +384,111 @@ class AppLocalizationsJa extends AppLocalizations {
   String get navMyPage => 'マイページ';
 
   @override
+  String get navExplore => '探検';
+
+  @override
+  String get exploreTitle => '探検';
+
+  @override
+  String get exploreChubSectionTitle => 'Chub AI';
+
+  @override
+  String get exploreChubSectionSubtitle => 'キャラカードデータベースを検索してすぐ取り込めます';
+
+  @override
+  String get exploreChubSearchHint => '検索ワードを入力';
+
+  @override
+  String get exploreChubSearchEmpty => '検索結果がありません';
+
+  @override
+  String get exploreChubLoadMore => 'もっと見る';
+
+  @override
+  String get exploreChubCountryBlocked =>
+      'Chub AIがこの地域からのアクセスをブロックしています。VPNが必要な場合があります。';
+
+  @override
+  String get exploreChubStarsLabel => 'スター';
+
+  @override
+  String get exploreDatacatSectionTitle => 'Datacat';
+
+  @override
+  String get exploreDatacatSectionSubtitle => '20万以上の公開キャラカードを検索してすぐ取り込めます';
+
+  @override
+  String get exploreWebCloneSectionTitle => 'Webから複製';
+
+  @override
+  String get exploreWebCloneSectionSubtitle =>
+      'JanitorAI・Zetaのキャラページの公開テキストをそのまま取得します';
+
+  @override
+  String get exploreWebCloneUnsupportedPlatform =>
+      'Web複製はAndroidとWindowsで対応しています。';
+
+  @override
+  String get exploreCloneJanitorSubtitle => 'キャラページの公開定義を複製';
+
+  @override
+  String get exploreCloneZetaTitle => 'Zeta（ゼタ）';
+
+  @override
+  String get exploreCloneZetaSubtitle => 'プロットプロフィールページの公開テキストを複製';
+
+  @override
+  String get exploreCloneFab => '複製';
+
+  @override
+  String get exploreCloneWindowsHint =>
+      'Webビュー窓でキャラ（プロット）ページに移動し、「MicroZedに複製」ボタンを押してください。';
+
+  @override
+  String get exploreCloneWindowsButton => 'MicroZedに複製';
+
+  @override
+  String get exploreCloneNotCharacterPage => 'キャラ（プロット）ページで複製できます。';
+
+  @override
+  String get exploreCloneJanitorHidden => 'このボットは定義を非公開にしているため複製できません。';
+
+  @override
+  String get exploreCloneJanitorLoginRequired =>
+      '定義を見るにはJanitorAIへのログインが必要です。先にログインしてください。';
+
+  @override
+  String get exploreCloneZetaNoticeTitle => '複製前の確認';
+
+  @override
+  String get exploreCloneZetaNoticeBody =>
+      'Zetaが非公開設定かどうかをアプリが正確に判断するのは難しいです。公開テキストか直接確認してから複製してください。';
+
+  @override
+  String get exploreCloneZetaProceed => '続けて複製';
+
+  @override
+  String get exploreCloneFailed => 'ページからキャラデータを見つけられませんでした。';
+
+  @override
+  String get exploreClonePreviewTitle => '複製プレビュー';
+
+  @override
+  String get exploreClonePreviewNameLabel => '名前';
+
+  @override
+  String get exploreClonePreviewCreatorLabel => '作者';
+
+  @override
+  String get exploreClonePreviewDescriptionLabel => '説明';
+
+  @override
+  String get exploreClonePreviewCharactersLabel => 'キャラ';
+
+  @override
+  String get exploreCloneImporting => '取り込み中...';
+
+  @override
   String get commonNoSearchResults => '検索結果がありません';
 
   @override
@@ -904,6 +1009,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get aiPresetModelNameHint => '例: gpt-4o-mini, claude-sonnet-5';
 
   @override
+  String get aiPresetWalletWarning => 'あなたの財布が悲鳴を上げています！';
+
+  @override
   String get aiPresetApiKeyLabel => 'APIキー';
 
   @override
@@ -937,6 +1045,10 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get apiKeyGuideAtlasCloudReferralNote => 'このリンクから登録すると5ドル追加チャージされます。';
+
+  @override
+  String get apiKeyGuideNanoGptDescription =>
+      'ChatGPT・Claude・Geminiなど数百のAIモデルをひとつに。従量課金で使い、プライバシーを守り、OpenAI互換APIで開発できます。';
 
   @override
   String get aiPresetAdvancedSettingsTitle => '詳細設定';
@@ -2243,4 +2355,8 @@ class AppLocalizationsJa extends AppLocalizations {
   String liarsBarOpponentClaimLabel(Object count) {
     return '相手が$count枚出しました';
   }
+
+  @override
+  String get apiKeyGuideNanoGptReferralNote =>
+      'このリンクから登録すると料金が5%割引になります（通常ルーティング利用は紹介者に10%、サブスクは5%還元）。';
 }

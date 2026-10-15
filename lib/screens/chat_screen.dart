@@ -23,6 +23,7 @@ import '../data/repositories/plot_conversation_profile_repository.dart';
 import '../data/repositories/plot_repository.dart';
 import '../l10n/app_localizations.dart';
 import '../main.dart';
+import '../widgets/formatted_message_text.dart';
 import '../widgets/local_avatar.dart';
 import '../widgets/start_fresh_dialog.dart';
 import '../widgets/start_fresh_from_here_dialog.dart';
@@ -1680,41 +1681,6 @@ class _SheetActionTile extends StatelessWidget {
   }
 }
 
-final _actionTextPattern = RegExp(r'\*([^*]+)\*');
-
-/// `*지문/행동*` 구간을 이탤릭으로, 나머지는 기본 스타일로 렌더링한다.
-class _FormattedMessageText extends StatelessWidget {
-  const _FormattedMessageText(this.content, {required this.style});
-
-  final String content;
-  final TextStyle style;
-
-  @override
-  Widget build(BuildContext context) {
-    final spans = <TextSpan>[];
-    var last = 0;
-    for (final match in _actionTextPattern.allMatches(content)) {
-      if (match.start > last) {
-        spans.add(TextSpan(text: content.substring(last, match.start)));
-      }
-      spans.add(
-        TextSpan(
-          text: match.group(1),
-          style: style.copyWith(
-            fontStyle: FontStyle.italic,
-            color: style.color?.withValues(alpha: 0.7),
-          ),
-        ),
-      );
-      last = match.end;
-    }
-    if (last < content.length) {
-      spans.add(TextSpan(text: content.substring(last)));
-    }
-    return Text.rich(TextSpan(style: style, children: spans));
-  }
-}
-
 class _CharacterMessage extends StatelessWidget {
   const _CharacterMessage({
     required this.characterName,
@@ -1751,7 +1717,7 @@ class _CharacterMessage extends StatelessWidget {
                   color: PaletteScope.of(context).surfaceAlt,
                   borderRadius: BorderRadius.circular(16),
                 ),
-                child: _FormattedMessageText(
+                child: FormattedMessageText(
                   message,
                   style: TextStyle(color: PaletteScope.of(context).textPrimary, fontSize: 15),
                 ),
@@ -1834,7 +1800,7 @@ class _NarratorLine extends StatelessWidget {
         Icon(Icons.reorder, color: PaletteScope.of(context).textMuted, size: 16),
         const SizedBox(width: 6),
         Expanded(
-          child: _FormattedMessageText(
+          child: FormattedMessageText(
             text,
             style: TextStyle(color: PaletteScope.of(context).textMuted, fontSize: 14),
           ),
@@ -1943,7 +1909,7 @@ class _UserMessage extends StatelessWidget {
                     color: PaletteScope.of(context).primary,
                     borderRadius: BorderRadius.circular(16),
                   ),
-                  child: _FormattedMessageText(
+                  child: FormattedMessageText(
                     message,
                     style: TextStyle(color: PaletteScope.of(context).textPrimary, fontSize: 15),
                   ),

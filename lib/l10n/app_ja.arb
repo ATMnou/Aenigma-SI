@@ -1,7 +1,6 @@
 {
   "@@locale": "ja",
   "appTitle": "Microzed",
-
   "commonCancel": "キャンセル",
   "commonConfirm": "確認",
   "commonDelete": "削除",
@@ -10,14 +9,12 @@
   "commonAdd": "追加",
   "commonClose": "閉じる",
   "commonCopy": "コピー",
-
   "settingsLanguage": "言語",
   "settingsLanguageDialogTitle": "言語を選択",
   "languageSystemDefault": "システム既定",
   "languageKorean": "한국어",
   "languageEnglish": "English",
   "languageJapanese": "日本語",
-
   "myPageTitle": "マイページ",
   "myPageEditProfileButton": "会話プロフィール編集",
   "myPageAiPresetButton": "AIプリセット設定",
@@ -30,7 +27,11 @@
   "myPageExportSuccessMessage": "すべてのデータを保存しました。",
   "myPageExportFailureMessage": "保存に失敗しました: {error}",
   "@myPageExportFailureMessage": {
-    "placeholders": { "error": { "type": "Object" } }
+    "placeholders": {
+      "error": {
+        "type": "Object"
+      }
+    }
   },
   "myPageImportDialogTitle": "すべて読み込み",
   "myPageImportDialogContent": "現在アプリ内にあるすべてのプロット・キャラクター・会話・ロアブック・プリセットが、このバックアップ内容で完全に置き換えられます。\nこの操作は元に戻せません。続けますか?",
@@ -38,20 +39,29 @@
   "myPageImportSuccessMessage": "復元完了: プロット{plotCount}件、会話メッセージ{chatMessageCount}件、ロアブック{lorebookCount}件",
   "@myPageImportSuccessMessage": {
     "placeholders": {
-      "plotCount": { "type": "Object" },
-      "chatMessageCount": { "type": "Object" },
-      "lorebookCount": { "type": "Object" }
+      "plotCount": {
+        "type": "Object"
+      },
+      "chatMessageCount": {
+        "type": "Object"
+      },
+      "lorebookCount": {
+        "type": "Object"
+      }
     }
   },
   "myPageImportFailureMessage": "読み込みに失敗しました: {error}",
   "@myPageImportFailureMessage": {
-    "placeholders": { "error": { "type": "Object" } }
+    "placeholders": {
+      "error": {
+        "type": "Object"
+      }
+    }
   },
   "myPageLicensesButton": "オープンソースライセンス",
   "myPageSourceCodeButton": "GitHubリポジトリ",
   "myPageSnapshotSettingsButton": "スナップショット設定",
   "myPageLocalLlmButton": "ローカルLLM",
-
   "localLlmScreenTitle": "ローカルLLM",
   "localLlmScreenDescription": "インターネット接続なしで端末上でAIモデルを直接実行します。速度と品質は端末の性能とモデルサイズによって変わります。",
   "localLlmRecommendedSectionTitle": "おすすめモデル",
@@ -75,13 +85,20 @@
   "localLlmPresetDescription": "端末内蔵のローカルモデル",
   "localLlmLoadSuccessMessage": "{modelName} モデルを読み込みました。",
   "@localLlmLoadSuccessMessage": {
-    "placeholders": { "modelName": { "type": "Object" } }
+    "placeholders": {
+      "modelName": {
+        "type": "Object"
+      }
+    }
   },
   "localLlmLoadFailureMessage": "モデルの読み込みに失敗しました: {error}",
   "@localLlmLoadFailureMessage": {
-    "placeholders": { "error": { "type": "Object" } }
+    "placeholders": {
+      "error": {
+        "type": "Object"
+      }
+    }
   },
-
   "preferencesTitle": "環境設定",
   "preferencesImageDisplayModeLabel": "画像の表示方法",
   "preferencesImageDisplayModeDescription": "イントロ/スナップショット画像をチャットでどう表示するか選びます。",
@@ -96,7 +113,13 @@
   "paletteAddButton": "プリセット追加",
   "paletteDeleteConfirmTitle": "プリセット削除",
   "paletteDeleteConfirmContent": "'{name}' プリセットを削除しますか？この操作は元に戻せません。",
-  "@paletteDeleteConfirmContent": { "placeholders": { "name": { "type": "String" } } },
+  "@paletteDeleteConfirmContent": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "paletteEditNewTitle": "プリセット追加",
   "paletteEditEditTitle": "プリセット編集",
   "paletteEditNameEmptyMessage": "プリセット名を入力してください。",
@@ -123,14 +146,25 @@
   "colorPickerQuickPicksLabel": "クイック選択",
   "preferencesVersionSectionTitle": "バージョン情報",
   "preferencesCurrentVersionLabel": "現在のバージョン {version}",
-  "@preferencesCurrentVersionLabel": { "placeholders": { "version": { "type": "String" } } },
+  "@preferencesCurrentVersionLabel": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
   "preferencesCheckUpdateButton": "アップデート確認",
   "preferencesUpdateAvailableMessage": "新しいバージョン{version}があります。",
-  "@preferencesUpdateAvailableMessage": { "placeholders": { "version": { "type": "String" } } },
+  "@preferencesUpdateAvailableMessage": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
   "preferencesUpToDateMessage": "最新バージョンを使用しています。",
   "preferencesUpdateCheckFailedMessage": "アップデートの確認に失敗しました。",
   "preferencesViewReleaseButton": "リリースを見る",
-
   "preferencesDangerZoneTitle": "危険な操作",
   "preferencesResetAllDescription": "プロット/キャラクター/会話/ロアブック/プリセット/画像など、この端末に保存されたすべてのデータを削除し、アプリを初回インストール時の状態に戻します。ダウンロード済みのローカルLLMモデルファイルは削除されません。この操作は元に戻せません。",
   "preferencesResetAllButton": "全データを初期化",
@@ -138,39 +172,93 @@
   "preferencesResetConfirmWord": "初期化",
   "preferencesResetTypeToConfirm": "続けるには下に「{word}」と入力してください。",
   "@preferencesResetTypeToConfirm": {
-    "placeholders": { "word": { "type": "Object" } }
+    "placeholders": {
+      "word": {
+        "type": "Object"
+      }
+    }
   },
   "preferencesResetSuccessMessage": "すべてのデータを初期化しました。",
   "preferencesResetFailureMessage": "初期化に失敗しました: {error}",
   "@preferencesResetFailureMessage": {
-    "placeholders": { "error": { "type": "Object" } }
+    "placeholders": {
+      "error": {
+        "type": "Object"
+      }
+    }
   },
-
   "navHome": "ホーム",
   "navChat": "会話",
   "navCreate": "制作",
   "navMyPage": "マイページ",
-
+  "navExplore": "探検",
+  "exploreTitle": "探検",
+  "exploreChubSectionTitle": "Chub AI",
+  "exploreChubSectionSubtitle": "キャラカードデータベースを検索してすぐ取り込めます",
+  "exploreChubSearchHint": "検索ワードを入力",
+  "exploreChubSearchEmpty": "検索結果がありません",
+  "exploreChubLoadMore": "もっと見る",
+  "exploreChubCountryBlocked": "Chub AIがこの地域からのアクセスをブロックしています。VPNが必要な場合があります。",
+  "exploreChubStarsLabel": "スター",
+  "exploreDatacatSectionTitle": "Datacat",
+  "exploreDatacatSectionSubtitle": "20万以上の公開キャラカードを検索してすぐ取り込めます",
+  "exploreWebCloneSectionTitle": "Webから複製",
+  "exploreWebCloneSectionSubtitle": "JanitorAI・Zetaのキャラページの公開テキストをそのまま取得します",
+  "exploreWebCloneUnsupportedPlatform": "Web複製はAndroidとWindowsで対応しています。",
+  "exploreCloneJanitorSubtitle": "キャラページの公開定義を複製",
+  "exploreCloneZetaTitle": "Zeta（ゼタ）",
+  "exploreCloneZetaSubtitle": "プロットプロフィールページの公開テキストを複製",
+  "exploreCloneFab": "複製",
+  "exploreCloneWindowsHint": "Webビュー窓でキャラ（プロット）ページに移動し、「MicroZedに複製」ボタンを押してください。",
+  "exploreCloneWindowsButton": "MicroZedに複製",
+  "exploreCloneNotCharacterPage": "キャラ（プロット）ページで複製できます。",
+  "exploreCloneJanitorHidden": "このボットは定義を非公開にしているため複製できません。",
+  "exploreCloneJanitorLoginRequired": "定義を見るにはJanitorAIへのログインが必要です。先にログインしてください。",
+  "exploreCloneZetaNoticeTitle": "複製前の確認",
+  "exploreCloneZetaNoticeBody": "Zetaが非公開設定かどうかをアプリが正確に判断するのは難しいです。公開テキストか直接確認してから複製してください。",
+  "exploreCloneZetaProceed": "続けて複製",
+  "exploreCloneFailed": "ページからキャラデータを見つけられませんでした。",
+  "exploreClonePreviewTitle": "複製プレビュー",
+  "exploreClonePreviewNameLabel": "名前",
+  "exploreClonePreviewCreatorLabel": "作者",
+  "exploreClonePreviewDescriptionLabel": "説明",
+  "exploreClonePreviewCharactersLabel": "キャラ",
+  "exploreCloneImporting": "取り込み中...",
   "commonNoSearchResults": "検索結果がありません",
   "searchHintPlot": "プロットのタイトル・紹介・ハッシュタグ検索",
   "searchHintLorebook": "ロアブックのタイトル検索",
   "totalCountLabel": "全{count}件",
-  "@totalCountLabel": { "placeholders": { "count": { "type": "Object" } } },
+  "@totalCountLabel": {
+    "placeholders": {
+      "count": {
+        "type": "Object"
+      }
+    }
+  },
   "conversationCountLabel": "会話数 {count}",
-  "@conversationCountLabel": { "placeholders": { "count": { "type": "Object" } } },
-
+  "@conversationCountLabel": {
+    "placeholders": {
+      "count": {
+        "type": "Object"
+      }
+    }
+  },
   "homeTabFilterRecommended": "すべて",
   "homeTabFilterGames": "ゲーム",
   "homeNoPlotsYet": "まだ作成したプロットがありません",
-
   "conversationTabTitle": "会話",
   "conversationTabEmpty": "進行中の会話はまだありません",
   "conversationTabSelectedCount": "{count}件選択中",
-  "@conversationTabSelectedCount": { "placeholders": { "count": { "type": "int" } } },
+  "@conversationTabSelectedCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "conversationTabDeleteConfirmTitle": "会話を削除",
   "conversationTabDeleteConfirmContent": "選択した会話を削除しますか?元に戻せません。",
   "conversationTilePlaceholder": "会話を始めてみましょう",
-
   "createTabPlotLabel": "プロット",
   "createTabLorebookLabel": "ロアブック",
   "createTabNoLorebooksYet": "まだ作成したロアブックがありません",
@@ -178,7 +266,14 @@
   "createTabLorebookNote2": "• ロアブックを編集・削除すると、接続されたすべてのプロットに即座に反映されます。変更前に必ずもう一度ご確認ください。",
   "lorebookTileStats": "会話数 {count} ・ 接続プロット {linked}",
   "@lorebookTileStats": {
-    "placeholders": { "count": { "type": "Object" }, "linked": { "type": "Object" } }
+    "placeholders": {
+      "count": {
+        "type": "Object"
+      },
+      "linked": {
+        "type": "Object"
+      }
+    }
   },
   "createTabImportButton": "読み込み",
   "createTabImportSheetTitle": "SillyTavernカードを読み込み",
@@ -192,7 +287,13 @@
   "createTabImportConfirmButton": "取り込み",
   "createTabNoIntroWarning": "このカードにはオープニングメッセージがないため、イントロタブは空のままにしました。「イントロ」タブでご自身で作成してください。",
   "createTabImportFailureMessage": "読み込みに失敗しました: {error}",
-  "@createTabImportFailureMessage": { "placeholders": { "error": { "type": "Object" } } },
+  "@createTabImportFailureMessage": {
+    "placeholders": {
+      "error": {
+        "type": "Object"
+      }
+    }
+  },
   "createTabCreateButton": "作成する",
   "createTabPlotTypeFilterAll": "全体",
   "createTabPlotTypeFilterStoryChat": "ストーリーチャット",
@@ -207,14 +308,19 @@
   "createTabDeleteLorebookConfirmContent": "接続されたすべてのプロットに即座に反映されます。",
   "createTabDeletePlotConfirmTitle": "プロットを削除しますか?",
   "createTabDeletePlotConfirmContent": "削除したプロットと関連する会話は元に戻せません。",
-
   "chatDefaultUserName": "ユーザー",
   "chatDefaultCharacterName": "キャラクター",
   "chatSelectPresetFirstMessage": "先にAIプリセットを選択してください",
   "chatReasoningInProgressLabel": "考え中...",
   "chatGenerateFailureMessage": "AI応答の生成に失敗しました: {error}",
   "chatGeneratingIndicator": "返信を生成中...",
-  "@chatGenerateFailureMessage": { "placeholders": { "error": { "type": "Object" } } },
+  "@chatGenerateFailureMessage": {
+    "placeholders": {
+      "error": {
+        "type": "Object"
+      }
+    }
+  },
   "chatReviseDialogTitle": "AI修正",
   "chatReviseDialogHint": "どう直したいか教えてください(例: もっと短く)",
   "chatReviseConfirmButton": "修正する",
@@ -242,12 +348,23 @@
   "chatSuggestSheetTitle": "次の会話の提案",
   "chatSuggestUseHint": "タップすると入力欄に入り、矢印を押すとすぐ送信します。",
   "chatSuggestFailureMessage": "次の会話の提案生成に失敗しました: {error}",
-  "@chatSuggestFailureMessage": { "placeholders": { "error": { "type": "Object" } } },
+  "@chatSuggestFailureMessage": {
+    "placeholders": {
+      "error": {
+        "type": "Object"
+      }
+    }
+  },
   "chatSuggestEmptyMessage": "提案できる内容が見つかりませんでした。",
   "chatSnapshotFailureMessage": "スナップショットの生成に失敗しました: {error}",
-  "@chatSnapshotFailureMessage": { "placeholders": { "error": { "type": "Object" } } },
+  "@chatSnapshotFailureMessage": {
+    "placeholders": {
+      "error": {
+        "type": "Object"
+      }
+    }
+  },
   "chatSnapshotNotConfiguredMessage": "マイページ > スナップショット設定で画像生成APIキーを先に登録してください。",
-
   "characterDetailExportMenuItem": "エクスポート",
   "characterDetailContinueChatButton": "会話する",
   "characterDetailCharacterSectionTitle": "キャラクター",
@@ -255,12 +372,17 @@
   "characterDetailIntroNarratorLabel": "ナレーション",
   "characterDetailIntroUserLabel": "私",
   "characterDetailIntroImageLabel": "画像",
-
   "plotEditTabPrompt": "プロンプト",
   "plotEditTabLorebook": "ロアブック",
   "plotEditTabAbout": "紹介",
   "plotEditDefaultCharacterName": "キャラクター{index}",
-  "@plotEditDefaultCharacterName": { "placeholders": { "index": { "type": "Object" } } },
+  "@plotEditDefaultCharacterName": {
+    "placeholders": {
+      "index": {
+        "type": "Object"
+      }
+    }
+  },
   "plotEditAppBarTitle": "プロット",
   "plotEditExportCardMenuItem": "SillyTavernカードとしてエクスポート",
   "plotEditExportDataMenuItem": "専用形式でエクスポート(全データ)",
@@ -269,9 +391,21 @@
   "plotEditExportSuccessMessage": "SillyTavernカードとしてエクスポートしました。",
   "plotEditExportDataSuccessMessage": "専用形式(.mzplot)でエクスポートしました。",
   "plotEditExportFailureMessage": "エクスポートに失敗しました: {error}",
-  "@plotEditExportFailureMessage": { "placeholders": { "error": { "type": "Object" } } },
+  "@plotEditExportFailureMessage": {
+    "placeholders": {
+      "error": {
+        "type": "Object"
+      }
+    }
+  },
   "plotEditCharCountLabel": "{count}文字",
-  "@plotEditCharCountLabel": { "placeholders": { "count": { "type": "Object" } } },
+  "@plotEditCharCountLabel": {
+    "placeholders": {
+      "count": {
+        "type": "Object"
+      }
+    }
+  },
   "plotEditBasicSettingsTitle": "基本設定",
   "plotEditTitleFieldLabel": "タイトル",
   "plotEditDescriptionFieldLabel": "説明",
@@ -284,12 +418,22 @@
   "plotEditLorebookConnectDescription": "ロアブックに登録したキーワードが言及されるたびに\n作成した内容がAIに伝わります",
   "plotEditLorebookConnectButton": "ロアブック接続 ({linked}件)",
   "@plotEditLorebookConnectButton": {
-    "placeholders": { "linked": { "type": "Object" } }
+    "placeholders": {
+      "linked": {
+        "type": "Object"
+      }
+    }
   },
   "plotEditIntroHintNarrator": "*状況を説明してください*",
   "plotEditIntroHintUser": "ユーザーメッセージを入力してください",
   "plotEditIntroHintCharacter": "{name}のセリフを入力してください",
-  "@plotEditIntroHintCharacter": { "placeholders": { "name": { "type": "Object" } } },
+  "@plotEditIntroHintCharacter": {
+    "placeholders": {
+      "name": {
+        "type": "Object"
+      }
+    }
+  },
   "plotEditEditContentDialogTitle": "内容を編集",
   "plotEditIntroSavePlotFirst": "プロットを先に保存するとイントロを作成できます。\nプロンプトタブでタイトル・キャラクターを入力し、上部の保存ボタンを押してください。",
   "plotEditIntroAiGenerateButton": "AIで生成",
@@ -303,7 +447,11 @@
   "plotProfileUseGlobalNameLabel": "プレイするユーザーの名前を使う",
   "plotProfileUseGlobalNameDescription": "チェックするとマイページの既定プロフィール名({name})がそのまま使われます",
   "@plotProfileUseGlobalNameDescription": {
-    "placeholders": { "name": { "type": "String" } }
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
   },
   "plotProfileShortIntroLabel": "短い紹介",
   "plotProfileShortIntroDescription": "カードに表示される一行紹介です。AIには伝わりません。",
@@ -323,14 +471,18 @@
   "plotEditShortIntroHint": "タイトルと一緒に表示される短い紹介を入力してください",
   "plotEditHashtagsLabel": "ハッシュタグ",
   "plotEditHashtagAddButton": "追加 {count}/10",
-  "@plotEditHashtagAddButton": { "placeholders": { "count": { "type": "Object" } } },
+  "@plotEditHashtagAddButton": {
+    "placeholders": {
+      "count": {
+        "type": "Object"
+      }
+    }
+  },
   "plotEditAboutSectionTitle": "紹介文",
   "plotEditAboutSectionDescription": "詳細ページに表示する内容や画像を追加してください。\nこの内容はAIには伝わりません。",
   "plotEditAboutFieldHint": "詳細ページに表示する内容を書いてください。\nこの内容はAIには伝わりません。",
-
   "aiPresetScreenDescription": "会話で使うAIプリセットを作成・管理しましょう。",
   "aiPresetScreenAddButton": "プリセット追加",
-
   "aiPresetEditTitleEdit": "プリセットを編集",
   "aiPresetEditTitleCreate": "プリセットを追加",
   "aiPresetNameHint": "例: 基本スタイル",
@@ -338,6 +490,7 @@
   "aiPresetBaseUrlHint": "例: https://api.openai.com/v1",
   "aiPresetModelNameLabel": "モデル名",
   "aiPresetModelNameHint": "例: gpt-4o-mini, claude-sonnet-5",
+  "aiPresetWalletWarning": "あなたの財布が悲鳴を上げています！",
   "aiPresetApiKeyLabel": "APIキー",
   "aiPresetApiKeyStorageNote": "端末内にのみ安全に保存されます",
   "aiPresetApiKeyHint": "取得したAPIキーを入力してください",
@@ -349,6 +502,7 @@
   "apiKeyGuideFeatherlessReferralNote": "このリンクから登録すると初月10ドル割引になります。",
   "apiKeyGuideAtlasCloudDescription": "複数のモデルを従量課金で使えるサービスです。",
   "apiKeyGuideAtlasCloudReferralNote": "このリンクから登録すると5ドル追加チャージされます。",
+  "apiKeyGuideNanoGptDescription": "ChatGPT・Claude・Geminiなど数百のAIモデルをひとつに。従量課金で使い、プライバシーを守り、OpenAI互換APIで開発できます。",
   "aiPresetAdvancedSettingsTitle": "詳細設定",
   "aiPresetAdvancedSettingsDescription": "すべて任意です。空欄の場合はリクエストに含まれません。",
   "aiPresetTemperatureHint": "例: 1.0",
@@ -381,12 +535,15 @@
   "aiPresetOpenRouterExcludeChinaDescription": "アリババなど中国拠点の提供者をルーティングから除外します。",
   "aiPresetOpenRouterExcludeTrainingLabel": "学習利用提供者を除外",
   "aiPresetOpenRouterExcludeTrainingDescription": "リクエストデータを学習に利用する可能性がある提供者を除外します。",
-
   "lorebookConnectTitle": "ロアブック接続",
   "lorebookConnectNoneButton": "接続しない",
   "lorebookConnectConfirmButton": "接続する ({count}件)",
   "@lorebookConnectConfirmButton": {
-    "placeholders": { "count": { "type": "Object" } }
+    "placeholders": {
+      "count": {
+        "type": "Object"
+      }
+    }
   },
   "lorebookDetailDeletedMessage": "削除されたロアブックです",
   "lorebookInfoTabLabel": "ロア情報",
@@ -403,7 +560,13 @@
   "lorebookEditEntriesSectionTitle": "項目",
   "lorebookEditAddEntryButton": "項目追加",
   "lorebookEditEntryCardTitle": "項目 {index}",
-  "@lorebookEditEntryCardTitle": { "placeholders": { "index": { "type": "Object" } } },
+  "@lorebookEditEntryCardTitle": {
+    "placeholders": {
+      "index": {
+        "type": "Object"
+      }
+    }
+  },
   "lorebookEditEntryTitleHint": "タイトルを入力してください",
   "lorebookEditKeywordsLabel": "キーワード",
   "lorebookEditKeywordsHint": "キーワードをカンマ(,)で区切って入力してください。\n入力したキーワードが言及されると、下に書いた内容がAIに伝わります。",
@@ -412,8 +575,13 @@
   "lorebookEditConnectPlotsTitle": "プロットを接続してください",
   "lorebookEditConnectPlotsDescription": "プロットを接続すると、キーワードが言及されるたびに\nロアブックの世界観がAIに伝わります",
   "lorebookConnectButtonWithCount": "接続する ({count})",
-  "@lorebookConnectButtonWithCount": { "placeholders": { "count": { "type": "Object" } } },
-
+  "@lorebookConnectButtonWithCount": {
+    "placeholders": {
+      "count": {
+        "type": "Object"
+      }
+    }
+  },
   "profileEditNameDescription": "キャラクターがこう呼んでくれます",
   "profileEditDescriptionLabel": "説明(任意)",
   "profileEditVnStandingImageLabel": "ビジュアルノベル用スタンディング画像",
@@ -423,28 +591,62 @@
   "profileExportButton": "専用形式でエクスポート",
   "profileExportSuccessMessage": "対話プロフィールをエクスポートしました。",
   "profileExportFailureMessage": "エクスポートに失敗しました: {error}",
-  "@profileExportFailureMessage": { "placeholders": { "error": { "type": "Object" } } },
+  "@profileExportFailureMessage": {
+    "placeholders": {
+      "error": {
+        "type": "Object"
+      }
+    }
+  },
   "profileImportButton": "専用形式からインポート",
   "profileImportSuccessMessage": "対話プロフィールをインポートしました。",
   "profileImportFailureMessage": "インポートに失敗しました: {error}",
-  "@profileImportFailureMessage": { "placeholders": { "error": { "type": "Object" } } },
+  "@profileImportFailureMessage": {
+    "placeholders": {
+      "error": {
+        "type": "Object"
+      }
+    }
+  },
   "profileEditScopeSectionTitle": "適用範囲",
   "profileEditDefaultSectionTitle": "デフォルト会話プロフィール",
   "profileEditApplyDefaultTitle": "新しい会話開始時にこのプロフィールを適用",
   "profileEditApplyDefaultDescription": "会話中に別のプロフィールに切り替えられます",
-
   "resumeNoSavedConversations": "保存された会話がありません",
   "resumeJustNow": "たった今",
   "resumeMinutesAgo": "{count}分前",
-  "@resumeMinutesAgo": { "placeholders": { "count": { "type": "Object" } } },
+  "@resumeMinutesAgo": {
+    "placeholders": {
+      "count": {
+        "type": "Object"
+      }
+    }
+  },
   "resumeHoursAgo": "{count}時間前",
-  "@resumeHoursAgo": { "placeholders": { "count": { "type": "Object" } } },
+  "@resumeHoursAgo": {
+    "placeholders": {
+      "count": {
+        "type": "Object"
+      }
+    }
+  },
   "resumeDaysAgo": "{count}日前",
-  "@resumeDaysAgo": { "placeholders": { "count": { "type": "Object" } } },
+  "@resumeDaysAgo": {
+    "placeholders": {
+      "count": {
+        "type": "Object"
+      }
+    }
+  },
   "resumeSavedAtLabel": "{date}に保存された会話",
-  "@resumeSavedAtLabel": { "placeholders": { "date": { "type": "Object" } } },
+  "@resumeSavedAtLabel": {
+    "placeholders": {
+      "date": {
+        "type": "Object"
+      }
+    }
+  },
   "resumeNoSavedMessage": "保存されたメッセージがありません",
-
   "tokenUsageTitle": "トークン使用履歴",
   "tokenUsageDeleteAllButton": "全削除",
   "tokenUsageDeleteAllConfirmTitle": "履歴をすべて削除しますか?",
@@ -452,19 +654,34 @@
   "tokenUsageEmptyMessage": "まだ使用履歴がありません",
   "tokenUsageProviderLabel": "提供元: {provider} ・ {presetName}",
   "@tokenUsageProviderLabel": {
-    "placeholders": { "provider": { "type": "Object" }, "presetName": { "type": "Object" } }
+    "placeholders": {
+      "provider": {
+        "type": "Object"
+      },
+      "presetName": {
+        "type": "Object"
+      }
+    }
   },
   "tokenUsageBreakdown": "入力 {prompt} ・ 出力 {completion} ・ 合計 {total}",
   "@tokenUsageBreakdown": {
-    "placeholders": { "prompt": { "type": "Object" }, "completion": { "type": "Object" }, "total": { "type": "Object" } }
+    "placeholders": {
+      "prompt": {
+        "type": "Object"
+      },
+      "completion": {
+        "type": "Object"
+      },
+      "total": {
+        "type": "Object"
+      }
+    }
   },
-
   "startFreshDialogTitle": "会話を最初からやり直しますか?",
   "startFreshDialogDescription": "保存した会話は「続きから」で\nいつでもまた再開できます",
   "startFreshDialogSaveCheckbox": "現在の会話を保存する",
   "startFreshFromHereDialogTitle": "ここから最初からやり直しますか?",
   "startFreshFromHereDialogDescription": "既存の会話は「続きから」で\nいつでもまた再開できます",
-
   "systemPromptButtonLabel": "システムプロンプト設定",
   "systemPromptWarning": "本当に必要な場合のみ修正してください。誤って修正するとAIの応答がおかしくなることがあります。",
   "systemPromptPlaceholderHintTitle": "使用できるプレースホルダー",
@@ -474,7 +691,6 @@
   "systemPromptResetConfirmContent": "現在の修正内容は消え、デフォルトのシステムプロンプトに戻ります。",
   "systemPromptSavedMessage": "保存しました。",
   "systemPromptResetDoneMessage": "デフォルトに戻しました。",
-
   "snapshotSettingsTitle": "スナップショット設定",
   "snapshotSettingsDescription": "チャットでスナップショットを押すと、今の状況をAIが要約して、下で設定したエンドポイントで画像を生成します。",
   "snapshotSettingsProviderLabel": "画像生成エンドポイント",
@@ -484,7 +700,6 @@
   "snapshotSettingsModelNameHint": "例: google/gemini-2.5-flash-image",
   "snapshotSettingsSaveButton": "保存する",
   "snapshotSettingsSavedMessage": "保存しました。",
-
   "createTabAiGenerateButton": "AIで生成",
   "plotAiGenerateTitle": "AIでプロット生成",
   "plotAiGeneratePresetLabel": "使用するAIプリセット",
@@ -507,7 +722,6 @@
   "plotAiGeneratePromptEmptyMessage": "まずどんなプロットを作りたいか説明してください。",
   "plotAiGenerateFailureMessage": "プロットの生成に失敗しました: {error}",
   "plotAiGenerateGeneratingMessage": "AIがプロットを生成しています...",
-
   "lanSyncSectionTitle": "LAN同期",
   "lanSyncScreenTitle": "LAN同期",
   "lanSyncExportSectionTitle": "この端末からエクスポート",
@@ -530,20 +744,36 @@
   "lanSyncImportConfirmTitle": "全データを置き換え",
   "lanSyncImportConfirmContent": "受信したデータでこの端末の全データを上書きします。元に戻せません。",
   "lanSyncImportFailedMessage": "取り込みに失敗しました: {error}",
-
   "createTabSelectedCount": "{count}件選択中",
-  "@createTabSelectedCount": { "placeholders": { "count": { "type": "int" } } },
+  "@createTabSelectedCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "createTabDeleteSelectedConfirmTitle": "プロットを削除",
   "createTabDeleteSelectedConfirmContent": "選択したプロットを削除しますか?元に戻せません。",
   "createTabExportPackageButton": "パッケージとしてエクスポート(.mzpack)",
   "createTabExportPackageSuccessMessage": "{count}件のプロットをエクスポートしました。",
-  "@createTabExportPackageSuccessMessage": { "placeholders": { "count": { "type": "int" } } },
+  "@createTabExportPackageSuccessMessage": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "createTabExportPackageFailureMessage": "エクスポートに失敗しました: {error}",
   "createTabImportFromPackageTitle": "プロットパッケージから読み込む(.mzpack)",
   "createTabImportFromPackageSubtitle": "複数のプロットを一度に読み込みます",
   "createTabImportPackageSuccessMessage": "{count}件のプロットを読み込みました。",
-  "@createTabImportPackageSuccessMessage": { "placeholders": { "count": { "type": "int" } } },
-
+  "@createTabImportPackageSuccessMessage": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "conversationTabTalkLabel": "トーク",
   "characterDetailTalkButton": "ZedTalk",
   "talkListEmpty": "まだトークしたキャラクターがいません",
@@ -571,12 +801,30 @@
   "lorebookImportButtonTooltip": "インポート(SillyTavern World Info / JanitorAI)",
   "lorebookExportButtonTooltip": "SillyTavern World Infoでエクスポート",
   "lorebookImportSuccessMessage": "{count}件の項目を読み込みました。保存を押すと反映されます。",
-  "@lorebookImportSuccessMessage": { "placeholders": { "count": { "type": "Object" } } },
+  "@lorebookImportSuccessMessage": {
+    "placeholders": {
+      "count": {
+        "type": "Object"
+      }
+    }
+  },
   "lorebookImportFailureMessage": "インポートに失敗しました: {error}",
-  "@lorebookImportFailureMessage": { "placeholders": { "error": { "type": "Object" } } },
+  "@lorebookImportFailureMessage": {
+    "placeholders": {
+      "error": {
+        "type": "Object"
+      }
+    }
+  },
   "lorebookExportSuccessMessage": "World Info JSONでエクスポートしました。",
   "lorebookExportFailureMessage": "エクスポートに失敗しました: {error}",
-  "@lorebookExportFailureMessage": { "placeholders": { "error": { "type": "Object" } } },
+  "@lorebookExportFailureMessage": {
+    "placeholders": {
+      "error": {
+        "type": "Object"
+      }
+    }
+  },
   "createTabImportTargetSheetTitle": "インポート先を選んでください",
   "createTabImportTargetNewPlot": "新しいプロットとして作成",
   "createTabImportLorebookTargetSheetTitle": "ロアブックをどう追加しますか?",
@@ -591,7 +839,6 @@
   "summarySettingsPresetDefaultOption": "チャットと同じプリセットを使う",
   "summarySettingsSaveButton": "保存",
   "summarySettingsSavedMessage": "保存しました。",
-
   "vnEditAppBarTitleCreate": "ビジュアルノベル作成",
   "vnEditAppBarTitleEdit": "ビジュアルノベル編集",
   "vnEditSaveButtonCreate": "制作",
@@ -604,12 +851,24 @@
   "vnEditTitleFieldLabel": "タイトル",
   "vnEditTitleFieldHint": "プロットのタイトルを入力してください",
   "vnEditCharCountLabel": "{count}文字",
-  "@vnEditCharCountLabel": { "placeholders": { "count": { "type": "int" } } },
+  "@vnEditCharCountLabel": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "vnEditWorldviewLabel": "世界観",
   "vnEditWorldviewHint": "あなただけの独創的な世界観を書いてください",
   "vnEditHashtagsLabel": "ハッシュタグ",
   "vnEditHashtagAddButton": "追加 {count}/10",
-  "@vnEditHashtagAddButton": { "placeholders": { "count": { "type": "int" } } },
+  "@vnEditHashtagAddButton": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "vnEditAddHashtagDialogTitle": "ハッシュタグ追加",
   "vnEditHashtagHint": "#なしで入力してください",
   "vnEditCharactersSectionTitle": "登場人物",
@@ -644,7 +903,13 @@
   "vnEditSpritePlacementSectionTitle": "人物配置",
   "vnEditSpritePlacementPreviewEmptyMessage": "人物画像を追加するとプレビューできます",
   "vnEditSpriteScaleLabel": "サイズ倍率 {scale}x",
-  "@vnEditSpriteScaleLabel": { "placeholders": { "scale": { "type": "String" } } },
+  "@vnEditSpriteScaleLabel": {
+    "placeholders": {
+      "scale": {
+        "type": "String"
+      }
+    }
+  },
   "vnEditSpriteOffsetXLabel": "横位置",
   "vnEditSpriteOffsetYLabel": "縦位置",
   "vnEditExpressionSectionTitle": "表情画像（任意）",
@@ -668,7 +933,13 @@
   "vnEditIntroContentHint": "内容を入力してください",
   "vnEditDirectionCaptionHint": "短い演出文を入力してください",
   "vnEditChoicesSectionTitle": "選択肢 {count}/4",
-  "@vnEditChoicesSectionTitle": { "placeholders": { "count": { "type": "int" } } },
+  "@vnEditChoicesSectionTitle": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "vnEditAddChoiceButton": "選択肢を追加",
   "vnEditChoiceContentHint": "選択肢の内容を入力してください",
   "vnEditUseDiceLabel": "サイコロを使用",
@@ -689,7 +960,6 @@
   "vnEditAiAssistDescription": "AIがプレイヤーの入力を整え、プレイアブルキャラクターの画像も一緒に表示します。",
   "vnEditDiceEventLabel": "サイコロイベント",
   "vnEditDiceEventDescription": "重要な瞬間にプレイヤーが直接サイコロを振ります。\n結果によって成功可否が決まります。",
-
   "vnPlayAddPlayableCharacterCardTitle": "新しいプレイアブル\nキャラクター",
   "vnPlayAiAssistTooltip": "AI入力サポートを受ける",
   "vnPlayBackToChoicesButton": "選択肢に戻る",
@@ -703,7 +973,22 @@
   "vnPlayDiceConfirmButton": "確認",
   "vnPlayDiceGoalLabel": "目標",
   "vnPlayDiceResultDetail": "{roll} + {bonus} = {total} / 目標 {target}",
-  "@vnPlayDiceResultDetail": { "placeholders": { "roll": { "type": "int" }, "bonus": { "type": "int" }, "total": { "type": "int" }, "target": { "type": "int" } } },
+  "@vnPlayDiceResultDetail": {
+    "placeholders": {
+      "roll": {
+        "type": "int"
+      },
+      "bonus": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      },
+      "target": {
+        "type": "int"
+      }
+    }
+  },
   "vnPlayDiceResultFailure": "失敗…",
   "vnPlayDiceResultSuccess": "成功!",
   "vnPlayDiceRollButton": "運命のサイコロを振る",
@@ -713,7 +998,13 @@
   "vnPlayEmptyStateMessage": "まだ物語が始まっていません",
   "vnPlayFreeInputHint": "行動やセリフを入力してください...",
   "vnPlayGenerateFailureMessage": "物語の生成に失敗しました: {error}",
-  "@vnPlayGenerateFailureMessage": { "placeholders": { "error": { "type": "Object" } } },
+  "@vnPlayGenerateFailureMessage": {
+    "placeholders": {
+      "error": {
+        "type": "Object"
+      }
+    }
+  },
   "vnPlayGeneratingIndicator": "物語を生成中...",
   "vnPlayHistoryEmptyMessage": "まだ記録がありません",
   "vnPlayHistoryMenuItem": "履歴を見る",
@@ -744,7 +1035,6 @@
   "vnPlaySuggestionsEmptyMessage": "提案できる選択肢がありません",
   "vnPlaySuggestionsLoadingLabel": "次の行動を考え中...",
   "vnPlayUntitledPlotTitle": "無題",
-
   "gamesHomeTitle": "ゲーム",
   "gamesHomeChessTitle": "チェス",
   "gamesHomeChessSubtitle": "キャラクターと対戦するチェス",
@@ -755,9 +1045,20 @@
   "gamesHomeLiarsBarTitle": "ライアーズバー",
   "gamesHomeLiarsBarSubtitle": "ブラフで相手のライフを奪うカードゲーム",
   "gamesHomeRecordSummary": "{wins}勝{losses}敗{draws}分",
-  "@gamesHomeRecordSummary": { "placeholders": { "wins": { "type": "Object" }, "losses": { "type": "Object" }, "draws": { "type": "Object" } } },
+  "@gamesHomeRecordSummary": {
+    "placeholders": {
+      "wins": {
+        "type": "Object"
+      },
+      "losses": {
+        "type": "Object"
+      },
+      "draws": {
+        "type": "Object"
+      }
+    }
+  },
   "gamesHomeNoRecord": "まだプレイ記録がありません",
-
   "gameOpponentPickerTitle": "対戦相手を選択",
   "gameOpponentPickerDifficultyLabel": "難易度",
   "gameOpponentPickerEmptyMessage": "選べるキャラクターがいません。\nまずプロットでキャラクターを作成してください",
@@ -765,7 +1066,6 @@
   "gameOpponentPickerUseLlmDescription": "オンにすると、CPUアルゴリズムの代わりにAIプリセット(マイページの既定プリセット)が相手の手を判断します。失敗した場合は自動的に既存の方式に戻ります。",
   "gameOpponentPickerSpeakEveryMoveLabel": "毎手ごとにセリフ",
   "gameOpponentPickerSpeakEveryMoveDescription": "オンにすると、相手が手を打つたびにキャラクターの性格に合った短いセリフを話します。",
-
   "gameYouLabel": "自分",
   "gameYourTurnLabel": "あなたの番",
   "gameOpponentTurnLabel": "相手の番",
@@ -776,23 +1076,19 @@
   "gameYouWinTitle": "勝利！",
   "gameYouLoseTitle": "敗北",
   "gameDrawTitle": "引き分け",
-
   "chessCheckLabel": "チェック",
   "chessCheckmateMessage": "チェックメイトです",
   "chessStalemateMessage": "ステイルメイト、引き分けです",
   "chessPromotionTitle": "昇格させる駒を選んでください",
   "chessCapturedByYouLabel": "自分が取った駒",
   "chessCapturedByOpponentLabel": "相手が取った駒",
-
   "omokWinMessage": "5つ並びました！",
-
   "unoYourHandLabel": "自分の手札",
   "unoOpponentHandLabel": "相手の手札",
   "unoDrawPileTooltip": "カードを引く",
   "unoChooseColorTitle": "色を選んでください",
   "unoUnoCalloutLabel": "UNO!",
   "unoCannotPlayMessage": "出せるカードがなく、1枚引きました",
-
   "liarsBarTargetCardLabel": "今ラウンドの目標カード",
   "liarsBarYourHandLabel": "自分の手札",
   "liarsBarSelectHint": "出すカードを1〜3枚選んでください",
@@ -803,5 +1099,12 @@
   "liarsBarRevealBluffMessage": "ブラフでした",
   "liarsBarLifeLabel": "ライフ",
   "liarsBarOpponentClaimLabel": "相手が{count}枚出しました",
-  "@liarsBarOpponentClaimLabel": { "placeholders": { "count": { "type": "Object" } } }
+  "@liarsBarOpponentClaimLabel": {
+    "placeholders": {
+      "count": {
+        "type": "Object"
+      }
+    }
+  },
+  "apiKeyGuideNanoGptReferralNote": "このリンクから登録すると料金が5%割引になります（通常ルーティング利用は紹介者に10%、サブスクは5%還元）。"
 }

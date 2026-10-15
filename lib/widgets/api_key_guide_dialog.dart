@@ -20,8 +20,8 @@ class _ApiKeyProviderLink {
 }
 
 /// AI 프리셋 설정 화면 > 'API 키 발급 안내' 버튼이 여는 다이얼로그. OpenRouter/Featherless/
-/// AtlasCloud 각각의 키 발급 페이지로 바로 이동할 수 있고, 레퍼럴 링크를 쓴 두 곳은
-/// 가입 시 받는 혜택도 함께 안내한다.
+/// AtlasCloud/NanoGPT 각각의 키 발급 페이지로 바로 이동할 수 있고, 레퍼럴 링크로
+/// 가입할 때 받는 혜택도 함께 안내한다.
 Future<void> showApiKeyGuideDialog(BuildContext context) {
   final l10n = AppLocalizations.of(context)!;
   final providers = [
@@ -41,6 +41,12 @@ Future<void> showApiKeyGuideDialog(BuildContext context) {
       description: l10n.apiKeyGuideAtlasCloudDescription,
       url: 'https://www.atlascloud.ai?ref=FZCPUG',
       referralNote: l10n.apiKeyGuideAtlasCloudReferralNote,
+    ),
+    _ApiKeyProviderLink(
+      name: 'NanoGPT',
+      description: l10n.apiKeyGuideNanoGptDescription,
+      url: 'https://nano-gpt.com/r/UqWTLb7y',
+      referralNote: l10n.apiKeyGuideNanoGptReferralNote,
     ),
   ];
 
