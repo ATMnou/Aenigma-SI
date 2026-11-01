@@ -250,6 +250,7 @@ class _ChatScreenState extends State<ChatScreen> {
   }
 
   void _onReasoning(String reasoningDelta) {
+    if (_selectedPreset?.hideReasoning == true) return;
     if (mounted) setState(() => _reasoningText += reasoningDelta);
   }
 
@@ -655,7 +656,7 @@ class _ChatScreenState extends State<ChatScreen> {
                             ? MessageFormatParser.parse(_streamingText)
                             : const <ParsedSpeechSegment>[];
                         final showReasoning =
-                            _generating && _reasoningText.isNotEmpty;
+                            _generating && _reasoningText.isNotEmpty && _selectedPreset?.hideReasoning != true;
                         final introTurnIds = _introTurnIds(allItems);
                         final lastTurnId = _lastTurnId(allItems);
                         if (!_scrolledToLatestOnce && items.isNotEmpty) {

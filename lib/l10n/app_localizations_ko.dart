@@ -9,7 +9,7 @@ class AppLocalizationsKo extends AppLocalizations {
   AppLocalizationsKo([String locale = 'ko']) : super(locale);
 
   @override
-  String get appTitle => 'Microzed';
+  String get appTitle => 'Ænigma SI';
 
   @override
   String get commonCancel => '취소';
@@ -442,10 +442,10 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get exploreCloneWindowsHint =>
-      '웹뷰 창에서 캐릭터(플롯) 페이지로 이동한 뒤 \'MicroZed로 복제\' 버튼을 누르세요.';
+      '웹뷰 창에서 캐릭터(플롯) 페이지로 이동한 뒤 \'Ænigma SI로 복제\' 버튼을 누르세요.';
 
   @override
-  String get exploreCloneWindowsButton => 'MicroZed로 복제';
+  String get exploreCloneWindowsButton => 'Ænigma SI로 복제';
 
   @override
   String get exploreCloneNotCharacterPage => '캐릭터(플롯) 상세 페이지에서 복제할 수 있어요.';
@@ -1107,6 +1107,91 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get aiPresetReasoningEffortHigh => '높음';
+
+  @override
+  String get aiPresetAdvancedMenuTitle => '고급 옵션';
+
+  @override
+  String get aiPresetAdvancedMenuDescription =>
+      'Top K·Top P·페널티·추론·재시도 등 나머지 설정은 여기서 조정해요. 전부 선택 사항이에요.';
+
+  @override
+  String get aiPresetTopPLabel => 'Top P';
+
+  @override
+  String get aiPresetTopPHint => '예: 1.0';
+
+  @override
+  String get aiPresetFrequencyPenaltyLabel => 'Frequency Penalty';
+
+  @override
+  String get aiPresetFrequencyPenaltyHint => '예: 0.0';
+
+  @override
+  String get aiPresetPresencePenaltyLabel => 'Presence Penalty';
+
+  @override
+  String get aiPresetPresencePenaltyHint => '예: 0.0';
+
+  @override
+  String get aiPresetSamplingDescription =>
+      'Top P는 0~1, 페널티는 -2~2 범위로 보내요. 비워두면 요청에 포함하지 않아요.';
+
+  @override
+  String get aiPresetReasoningPrefillLabel => 'Reasoning Prefill';
+
+  @override
+  String get aiPresetReasoningPrefillDescription =>
+      'Kimi K3처럼 어시스턴트 프리필로 추론을 유도하는 모델용이에요. 켜두면 요청 말미에 아래 내용을 assistant 메시지로 덧붙여서 보내요.';
+
+  @override
+  String get aiPresetReasoningPrefillHint => '예: <think>\n(비워두면 프리필 없이 보내요)';
+
+  @override
+  String get aiPresetHideReasoningLabel => '사고 과정 숨기기';
+
+  @override
+  String get aiPresetHideReasoningDescription =>
+      '추론 내용을 응답에 공개하는 모델에서만 의미가 있어요. 켜두면 생성 중 사고 과정을 화면에 보여주지 않아요.';
+
+  @override
+  String get aiPresetAutoRetryOnRefusalLabel => '거부 시 자동 재시도';
+
+  @override
+  String get aiPresetAutoRetryOnRefusalDescription =>
+      '모델이 요청을 거부한 것 같으면(안전 필터 등) 버리고 아래 횟수만큼 다시 생성해요.';
+
+  @override
+  String get aiPresetRefusalMaxRetriesLabel => '최대 재시도 횟수';
+
+  @override
+  String get aiPresetFetchModelsButton => '모델 목록 불러오기';
+
+  @override
+  String get aiPresetFetchModelsLoading => '불러오는 중...';
+
+  @override
+  String get aiPresetFetchModelsHint =>
+      'Base URL의 /models에서 목록을 가져와 모델명 자동완성과 추론 지원 여부 표시에 써요.';
+
+  @override
+  String aiPresetFetchModelsSuccess(Object count) {
+    return '$count개 모델을 불러왔어요.';
+  }
+
+  @override
+  String aiPresetFetchModelsFailure(Object error) {
+    return '모델 목록을 가져오지 못했어요: $error';
+  }
+
+  @override
+  String get aiPresetReasoningSupported => '선택한 모델은 추론 파라미터를 지원하는 것 같아요.';
+
+  @override
+  String get aiPresetReasoningUnsupported => '선택한 모델은 추론 파라미터를 지원하지 않는 것 같아요.';
+
+  @override
+  String get aiPresetReasoningUnknown => '이 모델의 추론 지원 여부는 알 수 없어요.';
 
   @override
   String get aiPresetEndpointFormatLabel => '엔드포인트 형식';
@@ -2364,4 +2449,13 @@ class AppLocalizationsKo extends AppLocalizations {
   @override
   String get apiKeyGuideNanoGptReferralNote =>
       '이 링크로 가입하면 요금이 5% 할인돼요. (일반 라우팅 사용량은 추천인에게 10%, 구독은 5% 리베이트)';
+
+  @override
+  String get imageAdjustTitle => '이미지 위치·확대 조절';
+
+  @override
+  String get imageAdjustAspectOriginal => '원본';
+
+  @override
+  String get imageAdjustReset => '초기화';
 }

@@ -27,16 +27,33 @@ class AnthropicClient {
   }
 
   /// 같은 role이 연달아 나오면 내용을 줄바꿈으로 이어붙여 하나로 합친다.
+  /// 단, 마지막 assistant 메시지( reasoning prefill 등)는 이어쓰기 용도라
+  /// 합치지 않고 그대로 둔다.
   List<Map<String, String>> _mergeConsecutiveRoles(List<Map<String, String>> messages) {
     final merged = <Map<String, String>>[];
-    for (final message in messages) {
-      if (merged.isNotEmpty && merged.last['role'] == message['role']) {
+    for (var i = 0; i < messages.length; i++) {
+      final message = messages[i];
+      final isLast = i == messages.length - 1;
+      if (!isLast && merged.isNotEmpty && merged.last['role'] == message['role']) {
         merged.last['content'] = '${merged.last['content']}\n${message['content']}';
       } else {
         merged.add({'role': message['role']!, 'content': message['content']!});
       }
     }
     return merged;
+  }
+
+  int? _thinkingBudgetFor(String? effort) {
+    switch (effort) {
+      case 'low':
+        return 1024;
+      case 'medium':
+        return 2048;
+      case 'high':
+        return 4096;
+      default:
+        return null;
+    }
   }
 
   Stream<String> streamMessages({
@@ -46,17 +63,29 @@ class AnthropicClient {
     String? system,
     required List<Map<String, String>> messages,
     double temperature = 1.0,
+    double? topP,
     int? maxTokens,
+    String? reasoningEffort,
     void Function(TokenUsage usage)? onUsage,
     void Function(String reasoning)? onReasoning,
   }) async* {
+    // reasoningEffort가 있으면 Anthropic extended thinking을 켠다.
+    // thinking 사용 시 temperature/top_p는 바꿀 수 없어서(고정 1) 생략한다.
+    final thinkingBudget = _thinkingBudgetFor(reasoningEffort);
     final body = <String, dynamic>{
       'model': model,
-      'max_tokens': maxTokens ?? 1024,
+      'max_tokens': maxTokens != null && thinkingBudget != null
+          ? (maxTokens > thinkingBudget + 1024 ? maxTokens : thinkingBudget + 1024)
+          : (maxTokens ?? 1024),
       'messages': _mergeConsecutiveRoles(messages),
       'stream': true,
-      'temperature': temperature,
     };
+    if (thinkingBudget == null) {
+      body['temperature'] = temperature;
+      if (topP != null) body['top_p'] = topP;
+    } else {
+      body['thinking'] = {'type': 'enabled', 'budget_tokens': thinkingBudget};
+    }
     if (system != null && system.isNotEmpty) body['system'] = system;
 
     final request = http.Request('POST', _endpoint(baseUrl))

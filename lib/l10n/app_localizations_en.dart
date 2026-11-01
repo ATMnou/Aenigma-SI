@@ -9,7 +9,7 @@ class AppLocalizationsEn extends AppLocalizations {
   AppLocalizationsEn([String locale = 'en']) : super(locale);
 
   @override
-  String get appTitle => 'Microzed';
+  String get appTitle => 'Ænigma SI';
 
   @override
   String get commonCancel => 'Cancel';
@@ -452,10 +452,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get exploreCloneWindowsHint =>
-      'Open a character (plot) page in the webview window, then press \"Clone to MicroZed\".';
+      'Open a character (plot) page in the webview window, then press \"Clone to Ænigma SI\".';
 
   @override
-  String get exploreCloneWindowsButton => 'Clone to MicroZed';
+  String get exploreCloneWindowsButton => 'Clone to Ænigma SI';
 
   @override
   String get exploreCloneNotCharacterPage =>
@@ -1141,6 +1141,95 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get aiPresetReasoningEffortHigh => 'High';
+
+  @override
+  String get aiPresetAdvancedMenuTitle => 'Advanced options';
+
+  @override
+  String get aiPresetAdvancedMenuDescription =>
+      'Tune Top K, Top P, penalties, reasoning, and retries here. All optional.';
+
+  @override
+  String get aiPresetTopPLabel => 'Top P';
+
+  @override
+  String get aiPresetTopPHint => 'e.g. 1.0';
+
+  @override
+  String get aiPresetFrequencyPenaltyLabel => 'Frequency Penalty';
+
+  @override
+  String get aiPresetFrequencyPenaltyHint => 'e.g. 0.0';
+
+  @override
+  String get aiPresetPresencePenaltyLabel => 'Presence Penalty';
+
+  @override
+  String get aiPresetPresencePenaltyHint => 'e.g. 0.0';
+
+  @override
+  String get aiPresetSamplingDescription =>
+      'Top P is sent in the 0–1 range, penalties in the -2–2 range. Leave blank to omit from requests.';
+
+  @override
+  String get aiPresetReasoningPrefillLabel => 'Reasoning Prefill';
+
+  @override
+  String get aiPresetReasoningPrefillDescription =>
+      'For models like Kimi K3 that steer reasoning with an assistant prefill. When on, the text below is appended as an assistant message at the end of the request.';
+
+  @override
+  String get aiPresetReasoningPrefillHint =>
+      'e.g. <think>\n(leave empty to send without a prefill)';
+
+  @override
+  String get aiPresetHideReasoningLabel => 'Hide reasoning';
+
+  @override
+  String get aiPresetHideReasoningDescription =>
+      'Only matters for models that expose their reasoning. When on, the thinking process isn\'t shown while generating.';
+
+  @override
+  String get aiPresetAutoRetryOnRefusalLabel => 'Auto-retry on refusal';
+
+  @override
+  String get aiPresetAutoRetryOnRefusalDescription =>
+      'If the model seems to refuse the request (e.g. safety filter), discard it and generate again, up to the count below.';
+
+  @override
+  String get aiPresetRefusalMaxRetriesLabel => 'Max retries';
+
+  @override
+  String get aiPresetFetchModelsButton => 'Fetch model list';
+
+  @override
+  String get aiPresetFetchModelsLoading => 'Fetching...';
+
+  @override
+  String get aiPresetFetchModelsHint =>
+      'Fetches the list from the base URL\'s /models endpoint for name autocomplete and reasoning support hints.';
+
+  @override
+  String aiPresetFetchModelsSuccess(Object count) {
+    return 'Fetched $count models.';
+  }
+
+  @override
+  String aiPresetFetchModelsFailure(Object error) {
+    return 'Couldn\'t fetch the model list: $error';
+  }
+
+  @override
+  String get aiPresetReasoningSupported =>
+      'This model looks like it supports reasoning parameters.';
+
+  @override
+  String get aiPresetReasoningUnsupported =>
+      'This model doesn\'t look like it supports reasoning parameters.';
+
+  @override
+  String get aiPresetReasoningUnknown =>
+      'Can\'t tell whether this model supports reasoning.';
 
   @override
   String get aiPresetEndpointFormatLabel => 'Endpoint format';
@@ -2435,4 +2524,13 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get apiKeyGuideNanoGptReferralNote =>
       'Sign up with this link for 5% off your charges; eligible usage earns the referrer 10% (5% on subscriptions).';
+
+  @override
+  String get imageAdjustTitle => 'Adjust image position & zoom';
+
+  @override
+  String get imageAdjustAspectOriginal => 'Original';
+
+  @override
+  String get imageAdjustReset => 'Reset';
 }

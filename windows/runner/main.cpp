@@ -28,7 +28,7 @@ int APIENTRY wWinMain(_In_ HINSTANCE instance, _In_opt_ HINSTANCE prev,
   // Mobile-style UI, so start in a portrait-ish window even on desktop.
   Win32Window::Point origin(10, 10);
   Win32Window::Size size(420, 860);
-  if (!window.Create(L"microzed", origin, size)) {
+  if (!window.Create(L"Ænigma SI", origin, size)) {
     return EXIT_FAILURE;
   }
   window.SetQuitOnClose(true);

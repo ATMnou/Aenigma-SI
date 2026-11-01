@@ -88,7 +88,7 @@ class PlotCardExporter {
       'post_history_instructions': '',
       'alternate_greetings': greetings.length > 1 ? greetings.sublist(1) : <String>[],
       'tags': tags,
-      'creator': 'MicroZed',
+      'creator': 'Ænigma SI',
       'character_version': '1.0',
       'extensions': <String, dynamic>{},
       if (loreEntries.isNotEmpty) 'character_book': {'name': bookName, 'entries': loreEntries},

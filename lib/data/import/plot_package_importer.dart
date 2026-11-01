@@ -35,7 +35,7 @@ class PlotPackageImporter {
 
     final manifestFile = outer.findFile('manifest.json');
     if (manifestFile == null) {
-      throw PlotDataImportException('올바른 MicroZed 플롯 패키지 파일이 아니에요.');
+      throw PlotDataImportException('올바른 Ænigma SI 플롯 패키지 파일이 아니에요.');
     }
     late final Map<String, dynamic> manifest;
     try {
@@ -44,7 +44,7 @@ class PlotPackageImporter {
       throw PlotDataImportException('파일 내용을 읽지 못했어요.');
     }
     if (manifest['app'] != 'microzed' || manifest['kind'] != 'pack') {
-      throw PlotDataImportException('올바른 MicroZed 플롯 패키지 파일이 아니에요.');
+      throw PlotDataImportException('올바른 Ænigma SI 플롯 패키지 파일이 아니에요.');
     }
 
     final byIndex = <int, List<ArchiveFile>>{};

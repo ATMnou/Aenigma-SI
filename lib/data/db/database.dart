@@ -59,7 +59,7 @@ class AppDatabase extends _$AppDatabase {
   static final AppDatabase instance = AppDatabase._();
 
   @override
-  int get schemaVersion => 21;
+  int get schemaVersion => 22;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -172,6 +172,16 @@ class AppDatabase extends _$AppDatabase {
           }
           if (from < 21) {
             await m.createTable(gameResults);
+          }
+          if (from < 22) {
+            await m.addColumn(aiPresets, aiPresets.topP);
+            await m.addColumn(aiPresets, aiPresets.frequencyPenalty);
+            await m.addColumn(aiPresets, aiPresets.presencePenalty);
+            await m.addColumn(aiPresets, aiPresets.hideReasoning);
+            await m.addColumn(aiPresets, aiPresets.reasoningPrefillEnabled);
+            await m.addColumn(aiPresets, aiPresets.reasoningPrefillText);
+            await m.addColumn(aiPresets, aiPresets.autoRetryOnRefusal);
+            await m.addColumn(aiPresets, aiPresets.refusalMaxRetries);
           }
         },
       );

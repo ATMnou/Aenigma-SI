@@ -75,12 +75,12 @@ class _ConversationProfileEditScreenState
   }
 
   Future<void> _pickImage() async {
-    final path = await _imageStore.pickAndSave('profile');
+    final path = await _imageStore.pickAndSave('profile', context: context, aspect: 1);
     if (path != null && mounted) setState(() => _imagePath = path);
   }
 
   Future<void> _pickVnStandingImage() async {
-    final path = await _imageStore.pickAndSave('profile_vn_standing');
+    final path = await _imageStore.pickAndSave('profile_vn_standing', context: context, aspect: 2 / 3);
     if (path != null && mounted) setState(() => _vnStandingImagePath = path);
   }
 

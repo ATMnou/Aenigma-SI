@@ -125,7 +125,7 @@ class BackupService {
     final manifestFile = archive.findFile('manifest.json');
     final dataFile = archive.findFile('data.json');
     if (manifestFile == null || dataFile == null) {
-      throw BackupException('올바른 MicroZed 백업 파일이 아니에요.');
+      throw BackupException('올바른 Ænigma SI 백업 파일이 아니에요.');
     }
 
     late final Map<String, dynamic> manifest;

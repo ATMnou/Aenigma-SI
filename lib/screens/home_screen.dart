@@ -16,7 +16,7 @@ import '../data/theme/color_palette.dart';
 import '../data/theme/palette_scope.dart';
 
 /// 메인 홈 화면.
-/// 상단 콘테스트/랭킹 탭과 배너는 제거하고 'MicroZed' 타이틀로 대체했다.
+/// 상단 콘테스트/랭킹 탭과 배너는 제거하고 'Ænigma SI' 타이틀로 대체했다.
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
 
@@ -221,7 +221,7 @@ class _HomeTabState extends State<_HomeTab> {
           : Row(
               children: [
                 Text(
-                  'MicroZed',
+                  'Ænigma SI',
                   style: TextStyle(
                     color: _textPrimary,
                     fontSize: 20,

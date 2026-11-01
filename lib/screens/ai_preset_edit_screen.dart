@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../data/ai/model_catalog_service.dart';
 import '../data/db/database.dart';
 import '../data/repositories/ai_preset_repository.dart';
 import '../l10n/app_localizations.dart';
@@ -54,12 +55,27 @@ class _AiPresetEditScreenState extends State<AiPresetEditScreen> {
   final _apiKeyController = TextEditingController();
   final _temperatureController = TextEditingController(text: '1.0');
   final _topKController = TextEditingController();
+  final _topPController = TextEditingController();
+  final _frequencyPenaltyController = TextEditingController();
+  final _presencePenaltyController = TextEditingController();
   final _maxTokensController = TextEditingController();
   final _contextLengthController = TextEditingController();
   final _additionalSystemPromptController = TextEditingController();
+  final _reasoningPrefillController = TextEditingController();
 
   /// null(끔) 또는 'low'/'medium'/'high'.
   String? _reasoningEffort;
+
+  bool _reasoningPrefillEnabled = false;
+  bool _hideReasoning = false;
+  bool _autoRetryOnRefusal = false;
+  int _refusalMaxRetries = 2;
+
+  /// `/models`에서 가져온 모델 목록. 모델명 자동완성과 추론 지원 여부 표시에 쓴다.
+  List<FetchedModelInfo> _fetchedModels = const [];
+  bool _fetchingModels = false;
+  String? _fetchModelsError;
+  String? _autoFetchedBaseUrl;
 
   bool _openRouterZdrOnly = false;
   bool _openRouterExcludeChinaProviders = false;
@@ -97,11 +113,32 @@ class _AiPresetEditScreenState extends State<AiPresetEditScreen> {
   };
 
   List<String> get _modelSuggestions {
+    final seen = <String>{};
+    final merged = <String>[];
     final base = _baseUrlController.text.toLowerCase();
     for (final entry in _providerModelSuggestions.entries) {
-      if (base.contains(entry.key)) return entry.value;
+      if (base.contains(entry.key)) {
+        for (final m in entry.value) {
+          if (seen.add(m)) merged.add(m);
+        }
+      }
     }
-    return const [];
+    for (final m in _fetchedModels) {
+      if (seen.add(m.id)) merged.add(m.id);
+    }
+    return merged;
+  }
+
+  /// 입력 중인 모델명이 `/models` 메타데이터에서 추론 파라미터를 지원하는지.
+  /// 메타데이터가 없으면 null(알 수 없음).
+  bool? get _selectedModelReasoningSupport {
+    if (_fetchedModels.isEmpty) return null;
+    final query = _modelController.text.trim().toLowerCase();
+    if (query.isEmpty) return null;
+    for (final m in _fetchedModels) {
+      if (m.id.toLowerCase() == query) return m.reasoningSupported;
+    }
+    return null;
   }
 
   /// 고가 모델 조합 감지: 모델명에 gpt+astra 또는 claude+fable이 함께 있으면
@@ -129,11 +166,19 @@ class _AiPresetEditScreenState extends State<AiPresetEditScreen> {
       _modelController.text = preset?.modelName ?? '';
       _temperatureController.text = (preset?.temperature ?? 1.0).toString();
       _topKController.text = preset?.topK?.toString() ?? '';
+      _topPController.text = preset?.topP?.toString() ?? '';
+      _frequencyPenaltyController.text = preset?.frequencyPenalty?.toString() ?? '';
+      _presencePenaltyController.text = preset?.presencePenalty?.toString() ?? '';
       _maxTokensController.text = preset?.maxTokens?.toString() ?? '';
       _contextLengthController.text = preset?.contextLength?.toString() ?? '';
       _additionalSystemPromptController.text =
           preset?.additionalSystemPrompt ?? '';
       _reasoningEffort = preset?.reasoningEffort;
+      _reasoningPrefillEnabled = preset?.reasoningPrefillEnabled ?? false;
+      _reasoningPrefillController.text = preset?.reasoningPrefillText ?? '';
+      _hideReasoning = preset?.hideReasoning ?? false;
+      _autoRetryOnRefusal = preset?.autoRetryOnRefusal ?? false;
+      _refusalMaxRetries = (preset?.refusalMaxRetries ?? 2).clamp(1, 5);
       _openRouterZdrOnly = preset?.openRouterZdrOnly ?? false;
       _openRouterExcludeChinaProviders = preset?.openRouterExcludeChinaProviders ?? false;
       _openRouterExcludeTrainingProviders = preset?.openRouterExcludeTrainingProviders ?? false;
@@ -144,6 +189,56 @@ class _AiPresetEditScreenState extends State<AiPresetEditScreen> {
       if (apiKey != null) _apiKeyController.text = apiKey;
     }
     if (mounted) setState(() => _loading = false);
+    // 알려진 엔드포인트면 모델 목록(과 추론 지원 여부)을 자동으로 가져온다.
+    _maybeAutoFetchModels();
+  }
+
+  /// Base URL이 자동완성 목록의 알려진 엔드포인트면 `/models`를 자동으로
+  /// 가져와서 모델명 자동완성과 Reasoning effort 표시에 쓴다. 같은 URL에는
+  /// 한 번만 요청한다.
+  Future<void> _maybeAutoFetchModels() async {
+    final baseUrl = _baseUrlController.text.trim();
+    if (baseUrl.isEmpty || baseUrl == _autoFetchedBaseUrl) return;
+    final lower = baseUrl.toLowerCase();
+    final known = _knownBaseUrls.any((e) => lower.contains(Uri.tryParse(e.url)?.host.toLowerCase() ?? e.url.toLowerCase()));
+    if (!known) return;
+    _autoFetchedBaseUrl = baseUrl;
+    await _fetchModels(showSnackBar: false);
+  }
+
+  /// `/models`에서 모델 목록을 가져온다. [showSnackBar]가 false면(자동 조회)
+  /// 실패해도 조용히 넘어간다.
+  Future<void> _fetchModels({bool showSnackBar = true}) async {
+    final l10n = AppLocalizations.of(context);
+    final baseUrl = _baseUrlController.text.trim();
+    if (baseUrl.isEmpty) return;
+    setState(() {
+      _fetchingModels = true;
+      _fetchModelsError = null;
+    });
+    try {
+      final models = await ModelCatalogService().fetchModels(
+        baseUrl: baseUrl,
+        apiKey: _apiKeyController.text.trim().isEmpty ? null : _apiKeyController.text.trim(),
+      );
+      if (!mounted) return;
+      setState(() => _fetchedModels = models);
+      if (showSnackBar && l10n != null) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(l10n.aiPresetFetchModelsSuccess(models.length))),
+        );
+      }
+    } catch (e) {
+      if (!mounted) return;
+      setState(() => _fetchModelsError = e.toString());
+      if (showSnackBar && l10n != null) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(l10n.aiPresetFetchModelsFailure(e))),
+        );
+      }
+    } finally {
+      if (mounted) setState(() => _fetchingModels = false);
+    }
   }
 
   Future<void> _save() async {
@@ -164,10 +259,18 @@ class _AiPresetEditScreenState extends State<AiPresetEditScreen> {
           : _apiKeyController.text.trim(),
       temperature: double.tryParse(_temperatureController.text.trim()) ?? 1.0,
       topK: int.tryParse(_topKController.text.trim()),
+      topP: double.tryParse(_topPController.text.trim()),
+      frequencyPenalty: double.tryParse(_frequencyPenaltyController.text.trim()),
+      presencePenalty: double.tryParse(_presencePenaltyController.text.trim()),
       maxTokens: int.tryParse(_maxTokensController.text.trim()),
       contextLength: int.tryParse(_contextLengthController.text.trim()),
       additionalSystemPrompt: _additionalSystemPromptController.text.trim(),
       reasoningEffort: _reasoningEffort,
+      hideReasoning: _hideReasoning,
+      reasoningPrefillEnabled: _reasoningPrefillEnabled,
+      reasoningPrefillText: _reasoningPrefillController.text.trim(),
+      autoRetryOnRefusal: _autoRetryOnRefusal,
+      refusalMaxRetries: _refusalMaxRetries.clamp(1, 5),
       openRouterZdrOnly: _openRouterZdrOnly,
       openRouterExcludeChinaProviders: _openRouterExcludeChinaProviders,
       openRouterExcludeTrainingProviders: _openRouterExcludeTrainingProviders,
@@ -189,9 +292,13 @@ class _AiPresetEditScreenState extends State<AiPresetEditScreen> {
     _apiKeyController.dispose();
     _temperatureController.dispose();
     _topKController.dispose();
+    _topPController.dispose();
+    _frequencyPenaltyController.dispose();
+    _presencePenaltyController.dispose();
     _maxTokensController.dispose();
     _contextLengthController.dispose();
     _additionalSystemPromptController.dispose();
+    _reasoningPrefillController.dispose();
     super.dispose();
   }
 
@@ -339,20 +446,6 @@ class _AiPresetEditScreenState extends State<AiPresetEditScreen> {
                   onChanged: (v) => setState(() => _applyAsDefault = v),
                 ),
                 const SizedBox(height: 24),
-                Text(
-                  l10n.aiPresetAdvancedSettingsTitle,
-                  style: TextStyle(
-                    color: _textPrimary,
-                    fontSize: 16,
-                    fontWeight: FontWeight.bold,
-                  ),
-                ),
-                const SizedBox(height: 4),
-                Text(
-                  l10n.aiPresetAdvancedSettingsDescription,
-                  style: TextStyle(color: _textFaint, fontSize: 12),
-                ),
-                const SizedBox(height: 12),
                 Row(
                   children: [
                     Expanded(
@@ -368,28 +461,6 @@ class _AiPresetEditScreenState extends State<AiPresetEditScreen> {
                     const SizedBox(width: 12),
                     Expanded(
                       child: _field(
-                        label: 'Top K',
-                        controller: _topKController,
-                        hint: l10n.aiPresetTopKHint,
-                        keyboardType: TextInputType.number,
-                      ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 16),
-                Row(
-                  children: [
-                    Expanded(
-                      child: _field(
-                        label: 'Max Tokens',
-                        controller: _maxTokensController,
-                        hint: l10n.aiPresetMaxTokensHint,
-                        keyboardType: TextInputType.number,
-                      ),
-                    ),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: _field(
                         label: 'Context Length',
                         controller: _contextLengthController,
                         hint: l10n.aiPresetContextLengthHint,
@@ -399,14 +470,7 @@ class _AiPresetEditScreenState extends State<AiPresetEditScreen> {
                   ],
                 ),
                 const SizedBox(height: 16),
-                _field(
-                  label: l10n.aiPresetAdditionalPromptLabel,
-                  controller: _additionalSystemPromptController,
-                  hint: l10n.aiPresetAdditionalPromptHint,
-                  maxLines: 4,
-                ),
-                const SizedBox(height: 16),
-                _buildReasoningEffortSelector(l10n),
+                _buildAdvancedMenu(l10n),
                 AnimatedBuilder(
                   animation: _baseUrlController,
                   builder: (context, _) {
@@ -445,6 +509,187 @@ class _AiPresetEditScreenState extends State<AiPresetEditScreen> {
             ),
           ),
         ),
+      ),
+    );
+  }
+
+  /// Temperature·Context Length를 제외한 나머지 샘플링/추론/재시도 옵션을 모은
+  /// 고급 메뉴. 전부 선택 사항이라 평소에는 접어둔다.
+  Widget _buildAdvancedMenu(AppLocalizations l10n) {
+    return Container(
+      decoration: BoxDecoration(
+        color: _cardBg,
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: _borderGrey),
+      ),
+      child: ExpansionTile(
+        title: Text(
+          l10n.aiPresetAdvancedMenuTitle,
+          style: TextStyle(color: _textPrimary, fontSize: 15, fontWeight: FontWeight.bold),
+        ),
+        subtitle: Text(
+          l10n.aiPresetAdvancedMenuDescription,
+          style: TextStyle(color: _textFaint, fontSize: 12),
+        ),
+        iconColor: _purple,
+        collapsedIconColor: _mutedText,
+        tilePadding: const EdgeInsets.symmetric(horizontal: 12),
+        childrenPadding: const EdgeInsets.fromLTRB(12, 0, 12, 16),
+        children: [
+          Row(
+            children: [
+              Expanded(
+                child: _field(
+                  label: 'Top K',
+                  controller: _topKController,
+                  hint: l10n.aiPresetTopKHint,
+                  keyboardType: TextInputType.number,
+                ),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: _field(
+                  label: 'Max Tokens',
+                  controller: _maxTokensController,
+                  hint: l10n.aiPresetMaxTokensHint,
+                  keyboardType: TextInputType.number,
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 16),
+          Row(
+            children: [
+              Expanded(
+                child: _field(
+                  label: l10n.aiPresetTopPLabel,
+                  controller: _topPController,
+                  hint: l10n.aiPresetTopPHint,
+                  keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                ),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: _field(
+                  label: l10n.aiPresetFrequencyPenaltyLabel,
+                  controller: _frequencyPenaltyController,
+                  hint: l10n.aiPresetFrequencyPenaltyHint,
+                  keyboardType: const TextInputType.numberWithOptions(decimal: true, signed: true),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 16),
+          _field(
+            label: l10n.aiPresetPresencePenaltyLabel,
+            controller: _presencePenaltyController,
+            hint: l10n.aiPresetPresencePenaltyHint,
+            keyboardType: const TextInputType.numberWithOptions(decimal: true, signed: true),
+          ),
+          const SizedBox(height: 6),
+          Text(l10n.aiPresetSamplingDescription, style: TextStyle(color: _textFaint, fontSize: 12)),
+          const SizedBox(height: 16),
+          _field(
+            label: l10n.aiPresetAdditionalPromptLabel,
+            controller: _additionalSystemPromptController,
+            hint: l10n.aiPresetAdditionalPromptHint,
+            maxLines: 4,
+          ),
+          const SizedBox(height: 16),
+          _buildReasoningEffortSelector(l10n),
+          const SizedBox(height: 8),
+          _buildReasoningSupportNote(l10n),
+          const SizedBox(height: 16),
+          _openRouterSwitch(
+            label: l10n.aiPresetReasoningPrefillLabel,
+            description: l10n.aiPresetReasoningPrefillDescription,
+            value: _reasoningPrefillEnabled,
+            onChanged: (v) => setState(() => _reasoningPrefillEnabled = v),
+          ),
+          if (_reasoningPrefillEnabled) ...[
+            const SizedBox(height: 8),
+            _field(
+              label: l10n.aiPresetReasoningPrefillLabel,
+              controller: _reasoningPrefillController,
+              hint: l10n.aiPresetReasoningPrefillHint,
+              maxLines: 3,
+            ),
+          ],
+          _openRouterSwitch(
+            label: l10n.aiPresetHideReasoningLabel,
+            description: l10n.aiPresetHideReasoningDescription,
+            value: _hideReasoning,
+            onChanged: (v) => setState(() => _hideReasoning = v),
+          ),
+          _openRouterSwitch(
+            label: l10n.aiPresetAutoRetryOnRefusalLabel,
+            description: l10n.aiPresetAutoRetryOnRefusalDescription,
+            value: _autoRetryOnRefusal,
+            onChanged: (v) => setState(() => _autoRetryOnRefusal = v),
+          ),
+          if (_autoRetryOnRefusal) _buildRefusalRetriesRow(l10n),
+        ],
+      ),
+    );
+  }
+
+  /// `/models` 메타데이터로 알아낸 선택 모델의 추론 지원 여부를 한 줄로 보여준다.
+  Widget _buildReasoningSupportNote(AppLocalizations l10n) {
+    if (_fetchedModels.isEmpty) return const SizedBox.shrink();
+    return AnimatedBuilder(
+      animation: _modelController,
+      builder: (context, _) {
+        final support = _selectedModelReasoningSupport;
+        if (support == null) {
+          return Text(l10n.aiPresetReasoningUnknown, style: TextStyle(color: _textFaint, fontSize: 12));
+        }
+        return Row(
+          children: [
+            Icon(
+              support ? Icons.check_circle_outline : Icons.info_outline,
+              size: 14,
+              color: support ? _purple : _textFaint,
+            ),
+            const SizedBox(width: 4),
+            Expanded(
+              child: Text(
+                support ? l10n.aiPresetReasoningSupported : l10n.aiPresetReasoningUnsupported,
+                style: TextStyle(color: support ? _purple : _textFaint, fontSize: 12),
+              ),
+            ),
+          ],
+        );
+      },
+    );
+  }
+
+  Widget _buildRefusalRetriesRow(AppLocalizations l10n) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 4),
+      child: Row(
+        children: [
+          Expanded(
+            child: Text(
+              l10n.aiPresetRefusalMaxRetriesLabel,
+              style: TextStyle(color: _textPrimary, fontSize: 13.5),
+            ),
+          ),
+          IconButton(
+            onPressed: _refusalMaxRetries > 1 ? () => setState(() => _refusalMaxRetries--) : null,
+            icon: const Icon(Icons.remove_circle_outline, size: 20),
+            color: _purple,
+            padding: EdgeInsets.zero,
+            constraints: const BoxConstraints(minWidth: 32, minHeight: 32),
+          ),
+          Text('$_refusalMaxRetries', style: TextStyle(color: _textPrimary, fontSize: 14, fontWeight: FontWeight.w600)),
+          IconButton(
+            onPressed: _refusalMaxRetries < 5 ? () => setState(() => _refusalMaxRetries++) : null,
+            icon: const Icon(Icons.add_circle_outline, size: 20),
+            color: _purple,
+            padding: EdgeInsets.zero,
+            constraints: const BoxConstraints(minWidth: 32, minHeight: 32),
+          ),
+        ],
       ),
     );
   }
@@ -590,8 +835,8 @@ class _AiPresetEditScreenState extends State<AiPresetEditScreen> {
   }
 
   /// 모델명 입력 섹션. Base URL이 알려진 제공사(OpenRouter, Featherless,
-  /// AtlasCloud, NanoGPT)면 추천 모델 자동완성을 켠다. 아래에는 고가 모델 조합
-  /// 경고가 붙는다.
+  /// AtlasCloud, NanoGPT)면 추천 모델 자동완성을 켜고, `/models`에서 가져온
+  /// 목록도 함께 제안한다. 아래에는 가져오기 상태와 고가 모델 조합 경고가 붙는다.
   Widget _modelNameSection(AppLocalizations l10n) {
     return AnimatedBuilder(
       animation: _baseUrlController,
@@ -600,6 +845,8 @@ class _AiPresetEditScreenState extends State<AiPresetEditScreen> {
         return Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
+            _buildModelFetchRow(l10n),
+            const SizedBox(height: 8),
             if (suggestions.isEmpty)
               _field(
                 label: l10n.aiPresetModelNameLabel,
@@ -705,6 +952,7 @@ class _AiPresetEditScreenState extends State<AiPresetEditScreen> {
                 },
               ),
             ],
+            _buildModelFetchStatus(l10n),
             // 고가 모델 조합(gpt+astra, claude+fable)이면 입력 아래에 경고.
             AnimatedBuilder(
               animation: _modelController,
@@ -730,6 +978,59 @@ class _AiPresetEditScreenState extends State<AiPresetEditScreen> {
           ],
         );
       },
+    );
+  }
+
+  /// 모델명 위에 붙는 `/models` 가져오기 버튼 줄. 가져온 목록은 자동완성에 합쳐지고,
+  /// 추론 지원 여부 표시에도 쓴다.
+  Widget _buildModelFetchRow(AppLocalizations l10n) {
+    return Row(
+      children: [
+        Expanded(
+          child: Text(
+            l10n.aiPresetFetchModelsHint,
+            style: TextStyle(color: _textFaint, fontSize: 11.5),
+          ),
+        ),
+        TextButton.icon(
+          onPressed: _fetchingModels ? null : () => _fetchModels(),
+          style: TextButton.styleFrom(
+            foregroundColor: _purple,
+            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+            minimumSize: const Size(0, 0),
+            tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+          ),
+          icon: _fetchingModels
+              ? const SizedBox(width: 13, height: 13, child: CircularProgressIndicator(strokeWidth: 1.5))
+              : const Icon(Icons.cloud_download_outlined, size: 15),
+          label: Text(
+            _fetchingModels ? l10n.aiPresetFetchModelsLoading : l10n.aiPresetFetchModelsButton,
+            style: const TextStyle(fontSize: 12.5),
+          ),
+        ),
+      ],
+    );
+  }
+
+  /// 가져오기 결과 한 줄(개수/실패 원인). 아직 가져오지 않았으면 숨긴다.
+  Widget _buildModelFetchStatus(AppLocalizations l10n) {
+    if (_fetchingModels) return const SizedBox.shrink();
+    if (_fetchModelsError != null) {
+      return Padding(
+        padding: const EdgeInsets.only(top: 6, left: 4),
+        child: Text(
+          _fetchModelsError!,
+          style: TextStyle(color: _p.danger, fontSize: 12),
+        ),
+      );
+    }
+    if (_fetchedModels.isEmpty) return const SizedBox.shrink();
+    return Padding(
+      padding: const EdgeInsets.only(top: 6, left: 4),
+      child: Text(
+        l10n.aiPresetFetchModelsSuccess(_fetchedModels.length),
+        style: TextStyle(color: _textFaint, fontSize: 12),
+      ),
     );
   }
 
@@ -768,6 +1069,7 @@ class _AiPresetEditScreenState extends State<AiPresetEditScreen> {
           onSelected: (selection) {
             _baseUrlController.text = selection.url;
             _baseUrlController.selection = TextSelection.collapsed(offset: selection.url.length);
+            _maybeAutoFetchModels();
           },
           fieldViewBuilder: (context, controller, focusNode, onFieldSubmitted) {
             // controller/focusNode는 위에서 넘긴 것과 동일한 인스턴스다.

@@ -38,7 +38,7 @@ class ConversationProfileImporter {
     final manifestFile = archive.findFile('manifest.json');
     final dataFile = archive.findFile('data.json');
     if (manifestFile == null || dataFile == null) {
-      throw ConversationProfileImportException('올바른 MicroZed 대화 프로필 파일이 아니에요.');
+      throw ConversationProfileImportException('올바른 Ænigma SI 대화 프로필 파일이 아니에요.');
     }
 
     late final Map<String, dynamic> manifest;
@@ -50,7 +50,7 @@ class ConversationProfileImporter {
       throw ConversationProfileImportException('파일 내용을 읽지 못했어요.');
     }
     if (manifest['app'] != 'microzed' || manifest['kind'] != 'conversation_profile') {
-      throw ConversationProfileImportException('올바른 MicroZed 대화 프로필 파일이 아니에요.');
+      throw ConversationProfileImportException('올바른 Ænigma SI 대화 프로필 파일이 아니에요.');
     }
 
     final imagePathByOriginalName = <String, String>{};

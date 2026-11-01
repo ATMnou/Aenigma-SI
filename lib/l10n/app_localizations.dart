@@ -103,7 +103,7 @@ abstract class AppLocalizations {
   /// No description provided for @appTitle.
   ///
   /// In ko, this message translates to:
-  /// **'Microzed'**
+  /// **'Ænigma SI'**
   String get appTitle;
 
   /// No description provided for @commonCancel.
@@ -905,13 +905,13 @@ abstract class AppLocalizations {
   /// No description provided for @exploreCloneWindowsHint.
   ///
   /// In ko, this message translates to:
-  /// **'웹뷰 창에서 캐릭터(플롯) 페이지로 이동한 뒤 \'MicroZed로 복제\' 버튼을 누르세요.'**
+  /// **'웹뷰 창에서 캐릭터(플롯) 페이지로 이동한 뒤 \'Ænigma SI로 복제\' 버튼을 누르세요.'**
   String get exploreCloneWindowsHint;
 
   /// No description provided for @exploreCloneWindowsButton.
   ///
   /// In ko, this message translates to:
-  /// **'MicroZed로 복제'**
+  /// **'Ænigma SI로 복제'**
   String get exploreCloneWindowsButton;
 
   /// No description provided for @exploreCloneNotCharacterPage.
@@ -2125,6 +2125,156 @@ abstract class AppLocalizations {
   /// In ko, this message translates to:
   /// **'높음'**
   String get aiPresetReasoningEffortHigh;
+
+  /// No description provided for @aiPresetAdvancedMenuTitle.
+  ///
+  /// In ko, this message translates to:
+  /// **'고급 옵션'**
+  String get aiPresetAdvancedMenuTitle;
+
+  /// No description provided for @aiPresetAdvancedMenuDescription.
+  ///
+  /// In ko, this message translates to:
+  /// **'Top K·Top P·페널티·추론·재시도 등 나머지 설정은 여기서 조정해요. 전부 선택 사항이에요.'**
+  String get aiPresetAdvancedMenuDescription;
+
+  /// No description provided for @aiPresetTopPLabel.
+  ///
+  /// In ko, this message translates to:
+  /// **'Top P'**
+  String get aiPresetTopPLabel;
+
+  /// No description provided for @aiPresetTopPHint.
+  ///
+  /// In ko, this message translates to:
+  /// **'예: 1.0'**
+  String get aiPresetTopPHint;
+
+  /// No description provided for @aiPresetFrequencyPenaltyLabel.
+  ///
+  /// In ko, this message translates to:
+  /// **'Frequency Penalty'**
+  String get aiPresetFrequencyPenaltyLabel;
+
+  /// No description provided for @aiPresetFrequencyPenaltyHint.
+  ///
+  /// In ko, this message translates to:
+  /// **'예: 0.0'**
+  String get aiPresetFrequencyPenaltyHint;
+
+  /// No description provided for @aiPresetPresencePenaltyLabel.
+  ///
+  /// In ko, this message translates to:
+  /// **'Presence Penalty'**
+  String get aiPresetPresencePenaltyLabel;
+
+  /// No description provided for @aiPresetPresencePenaltyHint.
+  ///
+  /// In ko, this message translates to:
+  /// **'예: 0.0'**
+  String get aiPresetPresencePenaltyHint;
+
+  /// No description provided for @aiPresetSamplingDescription.
+  ///
+  /// In ko, this message translates to:
+  /// **'Top P는 0~1, 페널티는 -2~2 범위로 보내요. 비워두면 요청에 포함하지 않아요.'**
+  String get aiPresetSamplingDescription;
+
+  /// No description provided for @aiPresetReasoningPrefillLabel.
+  ///
+  /// In ko, this message translates to:
+  /// **'Reasoning Prefill'**
+  String get aiPresetReasoningPrefillLabel;
+
+  /// No description provided for @aiPresetReasoningPrefillDescription.
+  ///
+  /// In ko, this message translates to:
+  /// **'Kimi K3처럼 어시스턴트 프리필로 추론을 유도하는 모델용이에요. 켜두면 요청 말미에 아래 내용을 assistant 메시지로 덧붙여서 보내요.'**
+  String get aiPresetReasoningPrefillDescription;
+
+  /// No description provided for @aiPresetReasoningPrefillHint.
+  ///
+  /// In ko, this message translates to:
+  /// **'예: <think>\n(비워두면 프리필 없이 보내요)'**
+  String get aiPresetReasoningPrefillHint;
+
+  /// No description provided for @aiPresetHideReasoningLabel.
+  ///
+  /// In ko, this message translates to:
+  /// **'사고 과정 숨기기'**
+  String get aiPresetHideReasoningLabel;
+
+  /// No description provided for @aiPresetHideReasoningDescription.
+  ///
+  /// In ko, this message translates to:
+  /// **'추론 내용을 응답에 공개하는 모델에서만 의미가 있어요. 켜두면 생성 중 사고 과정을 화면에 보여주지 않아요.'**
+  String get aiPresetHideReasoningDescription;
+
+  /// No description provided for @aiPresetAutoRetryOnRefusalLabel.
+  ///
+  /// In ko, this message translates to:
+  /// **'거부 시 자동 재시도'**
+  String get aiPresetAutoRetryOnRefusalLabel;
+
+  /// No description provided for @aiPresetAutoRetryOnRefusalDescription.
+  ///
+  /// In ko, this message translates to:
+  /// **'모델이 요청을 거부한 것 같으면(안전 필터 등) 버리고 아래 횟수만큼 다시 생성해요.'**
+  String get aiPresetAutoRetryOnRefusalDescription;
+
+  /// No description provided for @aiPresetRefusalMaxRetriesLabel.
+  ///
+  /// In ko, this message translates to:
+  /// **'최대 재시도 횟수'**
+  String get aiPresetRefusalMaxRetriesLabel;
+
+  /// No description provided for @aiPresetFetchModelsButton.
+  ///
+  /// In ko, this message translates to:
+  /// **'모델 목록 불러오기'**
+  String get aiPresetFetchModelsButton;
+
+  /// No description provided for @aiPresetFetchModelsLoading.
+  ///
+  /// In ko, this message translates to:
+  /// **'불러오는 중...'**
+  String get aiPresetFetchModelsLoading;
+
+  /// No description provided for @aiPresetFetchModelsHint.
+  ///
+  /// In ko, this message translates to:
+  /// **'Base URL의 /models에서 목록을 가져와 모델명 자동완성과 추론 지원 여부 표시에 써요.'**
+  String get aiPresetFetchModelsHint;
+
+  /// No description provided for @aiPresetFetchModelsSuccess.
+  ///
+  /// In ko, this message translates to:
+  /// **'{count}개 모델을 불러왔어요.'**
+  String aiPresetFetchModelsSuccess(Object count);
+
+  /// No description provided for @aiPresetFetchModelsFailure.
+  ///
+  /// In ko, this message translates to:
+  /// **'모델 목록을 가져오지 못했어요: {error}'**
+  String aiPresetFetchModelsFailure(Object error);
+
+  /// No description provided for @aiPresetReasoningSupported.
+  ///
+  /// In ko, this message translates to:
+  /// **'선택한 모델은 추론 파라미터를 지원하는 것 같아요.'**
+  String get aiPresetReasoningSupported;
+
+  /// No description provided for @aiPresetReasoningUnsupported.
+  ///
+  /// In ko, this message translates to:
+  /// **'선택한 모델은 추론 파라미터를 지원하지 않는 것 같아요.'**
+  String get aiPresetReasoningUnsupported;
+
+  /// No description provided for @aiPresetReasoningUnknown.
+  ///
+  /// In ko, this message translates to:
+  /// **'이 모델의 추론 지원 여부는 알 수 없어요.'**
+  String get aiPresetReasoningUnknown;
 
   /// No description provided for @aiPresetEndpointFormatLabel.
   ///
@@ -4447,6 +4597,24 @@ abstract class AppLocalizations {
   /// In ko, this message translates to:
   /// **'이 링크로 가입하면 요금이 5% 할인돼요. (일반 라우팅 사용량은 추천인에게 10%, 구독은 5% 리베이트)'**
   String get apiKeyGuideNanoGptReferralNote;
+
+  /// No description provided for @imageAdjustTitle.
+  ///
+  /// In ko, this message translates to:
+  /// **'이미지 위치·확대 조절'**
+  String get imageAdjustTitle;
+
+  /// No description provided for @imageAdjustAspectOriginal.
+  ///
+  /// In ko, this message translates to:
+  /// **'원본'**
+  String get imageAdjustAspectOriginal;
+
+  /// No description provided for @imageAdjustReset.
+  ///
+  /// In ko, this message translates to:
+  /// **'초기화'**
+  String get imageAdjustReset;
 }
 
 class _AppLocalizationsDelegate

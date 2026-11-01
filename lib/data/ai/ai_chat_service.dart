@@ -14,6 +14,7 @@ import 'local_llm/local_llm_engine.dart';
 import 'message_format_parser.dart';
 import 'openai_compatible_client.dart';
 import 'prompt_builder.dart';
+import 'refusal_detector.dart';
 import 'summary_settings_store.dart';
 import 'system_prompt_store.dart';
 import 'vn_directive_parser.dart';
@@ -245,33 +246,44 @@ class AiChatService {
   /// 세션/턴에 저장하지 않는 단발성 생성(플롯 AI 생성, 게임 상대 수 선택 등)에 쓰는 범용
   /// 호출. 스트리밍을 다 모아서 완성된 텍스트만 돌려주되, 채팅 응답과 마찬가지로 토큰
   /// 사용량이 오면 [_tokenUsageRepo]에 기록해서 마이페이지 내역에서 빠지지 않게 한다.
+  /// [autoRetryOnRefusal]이 켜진 프리셋이면 거부로 판단된 응답은 버리고 다시 생성한다.
   Future<String> completeOneShot({
     required AiPreset preset,
     required List<Map<String, String>> messages,
     bool webSearch = false,
   }) async {
-    final buffer = StringBuffer();
+    final attempts = _maxAttempts(preset);
+    var result = '';
     TokenUsage? usage;
-    await for (final delta in _streamCompletion(
-      preset: preset,
-      messages: messages,
-      webSearch: webSearch,
-      onUsage: (u) => usage = u,
-    )) {
-      buffer.write(delta);
+    for (var attempt = 0; attempt < attempts; attempt++) {
+      final buffer = StringBuffer();
+      TokenUsage? attemptUsage;
+      await for (final delta in _streamCompletion(
+        preset: preset,
+        messages: messages,
+        webSearch: webSearch,
+        onUsage: (u) => attemptUsage = u,
+      )) {
+        buffer.write(delta);
+      }
+      usage = attemptUsage ?? usage;
+      result = buffer.toString().trim();
+      if (result.isEmpty) break;
+      if (attempt + 1 >= attempts || !isRefusalText(result)) break;
     }
     if (usage != null) {
+      final logged = usage;
       await _tokenUsageRepo.log(
         presetName: preset.name,
         baseUrl: preset.baseUrl,
         modelName: preset.modelName,
-        promptTokens: usage!.promptTokens,
-        completionTokens: usage!.completionTokens,
-        costUsd: usage!.costUsd,
-        provider: usage!.provider,
+        promptTokens: logged.promptTokens,
+        completionTokens: logged.completionTokens,
+        costUsd: logged.costUsd,
+        provider: logged.provider,
       );
     }
-    return buffer.toString().trim();
+    return result;
   }
 
   /// 네이티브 웹 검색을 켤 수 있는 조합인지(로컬 모델은 지원 안 함, 원격은 OpenRouter 또는
@@ -330,6 +342,8 @@ class AiChatService {
 
   /// [preset.isLocal]이면 기기 내장 llama.cpp 엔진으로, 아니면 원격 OpenAI 호환
   /// 엔드포인트로 스트리밍 요청을 보낸다. 두 경로 모두 같은 메시지 배열을 공유한다.
+  /// [hideReasoning]이 켜진 프리셋이면 추론 콜백을 흘려보내지 않아 화면에 사고
+  /// 과정이 보이지 않는다(공개하는 모델에 한해 의미가 있다).
   Stream<String> _streamCompletion({
     required AiPreset preset,
     required List<Map<String, String>> messages,
@@ -337,6 +351,8 @@ class AiChatService {
     void Function(String reasoning)? onReasoning,
     bool webSearch = false,
   }) async* {
+    final effectiveOnReasoning = preset.hideReasoning ? null : onReasoning;
+    final prefill = _prefillFor(preset);
     if (preset.isLocal) {
       final source = preset.localModelSource;
       if (source == null || source.isEmpty) {
@@ -345,13 +361,21 @@ class AiChatService {
       if (LocalLlmEngine.instance.current?.source != source) {
         await LocalLlmEngine.instance.load(source: source, label: preset.modelName);
       }
+      final localMessages = prefill == null
+          ? messages
+          : [
+              ...messages,
+              {'role': 'assistant', 'content': prefill},
+            ];
       yield* LocalLlmEngine.instance.streamChat(
-        messages: messages,
+        messages: localMessages,
         temperature: preset.temperature,
         topK: preset.topK,
+        topP: preset.topP,
+        presencePenalty: preset.presencePenalty,
         maxTokens: preset.maxTokens,
         reasoningEffort: preset.reasoningEffort,
-        onReasoning: onReasoning,
+        onReasoning: effectiveOnReasoning,
       );
       return;
     }
@@ -371,6 +395,7 @@ class AiChatService {
           rest.add(message);
         }
       }
+      if (prefill != null) rest.add({'role': 'assistant', 'content': prefill});
       yield* _anthropicClient.streamMessages(
         baseUrl: preset.baseUrl,
         apiKey: apiKey,
@@ -378,9 +403,11 @@ class AiChatService {
         system: system,
         messages: rest,
         temperature: preset.temperature,
+        topP: preset.topP,
         maxTokens: preset.maxTokens,
+        reasoningEffort: preset.reasoningEffort,
         onUsage: onUsage,
-        onReasoning: onReasoning,
+        onReasoning: effectiveOnReasoning,
       );
       return;
     }
@@ -392,15 +419,33 @@ class AiChatService {
       messages: messages,
       temperature: preset.temperature,
       topK: preset.topK,
+      topP: preset.topP,
+      frequencyPenalty: preset.frequencyPenalty,
+      presencePenalty: preset.presencePenalty,
       maxTokens: preset.maxTokens,
       reasoningEffort: preset.reasoningEffort,
+      reasoningPrefill: prefill,
       openRouterZdrOnly: preset.openRouterZdrOnly,
       openRouterExcludeChinaProviders: preset.openRouterExcludeChinaProviders,
       openRouterExcludeTrainingProviders: preset.openRouterExcludeTrainingProviders,
       webSearch: webSearch,
       onUsage: onUsage,
-      onReasoning: onReasoning,
+      onReasoning: effectiveOnReasoning,
     );
+  }
+
+  /// 프리셋의 reasoning prefill 설정에서 실제 요청에 실을 프리필 본문을 뽑는다.
+  /// 끔이거나 본문이 비어 있으면 null(프리필 없이 동작).
+  String? _prefillFor(AiPreset preset) {
+    if (!preset.reasoningPrefillEnabled) return null;
+    final text = preset.reasoningPrefillText.trim();
+    return text.isEmpty ? null : text;
+  }
+
+  /// 거부 시 자동 재시도가 켜져 있으면 1+재시도 횟수만큼, 아니면 1회만 시도한다.
+  int _maxAttempts(AiPreset preset) {
+    if (!preset.autoRetryOnRefusal) return 1;
+    return preset.refusalMaxRetries.clamp(1, 5) + 1;
   }
 
   List<String> _parseSuggestionArray(String raw) {
@@ -537,17 +582,29 @@ class AiChatService {
       ...extraMessages,
     ];
 
+    final attempts = _maxAttempts(preset);
     final buffer = StringBuffer();
     TokenUsage? usage;
-    await for (final delta in _streamCompletion(
-      preset: preset,
-      messages: messages,
-      onUsage: (u) => usage = u,
-      onReasoning: onReasoning,
-    )) {
-      buffer.write(delta);
-      onDelta(buffer.toString());
+    for (var attempt = 0; attempt < attempts; attempt++) {
+      if (attempt > 0) {
+        // 거부된 응답은 버리고 처음부터 다시 받는다. 미리보기도 비워서
+        // 거부 문구가 화면에 남지 않게 한다.
+        buffer.clear();
+        onDelta('');
+      }
+      await for (final delta in _streamCompletion(
+        preset: preset,
+        messages: messages,
+        onUsage: (u) => usage = u,
+        onReasoning: onReasoning,
+      )) {
+        buffer.write(delta);
+        onDelta(buffer.toString());
+        if (cancelToken?.isCancelled == true) break;
+      }
       if (cancelToken?.isCancelled == true) break;
+      if (attempt + 1 >= attempts) break;
+      if (!isRefusalText(buffer.toString().trim())) break;
     }
 
     if (usage != null) {

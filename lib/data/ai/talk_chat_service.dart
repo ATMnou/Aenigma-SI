@@ -9,6 +9,7 @@ import '../korean_josa.dart';
 import '../secure/api_key_store.dart';
 import 'anthropic_client.dart';
 import 'openai_compatible_client.dart';
+import 'refusal_detector.dart';
 
 /// ZedTalk 전용 시스템 프롬프트. 롤플레이용 [PromptBuilder]의 장문 설정 템플릿과 달리,
 /// 카카오톡처럼 짧고 일상적인 대화 톤을 유도한다. [now]는 실제 기기 시각을 그대로 실어서,
@@ -54,6 +55,12 @@ class TalkChatService {
       throw StateError('선택한 프리셋에 API 키가 설정되어 있지 않아요.');
     }
 
+    String? prefill;
+    if (preset.reasoningPrefillEnabled && preset.reasoningPrefillText.trim().isNotEmpty) {
+      prefill = preset.reasoningPrefillText.trim();
+    }
+    final attempts = preset.autoRetryOnRefusal ? preset.refusalMaxRetries.clamp(1, 5) + 1 : 1;
+
     if (preset.endpointFormat == AiEndpointFormat.anthropic) {
       final messages = history
           .map((m) => {
@@ -61,15 +68,42 @@ class TalkChatService {
                 'content': m.content,
               })
           .toList();
-      yield* _anthropicClient.streamMessages(
-        baseUrl: preset.baseUrl,
-        apiKey: apiKey,
-        model: preset.modelName,
-        system: systemPrompt,
-        messages: messages,
-        temperature: preset.temperature,
-        maxTokens: preset.maxTokens,
-      );
+      if (prefill != null) messages.add({'role': 'assistant', 'content': prefill});
+      if (attempts <= 1) {
+        yield* _anthropicClient.streamMessages(
+          baseUrl: preset.baseUrl,
+          apiKey: apiKey,
+          model: preset.modelName,
+          system: systemPrompt,
+          messages: messages,
+          temperature: preset.temperature,
+          topP: preset.topP,
+          maxTokens: preset.maxTokens,
+          reasoningEffort: preset.reasoningEffort,
+        );
+        return;
+      }
+      // 자동 재시도용: 거부 여부를 판단하려면 전체를 모았다가 내보낸다.
+      var finalText = '';
+      for (var attempt = 0; attempt < attempts; attempt++) {
+        final buffer = StringBuffer();
+        await for (final delta in _anthropicClient.streamMessages(
+          baseUrl: preset.baseUrl,
+          apiKey: apiKey,
+          model: preset.modelName,
+          system: systemPrompt,
+          messages: messages,
+          temperature: preset.temperature,
+          topP: preset.topP,
+          maxTokens: preset.maxTokens,
+          reasoningEffort: preset.reasoningEffort,
+        )) {
+          buffer.write(delta);
+        }
+        finalText = buffer.toString();
+        if (finalText.trim().isEmpty || !isRefusalText(finalText.trim())) break;
+      }
+      yield finalText;
       return;
     }
 
@@ -99,17 +133,64 @@ class TalkChatService {
       }
     }
 
-    yield* _client.streamChatCompletion(
+    if (attempts <= 1) {
+      yield* _client.streamChatCompletion(
+        baseUrl: preset.baseUrl,
+        apiKey: apiKey,
+        model: preset.modelName,
+        messages: messages,
+        temperature: preset.temperature,
+        maxTokens: preset.maxTokens,
+        topP: preset.topP,
+        frequencyPenalty: preset.frequencyPenalty,
+        presencePenalty: preset.presencePenalty,
+        reasoningEffort: preset.reasoningEffort,
+        reasoningPrefill: prefill,
+        openRouterZdrOnly: preset.openRouterZdrOnly,
+        openRouterExcludeChinaProviders: preset.openRouterExcludeChinaProviders,
+        openRouterExcludeTrainingProviders: preset.openRouterExcludeTrainingProviders,
+      );
+      return;
+    }
+    // 자동 재시도용: 거부 여부를 판단하려면 전체를 모았다가 내보낸다.
+    var finalText = '';
+    for (var attempt = 0; attempt < attempts; attempt++) {
+      finalText = await _bufferedReply(preset: preset, apiKey: apiKey, messages: messages);
+      if (finalText.trim().isEmpty || !isRefusalText(finalText.trim())) break;
+    }
+    yield finalText;
+  }
+
+  /// 재시도용 버퍼링 호출. 거부 여부를 판단해야 해서 스트리밍 없이 모은다.
+  Future<String> _bufferedReply({
+    required AiPreset preset,
+    required String apiKey,
+    required List<Map<String, dynamic>> messages,
+  }) async {
+    String? prefill;
+    if (preset.reasoningPrefillEnabled && preset.reasoningPrefillText.trim().isNotEmpty) {
+      prefill = preset.reasoningPrefillText.trim();
+    }
+    final buffer = StringBuffer();
+    await for (final delta in _client.streamChatCompletion(
       baseUrl: preset.baseUrl,
       apiKey: apiKey,
       model: preset.modelName,
       messages: messages,
       temperature: preset.temperature,
       maxTokens: preset.maxTokens,
+      topP: preset.topP,
+      frequencyPenalty: preset.frequencyPenalty,
+      presencePenalty: preset.presencePenalty,
+      reasoningEffort: preset.reasoningEffort,
+      reasoningPrefill: prefill,
       openRouterZdrOnly: preset.openRouterZdrOnly,
       openRouterExcludeChinaProviders: preset.openRouterExcludeChinaProviders,
       openRouterExcludeTrainingProviders: preset.openRouterExcludeTrainingProviders,
-    );
+    )) {
+      buffer.write(delta);
+    }
+    return buffer.toString();
   }
 
   Future<String> _imageDataUrl(String path) async {

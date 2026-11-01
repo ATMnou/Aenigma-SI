@@ -103,7 +103,7 @@ class _VnPlotEditScreenState extends State<VnPlotEditScreen>
   }
 
   Future<void> _pickCoverImage() async {
-    final path = await _imageStore.pickAndSave('vn_cover');
+    final path = await _imageStore.pickAndSave('vn_cover', context: context, aspect: 16 / 9);
     if (path != null && mounted) setState(() => _coverImagePath = path);
   }
 
@@ -1058,7 +1058,7 @@ class _VnBackgroundFormDialogState extends State<_VnBackgroundFormDialog> {
   }
 
   Future<void> _pickImage() async {
-    final path = await widget.imageStore.pickAndSave('vn_bg');
+    final path = await widget.imageStore.pickAndSave('vn_bg', context: context, aspect: 16 / 9);
     if (path != null && mounted) setState(() => _imagePath = path);
   }
 
@@ -1203,7 +1203,7 @@ class _VnCharacterFormScreenState extends State<VnCharacterFormScreen> {
   }
 
   Future<void> _pickImage() async {
-    final path = await _imageStore.pickAndSave('vn_char');
+    final path = await _imageStore.pickAndSave('vn_char', context: context, aspect: 2 / 3);
     if (path != null && mounted) setState(() => _imagePath = path);
   }
 
@@ -1535,7 +1535,7 @@ class _VnExpressionGrid extends StatelessWidget {
   ];
 
   Future<void> _pickFor(BuildContext context, VnEmotion emotion) async {
-    final path = await imageStore.pickAndSave('vn_expr');
+    final path = await imageStore.pickAndSave('vn_expr', context: context, aspect: 1);
     if (path == null) return;
     await characterRepository.setExpressionImage(characterId: characterId, emotion: emotion, imagePath: path);
   }

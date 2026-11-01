@@ -247,6 +247,13 @@ class AiPresets extends Table {
   IntColumn get topK => integer().nullable()();
   IntColumn get maxTokens => integer().nullable()();
 
+  /// Top-P( nucleus sampling, 0~1). null이면 요청에 포함하지 않는다.
+  RealColumn get topP => real().nullable()();
+
+  /// OpenAI식 빈도/존재 페널티(-2~2). null이면 요청에 포함하지 않는다.
+  RealColumn get frequencyPenalty => real().nullable()();
+  RealColumn get presencePenalty => real().nullable()();
+
   /// 매 요청마다 히스토리에 포함할 최근 메시지 개수 상한. null이면 전체를 보낸다.
   IntColumn get contextLength => integer().nullable()();
 
@@ -283,6 +290,24 @@ class AiPresets extends Table {
   /// ZedTalk에서 이미지 첨부를 실제로 모델에 보낼지. 사용자가 고른 모델이 비전을
   /// 지원하는지 앱이 자동으로 알 방법이 없어서(모델명만으로는 신뢰할 수 없음) 수동 토글이다.
   BoolColumn get supportsVision => boolean().withDefault(const Constant(false))();
+
+  /// 추론 과정(reasoning/thinking)이 응답에 공개되는 모델에서, 화면에 사고 과정을
+  /// 보여주지 않고 숨긴다. 추론을 공개하지 않는 모델에서는 아무 효과가 없다.
+  BoolColumn get hideReasoning => boolean().withDefault(const Constant(false))();
+
+  /// Kimi K3 등 어시스턴트 프리필(assistant prefix)로 추론을 유도하는 모델용.
+  /// true면 요청 말미에 assistant 역할의 프리필 메시지를 덧붙여서 보낸다.
+  BoolColumn get reasoningPrefillEnabled => boolean().withDefault(const Constant(false))();
+
+  /// [reasoningPrefillEnabled]가 true일 때 덧붙이는 프리필 본문. 비어 있으면
+  /// 프리필 없이 동작한다(일반 reasoning_effort 요청과 동일).
+  TextColumn get reasoningPrefillText => text().withDefault(const Constant(''))();
+
+  /// 모델이 요청을 거부(안전 필터 등)한 것으로 판단되면 자동으로 다시 생성한다.
+  BoolColumn get autoRetryOnRefusal => boolean().withDefault(const Constant(false))();
+
+  /// [autoRetryOnRefusal]이 true일 때 거부 감지 후 재시도하는 최대 횟수(1~5).
+  IntColumn get refusalMaxRetries => integer().withDefault(const Constant(2))();
 }
 
 /// ZedTalk 대화방. 롤플레이용 [ChatSessions]과 별개로, 플롯당 여러 개 만들 수 있다

@@ -4084,6 +4084,37 @@ class $AiPresetsTable extends AiPresets
     type: DriftSqlType.int,
     requiredDuringInsert: false,
   );
+  static const VerificationMeta _topPMeta = const VerificationMeta('topP');
+  @override
+  late final GeneratedColumn<double> topP = GeneratedColumn<double>(
+    'top_p',
+    aliasedName,
+    true,
+    type: DriftSqlType.double,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _frequencyPenaltyMeta = const VerificationMeta(
+    'frequencyPenalty',
+  );
+  @override
+  late final GeneratedColumn<double> frequencyPenalty = GeneratedColumn<double>(
+    'frequency_penalty',
+    aliasedName,
+    true,
+    type: DriftSqlType.double,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _presencePenaltyMeta = const VerificationMeta(
+    'presencePenalty',
+  );
+  @override
+  late final GeneratedColumn<double> presencePenalty = GeneratedColumn<double>(
+    'presence_penalty',
+    aliasedName,
+    true,
+    type: DriftSqlType.double,
+    requiredDuringInsert: false,
+  );
   static const VerificationMeta _contextLengthMeta = const VerificationMeta(
     'contextLength',
   );
@@ -4214,6 +4245,74 @@ class $AiPresetsTable extends AiPresets
     ),
     defaultValue: const Constant(false),
   );
+  static const VerificationMeta _hideReasoningMeta = const VerificationMeta(
+    'hideReasoning',
+  );
+  @override
+  late final GeneratedColumn<bool> hideReasoning = GeneratedColumn<bool>(
+    'hide_reasoning',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("hide_reasoning" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
+  static const VerificationMeta _reasoningPrefillEnabledMeta =
+      const VerificationMeta('reasoningPrefillEnabled');
+  @override
+  late final GeneratedColumn<bool> reasoningPrefillEnabled =
+      GeneratedColumn<bool>(
+        'reasoning_prefill_enabled',
+        aliasedName,
+        false,
+        type: DriftSqlType.bool,
+        requiredDuringInsert: false,
+        defaultConstraints: GeneratedColumn.constraintIsAlways(
+          'CHECK ("reasoning_prefill_enabled" IN (0, 1))',
+        ),
+        defaultValue: const Constant(false),
+      );
+  static const VerificationMeta _reasoningPrefillTextMeta =
+      const VerificationMeta('reasoningPrefillText');
+  @override
+  late final GeneratedColumn<String> reasoningPrefillText =
+      GeneratedColumn<String>(
+        'reasoning_prefill_text',
+        aliasedName,
+        false,
+        type: DriftSqlType.string,
+        requiredDuringInsert: false,
+        defaultValue: const Constant(''),
+      );
+  static const VerificationMeta _autoRetryOnRefusalMeta =
+      const VerificationMeta('autoRetryOnRefusal');
+  @override
+  late final GeneratedColumn<bool> autoRetryOnRefusal = GeneratedColumn<bool>(
+    'auto_retry_on_refusal',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("auto_retry_on_refusal" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
+  static const VerificationMeta _refusalMaxRetriesMeta = const VerificationMeta(
+    'refusalMaxRetries',
+  );
+  @override
+  late final GeneratedColumn<int> refusalMaxRetries = GeneratedColumn<int>(
+    'refusal_max_retries',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(2),
+  );
   @override
   List<GeneratedColumn> get $columns => [
     id,
@@ -4228,6 +4327,9 @@ class $AiPresetsTable extends AiPresets
     updatedAt,
     topK,
     maxTokens,
+    topP,
+    frequencyPenalty,
+    presencePenalty,
     contextLength,
     additionalSystemPrompt,
     isLocal,
@@ -4238,6 +4340,11 @@ class $AiPresetsTable extends AiPresets
     openRouterExcludeTrainingProviders,
     endpointFormat,
     supportsVision,
+    hideReasoning,
+    reasoningPrefillEnabled,
+    reasoningPrefillText,
+    autoRetryOnRefusal,
+    refusalMaxRetries,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -4332,6 +4439,30 @@ class $AiPresetsTable extends AiPresets
         maxTokens.isAcceptableOrUnknown(data['max_tokens']!, _maxTokensMeta),
       );
     }
+    if (data.containsKey('top_p')) {
+      context.handle(
+        _topPMeta,
+        topP.isAcceptableOrUnknown(data['top_p']!, _topPMeta),
+      );
+    }
+    if (data.containsKey('frequency_penalty')) {
+      context.handle(
+        _frequencyPenaltyMeta,
+        frequencyPenalty.isAcceptableOrUnknown(
+          data['frequency_penalty']!,
+          _frequencyPenaltyMeta,
+        ),
+      );
+    }
+    if (data.containsKey('presence_penalty')) {
+      context.handle(
+        _presencePenaltyMeta,
+        presencePenalty.isAcceptableOrUnknown(
+          data['presence_penalty']!,
+          _presencePenaltyMeta,
+        ),
+      );
+    }
     if (data.containsKey('context_length')) {
       context.handle(
         _contextLengthMeta,
@@ -4410,6 +4541,51 @@ class $AiPresetsTable extends AiPresets
         ),
       );
     }
+    if (data.containsKey('hide_reasoning')) {
+      context.handle(
+        _hideReasoningMeta,
+        hideReasoning.isAcceptableOrUnknown(
+          data['hide_reasoning']!,
+          _hideReasoningMeta,
+        ),
+      );
+    }
+    if (data.containsKey('reasoning_prefill_enabled')) {
+      context.handle(
+        _reasoningPrefillEnabledMeta,
+        reasoningPrefillEnabled.isAcceptableOrUnknown(
+          data['reasoning_prefill_enabled']!,
+          _reasoningPrefillEnabledMeta,
+        ),
+      );
+    }
+    if (data.containsKey('reasoning_prefill_text')) {
+      context.handle(
+        _reasoningPrefillTextMeta,
+        reasoningPrefillText.isAcceptableOrUnknown(
+          data['reasoning_prefill_text']!,
+          _reasoningPrefillTextMeta,
+        ),
+      );
+    }
+    if (data.containsKey('auto_retry_on_refusal')) {
+      context.handle(
+        _autoRetryOnRefusalMeta,
+        autoRetryOnRefusal.isAcceptableOrUnknown(
+          data['auto_retry_on_refusal']!,
+          _autoRetryOnRefusalMeta,
+        ),
+      );
+    }
+    if (data.containsKey('refusal_max_retries')) {
+      context.handle(
+        _refusalMaxRetriesMeta,
+        refusalMaxRetries.isAcceptableOrUnknown(
+          data['refusal_max_retries']!,
+          _refusalMaxRetriesMeta,
+        ),
+      );
+    }
     return context;
   }
 
@@ -4467,6 +4643,18 @@ class $AiPresetsTable extends AiPresets
         DriftSqlType.int,
         data['${effectivePrefix}max_tokens'],
       ),
+      topP: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}top_p'],
+      ),
+      frequencyPenalty: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}frequency_penalty'],
+      ),
+      presencePenalty: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}presence_penalty'],
+      ),
       contextLength: attachedDatabase.typeMapping.read(
         DriftSqlType.int,
         data['${effectivePrefix}context_length'],
@@ -4509,6 +4697,26 @@ class $AiPresetsTable extends AiPresets
         DriftSqlType.bool,
         data['${effectivePrefix}supports_vision'],
       )!,
+      hideReasoning: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}hide_reasoning'],
+      )!,
+      reasoningPrefillEnabled: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}reasoning_prefill_enabled'],
+      )!,
+      reasoningPrefillText: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}reasoning_prefill_text'],
+      )!,
+      autoRetryOnRefusal: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}auto_retry_on_refusal'],
+      )!,
+      refusalMaxRetries: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}refusal_max_retries'],
+      )!,
     );
   }
 
@@ -4538,6 +4746,13 @@ class AiPreset extends DataClass implements Insertable<AiPreset> {
   /// 아래 4개는 전부 선택 사항이다(null/빈 문자열이면 요청에 포함하지 않거나 기본 동작).
   final int? topK;
   final int? maxTokens;
+
+  /// Top-P( nucleus sampling, 0~1). null이면 요청에 포함하지 않는다.
+  final double? topP;
+
+  /// OpenAI식 빈도/존재 페널티(-2~2). null이면 요청에 포함하지 않는다.
+  final double? frequencyPenalty;
+  final double? presencePenalty;
 
   /// 매 요청마다 히스토리에 포함할 최근 메시지 개수 상한. null이면 전체를 보낸다.
   final int? contextLength;
@@ -4574,6 +4789,24 @@ class AiPreset extends DataClass implements Insertable<AiPreset> {
   /// ZedTalk에서 이미지 첨부를 실제로 모델에 보낼지. 사용자가 고른 모델이 비전을
   /// 지원하는지 앱이 자동으로 알 방법이 없어서(모델명만으로는 신뢰할 수 없음) 수동 토글이다.
   final bool supportsVision;
+
+  /// 추론 과정(reasoning/thinking)이 응답에 공개되는 모델에서, 화면에 사고 과정을
+  /// 보여주지 않고 숨긴다. 추론을 공개하지 않는 모델에서는 아무 효과가 없다.
+  final bool hideReasoning;
+
+  /// Kimi K3 등 어시스턴트 프리필(assistant prefix)로 추론을 유도하는 모델용.
+  /// true면 요청 말미에 assistant 역할의 프리필 메시지를 덧붙여서 보낸다.
+  final bool reasoningPrefillEnabled;
+
+  /// [reasoningPrefillEnabled]가 true일 때 덧붙이는 프리필 본문. 비어 있으면
+  /// 프리필 없이 동작한다(일반 reasoning_effort 요청과 동일).
+  final String reasoningPrefillText;
+
+  /// 모델이 요청을 거부(안전 필터 등)한 것으로 판단되면 자동으로 다시 생성한다.
+  final bool autoRetryOnRefusal;
+
+  /// [autoRetryOnRefusal]이 true일 때 거부 감지 후 재시도하는 최대 횟수(1~5).
+  final int refusalMaxRetries;
   const AiPreset({
     required this.id,
     required this.name,
@@ -4587,6 +4820,9 @@ class AiPreset extends DataClass implements Insertable<AiPreset> {
     required this.updatedAt,
     this.topK,
     this.maxTokens,
+    this.topP,
+    this.frequencyPenalty,
+    this.presencePenalty,
     this.contextLength,
     required this.additionalSystemPrompt,
     required this.isLocal,
@@ -4597,6 +4833,11 @@ class AiPreset extends DataClass implements Insertable<AiPreset> {
     required this.openRouterExcludeTrainingProviders,
     required this.endpointFormat,
     required this.supportsVision,
+    required this.hideReasoning,
+    required this.reasoningPrefillEnabled,
+    required this.reasoningPrefillText,
+    required this.autoRetryOnRefusal,
+    required this.refusalMaxRetries,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -4618,6 +4859,15 @@ class AiPreset extends DataClass implements Insertable<AiPreset> {
     }
     if (!nullToAbsent || maxTokens != null) {
       map['max_tokens'] = Variable<int>(maxTokens);
+    }
+    if (!nullToAbsent || topP != null) {
+      map['top_p'] = Variable<double>(topP);
+    }
+    if (!nullToAbsent || frequencyPenalty != null) {
+      map['frequency_penalty'] = Variable<double>(frequencyPenalty);
+    }
+    if (!nullToAbsent || presencePenalty != null) {
+      map['presence_penalty'] = Variable<double>(presencePenalty);
     }
     if (!nullToAbsent || contextLength != null) {
       map['context_length'] = Variable<int>(contextLength);
@@ -4643,6 +4893,11 @@ class AiPreset extends DataClass implements Insertable<AiPreset> {
       );
     }
     map['supports_vision'] = Variable<bool>(supportsVision);
+    map['hide_reasoning'] = Variable<bool>(hideReasoning);
+    map['reasoning_prefill_enabled'] = Variable<bool>(reasoningPrefillEnabled);
+    map['reasoning_prefill_text'] = Variable<String>(reasoningPrefillText);
+    map['auto_retry_on_refusal'] = Variable<bool>(autoRetryOnRefusal);
+    map['refusal_max_retries'] = Variable<int>(refusalMaxRetries);
     return map;
   }
 
@@ -4664,6 +4919,13 @@ class AiPreset extends DataClass implements Insertable<AiPreset> {
       maxTokens: maxTokens == null && nullToAbsent
           ? const Value.absent()
           : Value(maxTokens),
+      topP: topP == null && nullToAbsent ? const Value.absent() : Value(topP),
+      frequencyPenalty: frequencyPenalty == null && nullToAbsent
+          ? const Value.absent()
+          : Value(frequencyPenalty),
+      presencePenalty: presencePenalty == null && nullToAbsent
+          ? const Value.absent()
+          : Value(presencePenalty),
       contextLength: contextLength == null && nullToAbsent
           ? const Value.absent()
           : Value(contextLength),
@@ -4682,6 +4944,11 @@ class AiPreset extends DataClass implements Insertable<AiPreset> {
       ),
       endpointFormat: Value(endpointFormat),
       supportsVision: Value(supportsVision),
+      hideReasoning: Value(hideReasoning),
+      reasoningPrefillEnabled: Value(reasoningPrefillEnabled),
+      reasoningPrefillText: Value(reasoningPrefillText),
+      autoRetryOnRefusal: Value(autoRetryOnRefusal),
+      refusalMaxRetries: Value(refusalMaxRetries),
     );
   }
 
@@ -4703,6 +4970,9 @@ class AiPreset extends DataClass implements Insertable<AiPreset> {
       updatedAt: serializer.fromJson<DateTime>(json['updatedAt']),
       topK: serializer.fromJson<int?>(json['topK']),
       maxTokens: serializer.fromJson<int?>(json['maxTokens']),
+      topP: serializer.fromJson<double?>(json['topP']),
+      frequencyPenalty: serializer.fromJson<double?>(json['frequencyPenalty']),
+      presencePenalty: serializer.fromJson<double?>(json['presencePenalty']),
       contextLength: serializer.fromJson<int?>(json['contextLength']),
       additionalSystemPrompt: serializer.fromJson<String>(
         json['additionalSystemPrompt'],
@@ -4721,6 +4991,15 @@ class AiPreset extends DataClass implements Insertable<AiPreset> {
         serializer.fromJson<int>(json['endpointFormat']),
       ),
       supportsVision: serializer.fromJson<bool>(json['supportsVision']),
+      hideReasoning: serializer.fromJson<bool>(json['hideReasoning']),
+      reasoningPrefillEnabled: serializer.fromJson<bool>(
+        json['reasoningPrefillEnabled'],
+      ),
+      reasoningPrefillText: serializer.fromJson<String>(
+        json['reasoningPrefillText'],
+      ),
+      autoRetryOnRefusal: serializer.fromJson<bool>(json['autoRetryOnRefusal']),
+      refusalMaxRetries: serializer.fromJson<int>(json['refusalMaxRetries']),
     );
   }
   @override
@@ -4739,6 +5018,9 @@ class AiPreset extends DataClass implements Insertable<AiPreset> {
       'updatedAt': serializer.toJson<DateTime>(updatedAt),
       'topK': serializer.toJson<int?>(topK),
       'maxTokens': serializer.toJson<int?>(maxTokens),
+      'topP': serializer.toJson<double?>(topP),
+      'frequencyPenalty': serializer.toJson<double?>(frequencyPenalty),
+      'presencePenalty': serializer.toJson<double?>(presencePenalty),
       'contextLength': serializer.toJson<int?>(contextLength),
       'additionalSystemPrompt': serializer.toJson<String>(
         additionalSystemPrompt,
@@ -4757,6 +5039,13 @@ class AiPreset extends DataClass implements Insertable<AiPreset> {
         $AiPresetsTable.$converterendpointFormat.toJson(endpointFormat),
       ),
       'supportsVision': serializer.toJson<bool>(supportsVision),
+      'hideReasoning': serializer.toJson<bool>(hideReasoning),
+      'reasoningPrefillEnabled': serializer.toJson<bool>(
+        reasoningPrefillEnabled,
+      ),
+      'reasoningPrefillText': serializer.toJson<String>(reasoningPrefillText),
+      'autoRetryOnRefusal': serializer.toJson<bool>(autoRetryOnRefusal),
+      'refusalMaxRetries': serializer.toJson<int>(refusalMaxRetries),
     };
   }
 
@@ -4773,6 +5062,9 @@ class AiPreset extends DataClass implements Insertable<AiPreset> {
     DateTime? updatedAt,
     Value<int?> topK = const Value.absent(),
     Value<int?> maxTokens = const Value.absent(),
+    Value<double?> topP = const Value.absent(),
+    Value<double?> frequencyPenalty = const Value.absent(),
+    Value<double?> presencePenalty = const Value.absent(),
     Value<int?> contextLength = const Value.absent(),
     String? additionalSystemPrompt,
     bool? isLocal,
@@ -4783,6 +5075,11 @@ class AiPreset extends DataClass implements Insertable<AiPreset> {
     bool? openRouterExcludeTrainingProviders,
     AiEndpointFormat? endpointFormat,
     bool? supportsVision,
+    bool? hideReasoning,
+    bool? reasoningPrefillEnabled,
+    String? reasoningPrefillText,
+    bool? autoRetryOnRefusal,
+    int? refusalMaxRetries,
   }) => AiPreset(
     id: id ?? this.id,
     name: name ?? this.name,
@@ -4796,6 +5093,13 @@ class AiPreset extends DataClass implements Insertable<AiPreset> {
     updatedAt: updatedAt ?? this.updatedAt,
     topK: topK.present ? topK.value : this.topK,
     maxTokens: maxTokens.present ? maxTokens.value : this.maxTokens,
+    topP: topP.present ? topP.value : this.topP,
+    frequencyPenalty: frequencyPenalty.present
+        ? frequencyPenalty.value
+        : this.frequencyPenalty,
+    presencePenalty: presencePenalty.present
+        ? presencePenalty.value
+        : this.presencePenalty,
     contextLength: contextLength.present
         ? contextLength.value
         : this.contextLength,
@@ -4816,6 +5120,12 @@ class AiPreset extends DataClass implements Insertable<AiPreset> {
         this.openRouterExcludeTrainingProviders,
     endpointFormat: endpointFormat ?? this.endpointFormat,
     supportsVision: supportsVision ?? this.supportsVision,
+    hideReasoning: hideReasoning ?? this.hideReasoning,
+    reasoningPrefillEnabled:
+        reasoningPrefillEnabled ?? this.reasoningPrefillEnabled,
+    reasoningPrefillText: reasoningPrefillText ?? this.reasoningPrefillText,
+    autoRetryOnRefusal: autoRetryOnRefusal ?? this.autoRetryOnRefusal,
+    refusalMaxRetries: refusalMaxRetries ?? this.refusalMaxRetries,
   );
   AiPreset copyWithCompanion(AiPresetsCompanion data) {
     return AiPreset(
@@ -4835,6 +5145,13 @@ class AiPreset extends DataClass implements Insertable<AiPreset> {
       updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
       topK: data.topK.present ? data.topK.value : this.topK,
       maxTokens: data.maxTokens.present ? data.maxTokens.value : this.maxTokens,
+      topP: data.topP.present ? data.topP.value : this.topP,
+      frequencyPenalty: data.frequencyPenalty.present
+          ? data.frequencyPenalty.value
+          : this.frequencyPenalty,
+      presencePenalty: data.presencePenalty.present
+          ? data.presencePenalty.value
+          : this.presencePenalty,
       contextLength: data.contextLength.present
           ? data.contextLength.value
           : this.contextLength,
@@ -4865,6 +5182,21 @@ class AiPreset extends DataClass implements Insertable<AiPreset> {
       supportsVision: data.supportsVision.present
           ? data.supportsVision.value
           : this.supportsVision,
+      hideReasoning: data.hideReasoning.present
+          ? data.hideReasoning.value
+          : this.hideReasoning,
+      reasoningPrefillEnabled: data.reasoningPrefillEnabled.present
+          ? data.reasoningPrefillEnabled.value
+          : this.reasoningPrefillEnabled,
+      reasoningPrefillText: data.reasoningPrefillText.present
+          ? data.reasoningPrefillText.value
+          : this.reasoningPrefillText,
+      autoRetryOnRefusal: data.autoRetryOnRefusal.present
+          ? data.autoRetryOnRefusal.value
+          : this.autoRetryOnRefusal,
+      refusalMaxRetries: data.refusalMaxRetries.present
+          ? data.refusalMaxRetries.value
+          : this.refusalMaxRetries,
     );
   }
 
@@ -4883,6 +5215,9 @@ class AiPreset extends DataClass implements Insertable<AiPreset> {
           ..write('updatedAt: $updatedAt, ')
           ..write('topK: $topK, ')
           ..write('maxTokens: $maxTokens, ')
+          ..write('topP: $topP, ')
+          ..write('frequencyPenalty: $frequencyPenalty, ')
+          ..write('presencePenalty: $presencePenalty, ')
           ..write('contextLength: $contextLength, ')
           ..write('additionalSystemPrompt: $additionalSystemPrompt, ')
           ..write('isLocal: $isLocal, ')
@@ -4896,7 +5231,12 @@ class AiPreset extends DataClass implements Insertable<AiPreset> {
             'openRouterExcludeTrainingProviders: $openRouterExcludeTrainingProviders, ',
           )
           ..write('endpointFormat: $endpointFormat, ')
-          ..write('supportsVision: $supportsVision')
+          ..write('supportsVision: $supportsVision, ')
+          ..write('hideReasoning: $hideReasoning, ')
+          ..write('reasoningPrefillEnabled: $reasoningPrefillEnabled, ')
+          ..write('reasoningPrefillText: $reasoningPrefillText, ')
+          ..write('autoRetryOnRefusal: $autoRetryOnRefusal, ')
+          ..write('refusalMaxRetries: $refusalMaxRetries')
           ..write(')'))
         .toString();
   }
@@ -4915,6 +5255,9 @@ class AiPreset extends DataClass implements Insertable<AiPreset> {
     updatedAt,
     topK,
     maxTokens,
+    topP,
+    frequencyPenalty,
+    presencePenalty,
     contextLength,
     additionalSystemPrompt,
     isLocal,
@@ -4925,6 +5268,11 @@ class AiPreset extends DataClass implements Insertable<AiPreset> {
     openRouterExcludeTrainingProviders,
     endpointFormat,
     supportsVision,
+    hideReasoning,
+    reasoningPrefillEnabled,
+    reasoningPrefillText,
+    autoRetryOnRefusal,
+    refusalMaxRetries,
   ]);
   @override
   bool operator ==(Object other) =>
@@ -4942,6 +5290,9 @@ class AiPreset extends DataClass implements Insertable<AiPreset> {
           other.updatedAt == this.updatedAt &&
           other.topK == this.topK &&
           other.maxTokens == this.maxTokens &&
+          other.topP == this.topP &&
+          other.frequencyPenalty == this.frequencyPenalty &&
+          other.presencePenalty == this.presencePenalty &&
           other.contextLength == this.contextLength &&
           other.additionalSystemPrompt == this.additionalSystemPrompt &&
           other.isLocal == this.isLocal &&
@@ -4953,7 +5304,12 @@ class AiPreset extends DataClass implements Insertable<AiPreset> {
           other.openRouterExcludeTrainingProviders ==
               this.openRouterExcludeTrainingProviders &&
           other.endpointFormat == this.endpointFormat &&
-          other.supportsVision == this.supportsVision);
+          other.supportsVision == this.supportsVision &&
+          other.hideReasoning == this.hideReasoning &&
+          other.reasoningPrefillEnabled == this.reasoningPrefillEnabled &&
+          other.reasoningPrefillText == this.reasoningPrefillText &&
+          other.autoRetryOnRefusal == this.autoRetryOnRefusal &&
+          other.refusalMaxRetries == this.refusalMaxRetries);
 }
 
 class AiPresetsCompanion extends UpdateCompanion<AiPreset> {
@@ -4969,6 +5325,9 @@ class AiPresetsCompanion extends UpdateCompanion<AiPreset> {
   final Value<DateTime> updatedAt;
   final Value<int?> topK;
   final Value<int?> maxTokens;
+  final Value<double?> topP;
+  final Value<double?> frequencyPenalty;
+  final Value<double?> presencePenalty;
   final Value<int?> contextLength;
   final Value<String> additionalSystemPrompt;
   final Value<bool> isLocal;
@@ -4979,6 +5338,11 @@ class AiPresetsCompanion extends UpdateCompanion<AiPreset> {
   final Value<bool> openRouterExcludeTrainingProviders;
   final Value<AiEndpointFormat> endpointFormat;
   final Value<bool> supportsVision;
+  final Value<bool> hideReasoning;
+  final Value<bool> reasoningPrefillEnabled;
+  final Value<String> reasoningPrefillText;
+  final Value<bool> autoRetryOnRefusal;
+  final Value<int> refusalMaxRetries;
   const AiPresetsCompanion({
     this.id = const Value.absent(),
     this.name = const Value.absent(),
@@ -4992,6 +5356,9 @@ class AiPresetsCompanion extends UpdateCompanion<AiPreset> {
     this.updatedAt = const Value.absent(),
     this.topK = const Value.absent(),
     this.maxTokens = const Value.absent(),
+    this.topP = const Value.absent(),
+    this.frequencyPenalty = const Value.absent(),
+    this.presencePenalty = const Value.absent(),
     this.contextLength = const Value.absent(),
     this.additionalSystemPrompt = const Value.absent(),
     this.isLocal = const Value.absent(),
@@ -5002,6 +5369,11 @@ class AiPresetsCompanion extends UpdateCompanion<AiPreset> {
     this.openRouterExcludeTrainingProviders = const Value.absent(),
     this.endpointFormat = const Value.absent(),
     this.supportsVision = const Value.absent(),
+    this.hideReasoning = const Value.absent(),
+    this.reasoningPrefillEnabled = const Value.absent(),
+    this.reasoningPrefillText = const Value.absent(),
+    this.autoRetryOnRefusal = const Value.absent(),
+    this.refusalMaxRetries = const Value.absent(),
   });
   AiPresetsCompanion.insert({
     this.id = const Value.absent(),
@@ -5016,6 +5388,9 @@ class AiPresetsCompanion extends UpdateCompanion<AiPreset> {
     this.updatedAt = const Value.absent(),
     this.topK = const Value.absent(),
     this.maxTokens = const Value.absent(),
+    this.topP = const Value.absent(),
+    this.frequencyPenalty = const Value.absent(),
+    this.presencePenalty = const Value.absent(),
     this.contextLength = const Value.absent(),
     this.additionalSystemPrompt = const Value.absent(),
     this.isLocal = const Value.absent(),
@@ -5026,6 +5401,11 @@ class AiPresetsCompanion extends UpdateCompanion<AiPreset> {
     this.openRouterExcludeTrainingProviders = const Value.absent(),
     this.endpointFormat = const Value.absent(),
     this.supportsVision = const Value.absent(),
+    this.hideReasoning = const Value.absent(),
+    this.reasoningPrefillEnabled = const Value.absent(),
+    this.reasoningPrefillText = const Value.absent(),
+    this.autoRetryOnRefusal = const Value.absent(),
+    this.refusalMaxRetries = const Value.absent(),
   }) : name = Value(name),
        baseUrl = Value(baseUrl),
        modelName = Value(modelName);
@@ -5042,6 +5422,9 @@ class AiPresetsCompanion extends UpdateCompanion<AiPreset> {
     Expression<DateTime>? updatedAt,
     Expression<int>? topK,
     Expression<int>? maxTokens,
+    Expression<double>? topP,
+    Expression<double>? frequencyPenalty,
+    Expression<double>? presencePenalty,
     Expression<int>? contextLength,
     Expression<String>? additionalSystemPrompt,
     Expression<bool>? isLocal,
@@ -5052,6 +5435,11 @@ class AiPresetsCompanion extends UpdateCompanion<AiPreset> {
     Expression<bool>? openRouterExcludeTrainingProviders,
     Expression<int>? endpointFormat,
     Expression<bool>? supportsVision,
+    Expression<bool>? hideReasoning,
+    Expression<bool>? reasoningPrefillEnabled,
+    Expression<String>? reasoningPrefillText,
+    Expression<bool>? autoRetryOnRefusal,
+    Expression<int>? refusalMaxRetries,
   }) {
     return RawValuesInsertable({
       if (id != null) 'id': id,
@@ -5066,6 +5454,9 @@ class AiPresetsCompanion extends UpdateCompanion<AiPreset> {
       if (updatedAt != null) 'updated_at': updatedAt,
       if (topK != null) 'top_k': topK,
       if (maxTokens != null) 'max_tokens': maxTokens,
+      if (topP != null) 'top_p': topP,
+      if (frequencyPenalty != null) 'frequency_penalty': frequencyPenalty,
+      if (presencePenalty != null) 'presence_penalty': presencePenalty,
       if (contextLength != null) 'context_length': contextLength,
       if (additionalSystemPrompt != null)
         'additional_system_prompt': additionalSystemPrompt,
@@ -5080,6 +5471,14 @@ class AiPresetsCompanion extends UpdateCompanion<AiPreset> {
             openRouterExcludeTrainingProviders,
       if (endpointFormat != null) 'endpoint_format': endpointFormat,
       if (supportsVision != null) 'supports_vision': supportsVision,
+      if (hideReasoning != null) 'hide_reasoning': hideReasoning,
+      if (reasoningPrefillEnabled != null)
+        'reasoning_prefill_enabled': reasoningPrefillEnabled,
+      if (reasoningPrefillText != null)
+        'reasoning_prefill_text': reasoningPrefillText,
+      if (autoRetryOnRefusal != null)
+        'auto_retry_on_refusal': autoRetryOnRefusal,
+      if (refusalMaxRetries != null) 'refusal_max_retries': refusalMaxRetries,
     });
   }
 
@@ -5096,6 +5495,9 @@ class AiPresetsCompanion extends UpdateCompanion<AiPreset> {
     Value<DateTime>? updatedAt,
     Value<int?>? topK,
     Value<int?>? maxTokens,
+    Value<double?>? topP,
+    Value<double?>? frequencyPenalty,
+    Value<double?>? presencePenalty,
     Value<int?>? contextLength,
     Value<String>? additionalSystemPrompt,
     Value<bool>? isLocal,
@@ -5106,6 +5508,11 @@ class AiPresetsCompanion extends UpdateCompanion<AiPreset> {
     Value<bool>? openRouterExcludeTrainingProviders,
     Value<AiEndpointFormat>? endpointFormat,
     Value<bool>? supportsVision,
+    Value<bool>? hideReasoning,
+    Value<bool>? reasoningPrefillEnabled,
+    Value<String>? reasoningPrefillText,
+    Value<bool>? autoRetryOnRefusal,
+    Value<int>? refusalMaxRetries,
   }) {
     return AiPresetsCompanion(
       id: id ?? this.id,
@@ -5120,6 +5527,9 @@ class AiPresetsCompanion extends UpdateCompanion<AiPreset> {
       updatedAt: updatedAt ?? this.updatedAt,
       topK: topK ?? this.topK,
       maxTokens: maxTokens ?? this.maxTokens,
+      topP: topP ?? this.topP,
+      frequencyPenalty: frequencyPenalty ?? this.frequencyPenalty,
+      presencePenalty: presencePenalty ?? this.presencePenalty,
       contextLength: contextLength ?? this.contextLength,
       additionalSystemPrompt:
           additionalSystemPrompt ?? this.additionalSystemPrompt,
@@ -5135,6 +5545,12 @@ class AiPresetsCompanion extends UpdateCompanion<AiPreset> {
           this.openRouterExcludeTrainingProviders,
       endpointFormat: endpointFormat ?? this.endpointFormat,
       supportsVision: supportsVision ?? this.supportsVision,
+      hideReasoning: hideReasoning ?? this.hideReasoning,
+      reasoningPrefillEnabled:
+          reasoningPrefillEnabled ?? this.reasoningPrefillEnabled,
+      reasoningPrefillText: reasoningPrefillText ?? this.reasoningPrefillText,
+      autoRetryOnRefusal: autoRetryOnRefusal ?? this.autoRetryOnRefusal,
+      refusalMaxRetries: refusalMaxRetries ?? this.refusalMaxRetries,
     );
   }
 
@@ -5177,6 +5593,15 @@ class AiPresetsCompanion extends UpdateCompanion<AiPreset> {
     if (maxTokens.present) {
       map['max_tokens'] = Variable<int>(maxTokens.value);
     }
+    if (topP.present) {
+      map['top_p'] = Variable<double>(topP.value);
+    }
+    if (frequencyPenalty.present) {
+      map['frequency_penalty'] = Variable<double>(frequencyPenalty.value);
+    }
+    if (presencePenalty.present) {
+      map['presence_penalty'] = Variable<double>(presencePenalty.value);
+    }
     if (contextLength.present) {
       map['context_length'] = Variable<int>(contextLength.value);
     }
@@ -5215,6 +5640,25 @@ class AiPresetsCompanion extends UpdateCompanion<AiPreset> {
     if (supportsVision.present) {
       map['supports_vision'] = Variable<bool>(supportsVision.value);
     }
+    if (hideReasoning.present) {
+      map['hide_reasoning'] = Variable<bool>(hideReasoning.value);
+    }
+    if (reasoningPrefillEnabled.present) {
+      map['reasoning_prefill_enabled'] = Variable<bool>(
+        reasoningPrefillEnabled.value,
+      );
+    }
+    if (reasoningPrefillText.present) {
+      map['reasoning_prefill_text'] = Variable<String>(
+        reasoningPrefillText.value,
+      );
+    }
+    if (autoRetryOnRefusal.present) {
+      map['auto_retry_on_refusal'] = Variable<bool>(autoRetryOnRefusal.value);
+    }
+    if (refusalMaxRetries.present) {
+      map['refusal_max_retries'] = Variable<int>(refusalMaxRetries.value);
+    }
     return map;
   }
 
@@ -5233,6 +5677,9 @@ class AiPresetsCompanion extends UpdateCompanion<AiPreset> {
           ..write('updatedAt: $updatedAt, ')
           ..write('topK: $topK, ')
           ..write('maxTokens: $maxTokens, ')
+          ..write('topP: $topP, ')
+          ..write('frequencyPenalty: $frequencyPenalty, ')
+          ..write('presencePenalty: $presencePenalty, ')
           ..write('contextLength: $contextLength, ')
           ..write('additionalSystemPrompt: $additionalSystemPrompt, ')
           ..write('isLocal: $isLocal, ')
@@ -5246,7 +5693,12 @@ class AiPresetsCompanion extends UpdateCompanion<AiPreset> {
             'openRouterExcludeTrainingProviders: $openRouterExcludeTrainingProviders, ',
           )
           ..write('endpointFormat: $endpointFormat, ')
-          ..write('supportsVision: $supportsVision')
+          ..write('supportsVision: $supportsVision, ')
+          ..write('hideReasoning: $hideReasoning, ')
+          ..write('reasoningPrefillEnabled: $reasoningPrefillEnabled, ')
+          ..write('reasoningPrefillText: $reasoningPrefillText, ')
+          ..write('autoRetryOnRefusal: $autoRetryOnRefusal, ')
+          ..write('refusalMaxRetries: $refusalMaxRetries')
           ..write(')'))
         .toString();
   }
@@ -12425,8 +12877,10 @@ class $$PlotsTableTableManager
               ),
           withReferenceMapper: (p0) => p0
               .map(
-                (e) =>
-                    (e.readTable(table), $$PlotsTableReferences(db, table, e)),
+                (e) => (
+                  e.readTable<$PlotsTable, Plot>(table),
+                  $$PlotsTableReferences(db, table, e),
+                ),
               )
               .toList(),
           prefetchHooksCallback:
@@ -13468,7 +13922,7 @@ class $$CharactersTableTableManager
           withReferenceMapper: (p0) => p0
               .map(
                 (e) => (
-                  e.readTable(table),
+                  e.readTable<$CharactersTable, Character>(table),
                   $$CharactersTableReferences(db, table, e),
                 ),
               )
@@ -14056,7 +14510,7 @@ class $$IntroVersionsTableTableManager
           withReferenceMapper: (p0) => p0
               .map(
                 (e) => (
-                  e.readTable(table),
+                  e.readTable<$IntroVersionsTable, IntroVersion>(table),
                   $$IntroVersionsTableReferences(db, table, e),
                 ),
               )
@@ -14568,7 +15022,7 @@ class $$VnBackgroundsTableTableManager
           withReferenceMapper: (p0) => p0
               .map(
                 (e) => (
-                  e.readTable(table),
+                  e.readTable<$VnBackgroundsTable, VnBackground>(table),
                   $$VnBackgroundsTableReferences(db, table, e),
                 ),
               )
@@ -15266,7 +15720,7 @@ class $$IntroEntriesTableTableManager
           withReferenceMapper: (p0) => p0
               .map(
                 (e) => (
-                  e.readTable(table),
+                  e.readTable<$IntroEntriesTable, IntroEntry>(table),
                   $$IntroEntriesTableReferences(db, table, e),
                 ),
               )
@@ -15760,7 +16214,9 @@ class $$ConversationProfilesTableTableManager
           withReferenceMapper: (p0) => p0
               .map(
                 (e) => (
-                  e.readTable(table),
+                  e.readTable<$ConversationProfilesTable, ConversationProfile>(
+                    table,
+                  ),
                   $$ConversationProfilesTableReferences(db, table, e),
                 ),
               )
@@ -16356,7 +16812,10 @@ class $$PlotConversationProfilesTableTableManager
           withReferenceMapper: (p0) => p0
               .map(
                 (e) => (
-                  e.readTable(table),
+                  e.readTable<
+                    $PlotConversationProfilesTable,
+                    PlotConversationProfile
+                  >(table),
                   $$PlotConversationProfilesTableReferences(db, table, e),
                 ),
               )
@@ -16493,6 +16952,9 @@ typedef $$AiPresetsTableCreateCompanionBuilder =
       Value<DateTime> updatedAt,
       Value<int?> topK,
       Value<int?> maxTokens,
+      Value<double?> topP,
+      Value<double?> frequencyPenalty,
+      Value<double?> presencePenalty,
       Value<int?> contextLength,
       Value<String> additionalSystemPrompt,
       Value<bool> isLocal,
@@ -16503,6 +16965,11 @@ typedef $$AiPresetsTableCreateCompanionBuilder =
       Value<bool> openRouterExcludeTrainingProviders,
       Value<AiEndpointFormat> endpointFormat,
       Value<bool> supportsVision,
+      Value<bool> hideReasoning,
+      Value<bool> reasoningPrefillEnabled,
+      Value<String> reasoningPrefillText,
+      Value<bool> autoRetryOnRefusal,
+      Value<int> refusalMaxRetries,
     });
 typedef $$AiPresetsTableUpdateCompanionBuilder =
     AiPresetsCompanion Function({
@@ -16518,6 +16985,9 @@ typedef $$AiPresetsTableUpdateCompanionBuilder =
       Value<DateTime> updatedAt,
       Value<int?> topK,
       Value<int?> maxTokens,
+      Value<double?> topP,
+      Value<double?> frequencyPenalty,
+      Value<double?> presencePenalty,
       Value<int?> contextLength,
       Value<String> additionalSystemPrompt,
       Value<bool> isLocal,
@@ -16528,6 +16998,11 @@ typedef $$AiPresetsTableUpdateCompanionBuilder =
       Value<bool> openRouterExcludeTrainingProviders,
       Value<AiEndpointFormat> endpointFormat,
       Value<bool> supportsVision,
+      Value<bool> hideReasoning,
+      Value<bool> reasoningPrefillEnabled,
+      Value<String> reasoningPrefillText,
+      Value<bool> autoRetryOnRefusal,
+      Value<int> refusalMaxRetries,
     });
 
 final class $$AiPresetsTableReferences
@@ -16640,6 +17115,21 @@ class $$AiPresetsTableFilterComposer
     builder: (column) => ColumnFilters(column),
   );
 
+  ColumnFilters<double> get topP => $composableBuilder(
+    column: $table.topP,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get frequencyPenalty => $composableBuilder(
+    column: $table.frequencyPenalty,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get presencePenalty => $composableBuilder(
+    column: $table.presencePenalty,
+    builder: (column) => ColumnFilters(column),
+  );
+
   ColumnFilters<int> get contextLength => $composableBuilder(
     column: $table.contextLength,
     builder: (column) => ColumnFilters(column),
@@ -16689,6 +17179,31 @@ class $$AiPresetsTableFilterComposer
 
   ColumnFilters<bool> get supportsVision => $composableBuilder(
     column: $table.supportsVision,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get hideReasoning => $composableBuilder(
+    column: $table.hideReasoning,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get reasoningPrefillEnabled => $composableBuilder(
+    column: $table.reasoningPrefillEnabled,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get reasoningPrefillText => $composableBuilder(
+    column: $table.reasoningPrefillText,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get autoRetryOnRefusal => $composableBuilder(
+    column: $table.autoRetryOnRefusal,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get refusalMaxRetries => $composableBuilder(
+    column: $table.refusalMaxRetries,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -16812,6 +17327,21 @@ class $$AiPresetsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<double> get topP => $composableBuilder(
+    column: $table.topP,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<double> get frequencyPenalty => $composableBuilder(
+    column: $table.frequencyPenalty,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<double> get presencePenalty => $composableBuilder(
+    column: $table.presencePenalty,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<int> get contextLength => $composableBuilder(
     column: $table.contextLength,
     builder: (column) => ColumnOrderings(column),
@@ -16861,6 +17391,31 @@ class $$AiPresetsTableOrderingComposer
 
   ColumnOrderings<bool> get supportsVision => $composableBuilder(
     column: $table.supportsVision,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get hideReasoning => $composableBuilder(
+    column: $table.hideReasoning,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get reasoningPrefillEnabled => $composableBuilder(
+    column: $table.reasoningPrefillEnabled,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get reasoningPrefillText => $composableBuilder(
+    column: $table.reasoningPrefillText,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get autoRetryOnRefusal => $composableBuilder(
+    column: $table.autoRetryOnRefusal,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get refusalMaxRetries => $composableBuilder(
+    column: $table.refusalMaxRetries,
     builder: (column) => ColumnOrderings(column),
   );
 }
@@ -16914,6 +17469,19 @@ class $$AiPresetsTableAnnotationComposer
   GeneratedColumn<int> get maxTokens =>
       $composableBuilder(column: $table.maxTokens, builder: (column) => column);
 
+  GeneratedColumn<double> get topP =>
+      $composableBuilder(column: $table.topP, builder: (column) => column);
+
+  GeneratedColumn<double> get frequencyPenalty => $composableBuilder(
+    column: $table.frequencyPenalty,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<double> get presencePenalty => $composableBuilder(
+    column: $table.presencePenalty,
+    builder: (column) => column,
+  );
+
   GeneratedColumn<int> get contextLength => $composableBuilder(
     column: $table.contextLength,
     builder: (column) => column,
@@ -16962,6 +17530,31 @@ class $$AiPresetsTableAnnotationComposer
 
   GeneratedColumn<bool> get supportsVision => $composableBuilder(
     column: $table.supportsVision,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<bool> get hideReasoning => $composableBuilder(
+    column: $table.hideReasoning,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<bool> get reasoningPrefillEnabled => $composableBuilder(
+    column: $table.reasoningPrefillEnabled,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get reasoningPrefillText => $composableBuilder(
+    column: $table.reasoningPrefillText,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<bool> get autoRetryOnRefusal => $composableBuilder(
+    column: $table.autoRetryOnRefusal,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get refusalMaxRetries => $composableBuilder(
+    column: $table.refusalMaxRetries,
     builder: (column) => column,
   );
 
@@ -17056,6 +17649,9 @@ class $$AiPresetsTableTableManager
                 Value<DateTime> updatedAt = const Value.absent(),
                 Value<int?> topK = const Value.absent(),
                 Value<int?> maxTokens = const Value.absent(),
+                Value<double?> topP = const Value.absent(),
+                Value<double?> frequencyPenalty = const Value.absent(),
+                Value<double?> presencePenalty = const Value.absent(),
                 Value<int?> contextLength = const Value.absent(),
                 Value<String> additionalSystemPrompt = const Value.absent(),
                 Value<bool> isLocal = const Value.absent(),
@@ -17068,6 +17664,11 @@ class $$AiPresetsTableTableManager
                     const Value.absent(),
                 Value<AiEndpointFormat> endpointFormat = const Value.absent(),
                 Value<bool> supportsVision = const Value.absent(),
+                Value<bool> hideReasoning = const Value.absent(),
+                Value<bool> reasoningPrefillEnabled = const Value.absent(),
+                Value<String> reasoningPrefillText = const Value.absent(),
+                Value<bool> autoRetryOnRefusal = const Value.absent(),
+                Value<int> refusalMaxRetries = const Value.absent(),
               }) => AiPresetsCompanion(
                 id: id,
                 name: name,
@@ -17081,6 +17682,9 @@ class $$AiPresetsTableTableManager
                 updatedAt: updatedAt,
                 topK: topK,
                 maxTokens: maxTokens,
+                topP: topP,
+                frequencyPenalty: frequencyPenalty,
+                presencePenalty: presencePenalty,
                 contextLength: contextLength,
                 additionalSystemPrompt: additionalSystemPrompt,
                 isLocal: isLocal,
@@ -17093,6 +17697,11 @@ class $$AiPresetsTableTableManager
                     openRouterExcludeTrainingProviders,
                 endpointFormat: endpointFormat,
                 supportsVision: supportsVision,
+                hideReasoning: hideReasoning,
+                reasoningPrefillEnabled: reasoningPrefillEnabled,
+                reasoningPrefillText: reasoningPrefillText,
+                autoRetryOnRefusal: autoRetryOnRefusal,
+                refusalMaxRetries: refusalMaxRetries,
               ),
           createCompanionCallback:
               ({
@@ -17108,6 +17717,9 @@ class $$AiPresetsTableTableManager
                 Value<DateTime> updatedAt = const Value.absent(),
                 Value<int?> topK = const Value.absent(),
                 Value<int?> maxTokens = const Value.absent(),
+                Value<double?> topP = const Value.absent(),
+                Value<double?> frequencyPenalty = const Value.absent(),
+                Value<double?> presencePenalty = const Value.absent(),
                 Value<int?> contextLength = const Value.absent(),
                 Value<String> additionalSystemPrompt = const Value.absent(),
                 Value<bool> isLocal = const Value.absent(),
@@ -17120,6 +17732,11 @@ class $$AiPresetsTableTableManager
                     const Value.absent(),
                 Value<AiEndpointFormat> endpointFormat = const Value.absent(),
                 Value<bool> supportsVision = const Value.absent(),
+                Value<bool> hideReasoning = const Value.absent(),
+                Value<bool> reasoningPrefillEnabled = const Value.absent(),
+                Value<String> reasoningPrefillText = const Value.absent(),
+                Value<bool> autoRetryOnRefusal = const Value.absent(),
+                Value<int> refusalMaxRetries = const Value.absent(),
               }) => AiPresetsCompanion.insert(
                 id: id,
                 name: name,
@@ -17133,6 +17750,9 @@ class $$AiPresetsTableTableManager
                 updatedAt: updatedAt,
                 topK: topK,
                 maxTokens: maxTokens,
+                topP: topP,
+                frequencyPenalty: frequencyPenalty,
+                presencePenalty: presencePenalty,
                 contextLength: contextLength,
                 additionalSystemPrompt: additionalSystemPrompt,
                 isLocal: isLocal,
@@ -17145,11 +17765,16 @@ class $$AiPresetsTableTableManager
                     openRouterExcludeTrainingProviders,
                 endpointFormat: endpointFormat,
                 supportsVision: supportsVision,
+                hideReasoning: hideReasoning,
+                reasoningPrefillEnabled: reasoningPrefillEnabled,
+                reasoningPrefillText: reasoningPrefillText,
+                autoRetryOnRefusal: autoRetryOnRefusal,
+                refusalMaxRetries: refusalMaxRetries,
               ),
           withReferenceMapper: (p0) => p0
               .map(
                 (e) => (
-                  e.readTable(table),
+                  e.readTable<$AiPresetsTable, AiPreset>(table),
                   $$AiPresetsTableReferences(db, table, e),
                 ),
               )
@@ -18122,7 +18747,7 @@ class $$ChatSessionsTableTableManager
           withReferenceMapper: (p0) => p0
               .map(
                 (e) => (
-                  e.readTable(table),
+                  e.readTable<$ChatSessionsTable, ChatSession>(table),
                   $$ChatSessionsTableReferences(db, table, e),
                 ),
               )
@@ -18636,7 +19261,7 @@ class $$ChatTurnsTableTableManager
           withReferenceMapper: (p0) => p0
               .map(
                 (e) => (
-                  e.readTable(table),
+                  e.readTable<$ChatTurnsTable, ChatTurn>(table),
                   $$ChatTurnsTableReferences(db, table, e),
                 ),
               )
@@ -19344,7 +19969,7 @@ class $$ChatMessagesTableTableManager
           withReferenceMapper: (p0) => p0
               .map(
                 (e) => (
-                  e.readTable(table),
+                  e.readTable<$ChatMessagesTable, ChatMessage>(table),
                   $$ChatMessagesTableReferences(db, table, e),
                 ),
               )
@@ -19734,7 +20359,9 @@ class $$ChatMemorySummariesTableTableManager
           withReferenceMapper: (p0) => p0
               .map(
                 (e) => (
-                  e.readTable(table),
+                  e.readTable<$ChatMemorySummariesTable, ChatMemorySummary>(
+                    table,
+                  ),
                   $$ChatMemorySummariesTableReferences(db, table, e),
                 ),
               )
@@ -20508,7 +21135,7 @@ class $$TalkSessionsTableTableManager
           withReferenceMapper: (p0) => p0
               .map(
                 (e) => (
-                  e.readTable(table),
+                  e.readTable<$TalkSessionsTable, TalkSession>(table),
                   $$TalkSessionsTableReferences(db, table, e),
                 ),
               )
@@ -20970,7 +21597,7 @@ class $$TalkMessagesTableTableManager
           withReferenceMapper: (p0) => p0
               .map(
                 (e) => (
-                  e.readTable(table),
+                  e.readTable<$TalkMessagesTable, TalkMessage>(table),
                   $$TalkMessagesTableReferences(db, table, e),
                 ),
               )
@@ -21288,7 +21915,16 @@ class $$TokenUsageLogsTableTableManager
                 createdAt: createdAt,
               ),
           withReferenceMapper: (p0) => p0
-              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .map(
+                (e) => (
+                  e.readTable<$TokenUsageLogsTable, TokenUsageLog>(table),
+                  BaseReferences<
+                    _$AppDatabase,
+                    $TokenUsageLogsTable,
+                    TokenUsageLog
+                  >(db, table, e),
+                ),
+              )
               .toList(),
           prefetchHooksCallback: null,
         ),
@@ -21633,7 +22269,7 @@ class $$LorebooksTableTableManager
           withReferenceMapper: (p0) => p0
               .map(
                 (e) => (
-                  e.readTable(table),
+                  e.readTable<$LorebooksTable, Lorebook>(table),
                   $$LorebooksTableReferences(db, table, e),
                 ),
               )
@@ -21989,7 +22625,7 @@ class $$LorebookEntriesTableTableManager
           withReferenceMapper: (p0) => p0
               .map(
                 (e) => (
-                  e.readTable(table),
+                  e.readTable<$LorebookEntriesTable, LorebookEntry>(table),
                   $$LorebookEntriesTableReferences(db, table, e),
                 ),
               )
@@ -22351,7 +22987,7 @@ class $$LorebookPlotLinksTableTableManager
           withReferenceMapper: (p0) => p0
               .map(
                 (e) => (
-                  e.readTable(table),
+                  e.readTable<$LorebookPlotLinksTable, LorebookPlotLink>(table),
                   $$LorebookPlotLinksTableReferences(db, table, e),
                 ),
               )
@@ -22681,7 +23317,10 @@ class $$VnCharacterExpressionsTableTableManager
           withReferenceMapper: (p0) => p0
               .map(
                 (e) => (
-                  e.readTable(table),
+                  e.readTable<
+                    $VnCharacterExpressionsTable,
+                    VnCharacterExpression
+                  >(table),
                   $$VnCharacterExpressionsTableReferences(db, table, e),
                 ),
               )
@@ -23018,7 +23657,7 @@ class $$VnChoicesTableTableManager
           withReferenceMapper: (p0) => p0
               .map(
                 (e) => (
-                  e.readTable(table),
+                  e.readTable<$VnChoicesTable, VnChoice>(table),
                   $$VnChoicesTableReferences(db, table, e),
                 ),
               )
@@ -23355,7 +23994,7 @@ class $$GameResultsTableTableManager
           withReferenceMapper: (p0) => p0
               .map(
                 (e) => (
-                  e.readTable(table),
+                  e.readTable<$GameResultsTable, GameResult>(table),
                   $$GameResultsTableReferences(db, table, e),
                 ),
               )

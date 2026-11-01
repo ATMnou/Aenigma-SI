@@ -80,6 +80,8 @@ class LocalLlmEngine {
     required List<Map<String, String>> messages,
     double temperature = 1.0,
     int? topK,
+    double? topP,
+    double? presencePenalty,
     int? maxTokens,
     String? reasoningEffort,
     void Function(String reasoning)? onReasoning,
@@ -95,6 +97,9 @@ class LocalLlmEngine {
     final params = GenerationParams(
       temp: temperature,
       topK: topK ?? 40,
+      // frequency_penalty에 대응하는 로컬 샘플러는 없어서 무시한다.
+      topP: topP ?? 0.9,
+      presencePenalty: presencePenalty ?? 0.0,
       maxTokens: maxTokens ?? 1024,
       thinkingBudget: thinkingEnabled ? ThinkingBudget(maxTokens: _thinkingBudgetFor(reasoningEffort)) : null,
     );

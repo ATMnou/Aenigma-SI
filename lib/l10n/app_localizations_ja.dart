@@ -9,7 +9,7 @@ class AppLocalizationsJa extends AppLocalizations {
   AppLocalizationsJa([String locale = 'ja']) : super(locale);
 
   @override
-  String get appTitle => 'Microzed';
+  String get appTitle => 'Ænigma SI';
 
   @override
   String get commonCancel => 'キャンセル';
@@ -442,10 +442,10 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get exploreCloneWindowsHint =>
-      'Webビュー窓でキャラ（プロット）ページに移動し、「MicroZedに複製」ボタンを押してください。';
+      'Webビュー窓でキャラ（プロット）ページに移動し、「Ænigma SIに複製」ボタンを押してください。';
 
   @override
-  String get exploreCloneWindowsButton => 'MicroZedに複製';
+  String get exploreCloneWindowsButton => 'Ænigma SIに複製';
 
   @override
   String get exploreCloneNotCharacterPage => 'キャラ（プロット）ページで複製できます。';
@@ -1106,6 +1106,91 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get aiPresetReasoningEffortHigh => '高い';
+
+  @override
+  String get aiPresetAdvancedMenuTitle => '詳細オプション';
+
+  @override
+  String get aiPresetAdvancedMenuDescription =>
+      'Top K・Top P・ペナルティ・推論・リトライなどの残りの設定はこちら。すべて任意です。';
+
+  @override
+  String get aiPresetTopPLabel => 'Top P';
+
+  @override
+  String get aiPresetTopPHint => '例: 1.0';
+
+  @override
+  String get aiPresetFrequencyPenaltyLabel => 'Frequency Penalty';
+
+  @override
+  String get aiPresetFrequencyPenaltyHint => '例: 0.0';
+
+  @override
+  String get aiPresetPresencePenaltyLabel => 'Presence Penalty';
+
+  @override
+  String get aiPresetPresencePenaltyHint => '例: 0.0';
+
+  @override
+  String get aiPresetSamplingDescription =>
+      'Top Pは0〜1、ペナルティは-2〜2の範囲で送信します。空欄の場合はリクエストに含まれません。';
+
+  @override
+  String get aiPresetReasoningPrefillLabel => 'Reasoning Prefill';
+
+  @override
+  String get aiPresetReasoningPrefillDescription =>
+      'Kimi K3のようにアシスタントのプリフィルで推論を誘導するモデル用です。オンにすると下の内容をリクエスト末尾にassistantメッセージとして追加します。';
+
+  @override
+  String get aiPresetReasoningPrefillHint => '例: <think>\n(空欄ならプリフィルなしで送信します)';
+
+  @override
+  String get aiPresetHideReasoningLabel => '思考過程を隠す';
+
+  @override
+  String get aiPresetHideReasoningDescription =>
+      '推論内容を公開するモデルでのみ意味があります。オンにすると生成中の思考過程を表示しません。';
+
+  @override
+  String get aiPresetAutoRetryOnRefusalLabel => '拒否時に自動リトライ';
+
+  @override
+  String get aiPresetAutoRetryOnRefusalDescription =>
+      'モデルがリクエストを拒否したと思われる場合(セーフティフィルターなど)、破棄して下の回数まで再生成します。';
+
+  @override
+  String get aiPresetRefusalMaxRetriesLabel => '最大リトライ回数';
+
+  @override
+  String get aiPresetFetchModelsButton => 'モデル一覧を取得';
+
+  @override
+  String get aiPresetFetchModelsLoading => '取得中...';
+
+  @override
+  String get aiPresetFetchModelsHint =>
+      'Base URLの/modelsから一覧を取得し、モデル名の自動補完と推論対応表示に使います。';
+
+  @override
+  String aiPresetFetchModelsSuccess(Object count) {
+    return '$count件のモデルを取得しました。';
+  }
+
+  @override
+  String aiPresetFetchModelsFailure(Object error) {
+    return 'モデル一覧を取得できませんでした: $error';
+  }
+
+  @override
+  String get aiPresetReasoningSupported => 'このモデルは推論パラメータに対応しているようです。';
+
+  @override
+  String get aiPresetReasoningUnsupported => 'このモデルは推論パラメータに対応していないようです。';
+
+  @override
+  String get aiPresetReasoningUnknown => 'このモデルの推論対応状況は分かりません。';
 
   @override
   String get aiPresetEndpointFormatLabel => 'エンドポイント形式';
@@ -2359,4 +2444,13 @@ class AppLocalizationsJa extends AppLocalizations {
   @override
   String get apiKeyGuideNanoGptReferralNote =>
       'このリンクから登録すると料金が5%割引になります（通常ルーティング利用は紹介者に10%、サブスクは5%還元）。';
+
+  @override
+  String get imageAdjustTitle => '画像の位置・拡大を調整';
+
+  @override
+  String get imageAdjustAspectOriginal => '元画像';
+
+  @override
+  String get imageAdjustReset => 'リセット';
 }

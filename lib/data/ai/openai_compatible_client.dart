@@ -64,8 +64,12 @@ class OpenAiCompatibleClient {
     required List<Map<String, dynamic>> messages,
     double temperature = 1.0,
     int? topK,
+    double? topP,
+    double? frequencyPenalty,
+    double? presencePenalty,
     int? maxTokens,
     String? reasoningEffort,
+    String? reasoningPrefill,
     bool openRouterZdrOnly = false,
     bool openRouterExcludeChinaProviders = false,
     bool openRouterExcludeTrainingProviders = false,
@@ -73,9 +77,16 @@ class OpenAiCompatibleClient {
     void Function(TokenUsage usage)? onUsage,
     void Function(String reasoning)? onReasoning,
   }) async* {
+    // Kimi K3 등 어시스턴트 프리필로 추론을 유도하는 모델용: 요청 말미에
+    // assistant 프리필 메시지를 덧붙인다(Anthropic 공식 지원, OpenAI 호환
+    // 서버는 이어쓰기 continuation으로 처리하거나 무시한다).
+    final effectiveMessages = List<Map<String, dynamic>>.of(messages);
+    if (reasoningPrefill != null && reasoningPrefill.trim().isNotEmpty) {
+      effectiveMessages.add({'role': 'assistant', 'content': reasoningPrefill});
+    }
     final body = <String, dynamic>{
       'model': model,
-      'messages': messages,
+      'messages': effectiveMessages,
       'stream': true,
       'temperature': temperature,
       // OpenAI 표준 확장(표준 호환 서버는 무시해도 무방) + OpenRouter 전용 확장(가격까지 포함).
@@ -83,9 +94,15 @@ class OpenAiCompatibleClient {
       'usage': {'include': true},
     };
     if (topK != null) body['top_k'] = topK;
+    if (topP != null) body['top_p'] = topP;
+    if (frequencyPenalty != null) body['frequency_penalty'] = frequencyPenalty;
+    if (presencePenalty != null) body['presence_penalty'] = presencePenalty;
     if (maxTokens != null) body['max_tokens'] = maxTokens;
     if (reasoningEffort != null && reasoningEffort.isNotEmpty) {
       body['reasoning_effort'] = reasoningEffort;
+      // reasoning을 별도 필드로 공개하는 제공자(OpenRouter 등)에게 추론 내용
+      // 전달을 요청한다. 모르는 서버는 무시하므로 안전하다.
+      body['include_reasoning'] = true;
     }
     // 네이티브 웹 검색: OpenRouter는 web 플러그인, OpenAI 계열은 web_search_options로 켠다.
     // 실제 지원 여부는 선택한 모델에 달려 있어서(모두가 지원하지는 않음) 베스트에포트다.
@@ -146,8 +163,9 @@ class OpenAiCompatibleClient {
         if (choices == null || choices.isEmpty) continue;
         final delta = choices.first['delta'] as Map<String, dynamic>?;
         // 추론 모델은 본문(content)과 별개로 reasoning_content/reasoning 필드에
-        // 사고 과정을 실어 보낸다(OpenRouter/DeepSeek류 관례).
-        final reasoning = (delta?['reasoning_content'] ?? delta?['reasoning']) as String?;
+        // 사고 과정을 실어 보낸다(OpenRouter/DeepSeek류 관례). OpenRouter 신규
+        // 형식의 reasoning_details 배열(텍스트 조각 모음)도 함께 읽는다.
+        final reasoning = _extractReasoning(delta);
         if (reasoning != null && reasoning.isNotEmpty && onReasoning != null) {
           onReasoning(reasoning);
         }
@@ -159,5 +177,22 @@ class OpenAiCompatibleClient {
         // keep-alive 등 JSON이 아닌 조각은 건너뛴다.
       }
     }
+  }
+
+  /// 델타에서 추론 텍스트를 뽑는다. 단순 문자열 필드 외에 OpenRouter식
+  /// `reasoning_details: [{type, text/summary}]` 배열도 합쳐서 돌려준다.
+  String? _extractReasoning(Map<String, dynamic>? delta) {
+    if (delta == null) return null;
+    final direct = (delta['reasoning_content'] ?? delta['reasoning']) as String?;
+    final details = delta['reasoning_details'];
+    if (details is! List) return direct;
+    final buffer = StringBuffer(direct ?? '');
+    for (final entry in details) {
+      if (entry is! Map<String, dynamic>) continue;
+      final text = (entry['text'] ?? entry['summary']) as String?;
+      if (text != null && text.isNotEmpty) buffer.write(text);
+    }
+    final result = buffer.toString();
+    return result.isEmpty ? null : result;
   }
 }

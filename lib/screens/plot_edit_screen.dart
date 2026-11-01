@@ -311,7 +311,7 @@ class _PlotEditScreenState extends State<PlotEditScreen>
   }
 
   Future<void> _pickCharacterImage(int index) async {
-    final path = await _imageStore.pickAndSave('character');
+    final path = await _imageStore.pickAndSave('character', context: context, aspect: 1);
     if (path != null && mounted)
       setState(() => _characterForms[index].imagePath = path);
   }
@@ -321,7 +321,7 @@ class _PlotEditScreenState extends State<PlotEditScreen>
   }
 
   Future<void> _pickCoverImage() async {
-    final path = await _imageStore.pickAndSave('cover');
+    final path = await _imageStore.pickAndSave('cover', context: context, aspect: 1);
     if (path != null && mounted) setState(() => _coverImagePath = path);
   }
 
@@ -1383,7 +1383,7 @@ class _IntroTabState extends State<_IntroTab> {
   Future<void> _pickAndAddImage(int introVersionId) async {
     final plotId = widget.plotId;
     if (plotId == null) return;
-    final path = await _imageStore.pickAndSave('intro');
+    final path = await _imageStore.pickAndSave('intro', context: context);
     if (path == null) return;
     await _repository.add(
       plotId: plotId,
@@ -2290,7 +2290,7 @@ class _AboutTabState extends State<_AboutTab> {
 
   /// 캐릭터 소개 마크다운에 이미지를 첨부한다. 커서 위치에 마크다운 이미지 태그를 끼워 넣는다.
   Future<void> _addAboutImage(int index) async {
-    final path = await _imageStore.pickAndSave('character_about');
+    final path = await _imageStore.pickAndSave('character_about', context: context);
     if (path == null || !mounted) return;
     final controller = widget.characterForms[index].aboutController;
     final text = controller.text;

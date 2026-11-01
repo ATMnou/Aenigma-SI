@@ -80,7 +80,7 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
           builder: (context, _) {
             final theme = paletteController.active.toThemeData();
             return MaterialApp(
-              title: 'Microzed',
+              title: 'Ænigma SI',
               debugShowCheckedModeBanner: false,
               locale: locale,
               localizationsDelegates: const [

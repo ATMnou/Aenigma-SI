@@ -1,6 +1,6 @@
 {
   "@@locale": "ja",
-  "appTitle": "Microzed",
+  "appTitle": "Ænigma SI",
   "commonCancel": "キャンセル",
   "commonConfirm": "確認",
   "commonDelete": "削除",
@@ -209,8 +209,8 @@
   "exploreCloneZetaTitle": "Zeta（ゼタ）",
   "exploreCloneZetaSubtitle": "プロットプロフィールページの公開テキストを複製",
   "exploreCloneFab": "複製",
-  "exploreCloneWindowsHint": "Webビュー窓でキャラ（プロット）ページに移動し、「MicroZedに複製」ボタンを押してください。",
-  "exploreCloneWindowsButton": "MicroZedに複製",
+  "exploreCloneWindowsHint": "Webビュー窓でキャラ（プロット）ページに移動し、「Ænigma SIに複製」ボタンを押してください。",
+  "exploreCloneWindowsButton": "Ænigma SIに複製",
   "exploreCloneNotCharacterPage": "キャラ（プロット）ページで複製できます。",
   "exploreCloneJanitorHidden": "このボットは定義を非公開にしているため複製できません。",
   "exploreCloneJanitorLoginRequired": "定義を見るにはJanitorAIへのログインが必要です。先にログインしてください。",
@@ -521,6 +521,45 @@
   "aiPresetReasoningEffortLow": "低い",
   "aiPresetReasoningEffortMedium": "普通",
   "aiPresetReasoningEffortHigh": "高い",
+  "aiPresetAdvancedMenuTitle": "詳細オプション",
+  "aiPresetAdvancedMenuDescription": "Top K・Top P・ペナルティ・推論・リトライなどの残りの設定はこちら。すべて任意です。",
+  "aiPresetTopPLabel": "Top P",
+  "aiPresetTopPHint": "例: 1.0",
+  "aiPresetFrequencyPenaltyLabel": "Frequency Penalty",
+  "aiPresetFrequencyPenaltyHint": "例: 0.0",
+  "aiPresetPresencePenaltyLabel": "Presence Penalty",
+  "aiPresetPresencePenaltyHint": "例: 0.0",
+  "aiPresetSamplingDescription": "Top Pは0〜1、ペナルティは-2〜2の範囲で送信します。空欄の場合はリクエストに含まれません。",
+  "aiPresetReasoningPrefillLabel": "Reasoning Prefill",
+  "aiPresetReasoningPrefillDescription": "Kimi K3のようにアシスタントのプリフィルで推論を誘導するモデル用です。オンにすると下の内容をリクエスト末尾にassistantメッセージとして追加します。",
+  "aiPresetReasoningPrefillHint": "例: <think>\n(空欄ならプリフィルなしで送信します)",
+  "aiPresetHideReasoningLabel": "思考過程を隠す",
+  "aiPresetHideReasoningDescription": "推論内容を公開するモデルでのみ意味があります。オンにすると生成中の思考過程を表示しません。",
+  "aiPresetAutoRetryOnRefusalLabel": "拒否時に自動リトライ",
+  "aiPresetAutoRetryOnRefusalDescription": "モデルがリクエストを拒否したと思われる場合(セーフティフィルターなど)、破棄して下の回数まで再生成します。",
+  "aiPresetRefusalMaxRetriesLabel": "最大リトライ回数",
+  "aiPresetFetchModelsButton": "モデル一覧を取得",
+  "aiPresetFetchModelsLoading": "取得中...",
+  "aiPresetFetchModelsHint": "Base URLの/modelsから一覧を取得し、モデル名の自動補完と推論対応表示に使います。",
+  "aiPresetFetchModelsSuccess": "{count}件のモデルを取得しました。",
+  "@aiPresetFetchModelsSuccess": {
+    "placeholders": {
+      "count": {
+        "type": "Object"
+      }
+    }
+  },
+  "aiPresetFetchModelsFailure": "モデル一覧を取得できませんでした: {error}",
+  "@aiPresetFetchModelsFailure": {
+    "placeholders": {
+      "error": {
+        "type": "Object"
+      }
+    }
+  },
+  "aiPresetReasoningSupported": "このモデルは推論パラメータに対応しているようです。",
+  "aiPresetReasoningUnsupported": "このモデルは推論パラメータに対応していないようです。",
+  "aiPresetReasoningUnknown": "このモデルの推論対応状況は分かりません。",
   "aiPresetEndpointFormatLabel": "エンドポイント形式",
   "aiPresetEndpointFormatDescription": "選択した形式に合わせたリクエスト/レスポンス処理で通信します。",
   "aiPresetEndpointFormatOpenAi": "OpenAI互換",
@@ -1106,5 +1145,8 @@
       }
     }
   },
-  "apiKeyGuideNanoGptReferralNote": "このリンクから登録すると料金が5%割引になります（通常ルーティング利用は紹介者に10%、サブスクは5%還元）。"
+  "apiKeyGuideNanoGptReferralNote": "このリンクから登録すると料金が5%割引になります（通常ルーティング利用は紹介者に10%、サブスクは5%還元）。",
+  "imageAdjustTitle": "画像の位置・拡大を調整",
+  "imageAdjustAspectOriginal": "元画像",
+  "imageAdjustReset": "リセット"
 }

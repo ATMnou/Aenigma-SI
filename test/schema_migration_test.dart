@@ -12,7 +12,9 @@ import 'package:path/path.dart' as p;
 /// ChatMemorySummaries 테이블 + AiPresets.supportsVision + TalkSessions/TalkMessages 테이블 +
 /// TalkSessions.characterId/conversationProfileId/plotConversationProfileId +
 /// 비주얼 노벨 관련 컬럼/테이블 일체 + v19의 Characters 스프라이트 배치 컬럼/
-/// ConversationProfiles.scope 추가 + v20의 VN 스탠딩 이미지 컬럼 2개 + v21의 GameResults 테이블)
+/// ConversationProfiles.scope 추가 + v20의 VN 스탠딩 이미지 컬럼 2개 + v21의 GameResults 테이블 +
+/// v22의 AiPresets 고급 파라미터(topP/frequencyPenalty/presencePenalty) + 추론 표시/프리필 +
+/// 거부 자동 재시도 컬럼 일체)
 /// 마이그레이션이 실제 파일 기반 sqlite에서 데이터 손실 없이 동작하는지 검증한다.
 void main() {
   test('upgrades from schema v9 to the latest schema without losing existing data', () async {
@@ -85,6 +87,14 @@ void main() {
     // 지울 필요가 없다 - v11 이상이었던 사용자의 addColumn 경로는 database.dart의 `from >= 11`
     // 가드로 별도 검증된다.
     await raw.runCustom('DROP TABLE game_results');
+    await raw.runCustom('ALTER TABLE ai_presets DROP COLUMN top_p');
+    await raw.runCustom('ALTER TABLE ai_presets DROP COLUMN frequency_penalty');
+    await raw.runCustom('ALTER TABLE ai_presets DROP COLUMN presence_penalty');
+    await raw.runCustom('ALTER TABLE ai_presets DROP COLUMN hide_reasoning');
+    await raw.runCustom('ALTER TABLE ai_presets DROP COLUMN reasoning_prefill_enabled');
+    await raw.runCustom('ALTER TABLE ai_presets DROP COLUMN reasoning_prefill_text');
+    await raw.runCustom('ALTER TABLE ai_presets DROP COLUMN auto_retry_on_refusal');
+    await raw.runCustom('ALTER TABLE ai_presets DROP COLUMN refusal_max_retries');
     await raw.runCustom('PRAGMA user_version = 9');
     await raw.close();
 
@@ -100,6 +110,14 @@ void main() {
     expect(preset.openRouterExcludeTrainingProviders, false);
     expect(preset.endpointFormat, AiEndpointFormat.openAiCompatible);
     expect(preset.supportsVision, false);
+    expect(preset.topP, isNull);
+    expect(preset.frequencyPenalty, isNull);
+    expect(preset.presencePenalty, isNull);
+    expect(preset.hideReasoning, false);
+    expect(preset.reasoningPrefillEnabled, false);
+    expect(preset.reasoningPrefillText, '');
+    expect(preset.autoRetryOnRefusal, false);
+    expect(preset.refusalMaxRetries, 2);
 
     final plot = await (db.select(db.plots)..where((p) => p.id.equals(plotId))).getSingle();
     expect(plot.title, 'Existing Plot');

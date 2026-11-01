@@ -1,6 +1,6 @@
 {
   "@@locale": "en",
-  "appTitle": "Microzed",
+  "appTitle": "Ænigma SI",
   "commonCancel": "Cancel",
   "commonConfirm": "OK",
   "commonDelete": "Delete",
@@ -209,8 +209,8 @@
   "exploreCloneZetaTitle": "Zeta",
   "exploreCloneZetaSubtitle": "Clone public text from plot profile pages",
   "exploreCloneFab": "Clone",
-  "exploreCloneWindowsHint": "Open a character (plot) page in the webview window, then press \"Clone to MicroZed\".",
-  "exploreCloneWindowsButton": "Clone to MicroZed",
+  "exploreCloneWindowsHint": "Open a character (plot) page in the webview window, then press \"Clone to Ænigma SI\".",
+  "exploreCloneWindowsButton": "Clone to Ænigma SI",
   "exploreCloneNotCharacterPage": "Open a character (plot) page to clone it.",
   "exploreCloneJanitorHidden": "This bot hides its definition, so it can't be cloned.",
   "exploreCloneJanitorLoginRequired": "Sign in to JanitorAI first — the definition is only visible when logged in.",
@@ -521,6 +521,45 @@
   "aiPresetReasoningEffortLow": "Low",
   "aiPresetReasoningEffortMedium": "Medium",
   "aiPresetReasoningEffortHigh": "High",
+  "aiPresetAdvancedMenuTitle": "Advanced options",
+  "aiPresetAdvancedMenuDescription": "Tune Top K, Top P, penalties, reasoning, and retries here. All optional.",
+  "aiPresetTopPLabel": "Top P",
+  "aiPresetTopPHint": "e.g. 1.0",
+  "aiPresetFrequencyPenaltyLabel": "Frequency Penalty",
+  "aiPresetFrequencyPenaltyHint": "e.g. 0.0",
+  "aiPresetPresencePenaltyLabel": "Presence Penalty",
+  "aiPresetPresencePenaltyHint": "e.g. 0.0",
+  "aiPresetSamplingDescription": "Top P is sent in the 0–1 range, penalties in the -2–2 range. Leave blank to omit from requests.",
+  "aiPresetReasoningPrefillLabel": "Reasoning Prefill",
+  "aiPresetReasoningPrefillDescription": "For models like Kimi K3 that steer reasoning with an assistant prefill. When on, the text below is appended as an assistant message at the end of the request.",
+  "aiPresetReasoningPrefillHint": "e.g. <think>\n(leave empty to send without a prefill)",
+  "aiPresetHideReasoningLabel": "Hide reasoning",
+  "aiPresetHideReasoningDescription": "Only matters for models that expose their reasoning. When on, the thinking process isn't shown while generating.",
+  "aiPresetAutoRetryOnRefusalLabel": "Auto-retry on refusal",
+  "aiPresetAutoRetryOnRefusalDescription": "If the model seems to refuse the request (e.g. safety filter), discard it and generate again, up to the count below.",
+  "aiPresetRefusalMaxRetriesLabel": "Max retries",
+  "aiPresetFetchModelsButton": "Fetch model list",
+  "aiPresetFetchModelsLoading": "Fetching...",
+  "aiPresetFetchModelsHint": "Fetches the list from the base URL's /models endpoint for name autocomplete and reasoning support hints.",
+  "aiPresetFetchModelsSuccess": "Fetched {count} models.",
+  "@aiPresetFetchModelsSuccess": {
+    "placeholders": {
+      "count": {
+        "type": "Object"
+      }
+    }
+  },
+  "aiPresetFetchModelsFailure": "Couldn't fetch the model list: {error}",
+  "@aiPresetFetchModelsFailure": {
+    "placeholders": {
+      "error": {
+        "type": "Object"
+      }
+    }
+  },
+  "aiPresetReasoningSupported": "This model looks like it supports reasoning parameters.",
+  "aiPresetReasoningUnsupported": "This model doesn't look like it supports reasoning parameters.",
+  "aiPresetReasoningUnknown": "Can't tell whether this model supports reasoning.",
   "aiPresetEndpointFormatLabel": "Endpoint format",
   "aiPresetEndpointFormatDescription": "Uses the request/response parser matching the selected format.",
   "aiPresetEndpointFormatOpenAi": "OpenAI-compatible",
@@ -1106,5 +1145,8 @@
       }
     }
   },
-  "apiKeyGuideNanoGptReferralNote": "Sign up with this link for 5% off your charges; eligible usage earns the referrer 10% (5% on subscriptions)."
+  "apiKeyGuideNanoGptReferralNote": "Sign up with this link for 5% off your charges; eligible usage earns the referrer 10% (5% on subscriptions).",
+  "imageAdjustTitle": "Adjust image position & zoom",
+  "imageAdjustAspectOriginal": "Original",
+  "imageAdjustReset": "Reset"
 }

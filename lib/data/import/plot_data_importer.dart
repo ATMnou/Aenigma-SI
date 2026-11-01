@@ -89,7 +89,7 @@ class PlotDataImporter {
     final manifestFile = archive.findFile('manifest.json');
     final dataFile = archive.findFile('data.json');
     if (manifestFile == null || dataFile == null) {
-      throw PlotDataImportException('올바른 MicroZed 플롯 파일이 아니에요.');
+      throw PlotDataImportException('올바른 Ænigma SI 플롯 파일이 아니에요.');
     }
 
     late final Map<String, dynamic> manifest;
@@ -101,7 +101,7 @@ class PlotDataImporter {
       throw PlotDataImportException('파일 내용을 읽지 못했어요.');
     }
     if (manifest['app'] != 'microzed' || manifest['kind'] != 'plot') {
-      throw PlotDataImportException('올바른 MicroZed 플롯 파일이 아니에요.');
+      throw PlotDataImportException('올바른 Ænigma SI 플롯 파일이 아니에요.');
     }
 
     // zip 안의 이미지를 전부 새 파일로 저장해두고, 원본 파일명 -> 새 경로 맵을 만든다.
