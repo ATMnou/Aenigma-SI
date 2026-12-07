@@ -1,5 +1,7 @@
+import 'dart:convert';
 import 'dart:io';
 
+import 'package:archive/archive.dart';
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:microzed/data/backup/backup_service.dart';
@@ -134,5 +136,42 @@ void main() {
       (await targetDb.select(targetDb.lorebooks).get()).first.id,
     );
     expect(lorebooks?.title, '세계관북');
+  });
+
+  test('나중에 추가된 컬럼이 없는 구버전 백업도 기본값으로 채워 복원한다', () async {
+    final tempDir = Directory.systemTemp.createTempSync('microzed_test_old_');
+    addTearDown(() => tempDir.deleteSync(recursive: true));
+    PathProviderPlatform.instance = _FakePathProviderPlatform(tempDir.path);
+
+    final sourceDb = AppDatabase.forTesting(NativeDatabase.memory());
+    addTearDown(sourceDb.close);
+    final plotId = await _seedSamplePlot(sourceDb);
+    final archive = ZipDecoder().decodeBytes(await BackupService(sourceDb).exportAll());
+
+    final data = jsonDecode(utf8.decode(archive.findFile('data.json')!.content)) as Map<String, dynamic>;
+    (data['plots'] as List).first
+      ..remove('systemPrompt')
+      ..remove('depthPromptDepth')
+      ..remove('vnDiceEnabled');
+    (data['lorebookEntries'] as List).first
+      ..remove('enabled')
+      ..remove('selectiveLogic')
+      ..remove('insertionOrder');
+    final oldArchive = Archive()
+      ..addFile(ArchiveFile.string('manifest.json', utf8.decode(archive.findFile('manifest.json')!.content)))
+      ..addFile(ArchiveFile.string('data.json', jsonEncode(data)));
+
+    final targetDb = AppDatabase.forTesting(NativeDatabase.memory());
+    addTearDown(targetDb.close);
+    await BackupService(targetDb).restoreFromBytes(ZipEncoder().encodeBytes(oldArchive));
+
+    final plot = (await PlotRepository(targetDb).getById(plotId))!;
+    expect(plot.systemPrompt, '');
+    expect(plot.depthPromptDepth, 4);
+    expect(plot.vnDiceEnabled, true);
+    final entry = await targetDb.select(targetDb.lorebookEntries).getSingle();
+    expect(entry.enabled, true);
+    expect(entry.selectiveLogic, LoreSelectiveLogic.andAny);
+    expect(entry.insertionOrder, 100);
   });
 }

@@ -3,6 +3,7 @@ import 'dart:io';
 import 'dart:typed_data';
 
 import '../db/database.dart';
+import '../lore/lore_matcher.dart';
 import '../repositories/character_repository.dart';
 import '../repositories/intro_entry_repository.dart';
 import '../repositories/lorebook_repository.dart';
@@ -64,10 +65,26 @@ class PlotCardExporter {
       for (final entry in entries) {
         if (entry.content.trim().isEmpty) continue;
         loreEntries.add({
-          'keys': entry.keywords.split(',').map((k) => k.trim()).where((k) => k.isNotEmpty).toList(),
+          'id': loreEntries.length,
+          'keys': LoreKeywords.split(entry.keywords),
+          'secondary_keys': LoreKeywords.split(entry.secondaryKeywords),
           'content': entry.content,
           'name': entry.title,
-          'enabled': true,
+          'comment': entry.title,
+          'enabled': entry.enabled,
+          'constant': entry.isConstant,
+          'selective': entry.secondaryKeywords.trim().isNotEmpty,
+          'insertion_order': entry.insertionOrder,
+          'case_sensitive': entry.caseSensitive,
+          'position': 'after_char',
+          // SillyTavern은 규격에 없는 조건을 extensions에서 읽는다.
+          'extensions': {
+            'selectiveLogic': entry.selectiveLogic.index,
+            // 로어북마다 스캔 깊이가 다를 수 있는데 카드에는 로어북이 하나뿐이라 항목에 풀어 쓴다.
+            'scan_depth': entry.scanDepth ?? lorebook?.scanDepth,
+            'case_sensitive': entry.caseSensitive,
+            'match_whole_words': entry.matchWholeWords,
+          },
         });
       }
     }
@@ -84,14 +101,22 @@ class PlotCardExporter {
       'first_mes': greetings.isEmpty ? '' : greetings.first,
       'mes_example': '',
       'creator_notes': plot.shortIntro ?? '',
-      'system_prompt': '',
-      'post_history_instructions': '',
+      'system_prompt': plot.systemPrompt,
+      'post_history_instructions': plot.postHistoryInstructions,
       'alternate_greetings': greetings.length > 1 ? greetings.sublist(1) : <String>[],
       'tags': tags,
       'creator': 'Ænigma SI',
       'character_version': '1.0',
-      'extensions': <String, dynamic>{},
-      if (loreEntries.isNotEmpty) 'character_book': {'name': bookName, 'entries': loreEntries},
+      'extensions': <String, dynamic>{
+        if (plot.depthPrompt.isNotEmpty)
+          'depth_prompt': {
+            'prompt': plot.depthPrompt,
+            'depth': plot.depthPromptDepth,
+            'role': plot.depthPromptRole,
+          },
+      },
+      if (loreEntries.isNotEmpty)
+        'character_book': {'name': bookName, 'extensions': <String, dynamic>{}, 'entries': loreEntries},
     };
 
     final cardJson = {

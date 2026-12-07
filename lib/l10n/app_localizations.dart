@@ -4615,6 +4615,480 @@ abstract class AppLocalizations {
   /// In ko, this message translates to:
   /// **'초기화'**
   String get imageAdjustReset;
+
+  /// No description provided for @conversationTabBasicLabel.
+  ///
+  /// In ko, this message translates to:
+  /// **'기본'**
+  String get conversationTabBasicLabel;
+
+  /// No description provided for @apiKeyGuideTabRecommended.
+  ///
+  /// In ko, this message translates to:
+  /// **'추천'**
+  String get apiKeyGuideTabRecommended;
+
+  /// No description provided for @apiKeyGuideTabGeneral.
+  ///
+  /// In ko, this message translates to:
+  /// **'일반'**
+  String get apiKeyGuideTabGeneral;
+
+  /// No description provided for @apiKeyGuideTabKorea.
+  ///
+  /// In ko, this message translates to:
+  /// **'국내'**
+  String get apiKeyGuideTabKorea;
+
+  /// No description provided for @apiKeyGuideOrcaRouterDescription.
+  ///
+  /// In ko, this message translates to:
+  /// **'150종 이상 모델을 하나의 키로 쓰고 프롬프트에 맞는 모델로 자동 라우팅해주는 게이트웨이예요.'**
+  String get apiKeyGuideOrcaRouterDescription;
+
+  /// No description provided for @apiKeyGuideRefuselessDescription.
+  ///
+  /// In ko, this message translates to:
+  /// **'검열을 걷어낸(abliterated) 오픈 모델을 전용 API로 제공하는 서비스예요.'**
+  String get apiKeyGuideRefuselessDescription;
+
+  /// No description provided for @apiKeyGuideKtTokenFactoryDescription.
+  ///
+  /// In ko, this message translates to:
+  /// **'KT가 국내 인프라에서 70종 이상 모델을 하나의 API·원화 정산으로 제공하는 기업용 게이트웨이예요.'**
+  String get apiKeyGuideKtTokenFactoryDescription;
+
+  /// No description provided for @apiKeyGuideBizRouterDescription.
+  ///
+  /// In ko, this message translates to:
+  /// **'GPT·Claude·국산 모델 50종 이상을 단일 청구서·원화 결제·개인정보 마스킹으로 묶은 국내 기업용 라우터예요.'**
+  String get apiKeyGuideBizRouterDescription;
+
+  /// No description provided for @apiKeyGuideCafe24Description.
+  ///
+  /// In ko, this message translates to:
+  /// **'120종 이상 모델을 자동 라우팅으로 묶고 가입 시 1,000원 크레딧을 주는 OpenAI 호환 라우터예요.'**
+  String get apiKeyGuideCafe24Description;
+
+  /// No description provided for @basicListEmpty.
+  ///
+  /// In ko, this message translates to:
+  /// **'아직 시작한 기본 대화가 없어요'**
+  String get basicListEmpty;
+
+  /// No description provided for @basicNewChatButton.
+  ///
+  /// In ko, this message translates to:
+  /// **'새 대화'**
+  String get basicNewChatButton;
+
+  /// No description provided for @basicChatTitle.
+  ///
+  /// In ko, this message translates to:
+  /// **'기본'**
+  String get basicChatTitle;
+
+  /// No description provided for @basicChatEmptyHint.
+  ///
+  /// In ko, this message translates to:
+  /// **'궁금한 걸 물어보세요. 사진이나 문서를 함께 보낼 수도 있어요.'**
+  String get basicChatEmptyHint;
+
+  /// No description provided for @basicInstructionsTitle.
+  ///
+  /// In ko, this message translates to:
+  /// **'Instructions'**
+  String get basicInstructionsTitle;
+
+  /// No description provided for @basicInstructionsHint.
+  ///
+  /// In ko, this message translates to:
+  /// **'AI가 매 답변 전에 참고할 지침을 적어주세요 (예: 3줄 이내로 답해줘)'**
+  String get basicInstructionsHint;
+
+  /// No description provided for @basicInstructionPresetTitle.
+  ///
+  /// In ko, this message translates to:
+  /// **'Instructions 프리셋'**
+  String get basicInstructionPresetTitle;
+
+  /// No description provided for @basicInstructionPresetNameHint.
+  ///
+  /// In ko, this message translates to:
+  /// **'프리셋 이름 (예: 요약 스타일)'**
+  String get basicInstructionPresetNameHint;
+
+  /// No description provided for @basicInstructionPresetSaveButton.
+  ///
+  /// In ko, this message translates to:
+  /// **'현재 내용으로 저장'**
+  String get basicInstructionPresetSaveButton;
+
+  /// No description provided for @basicInstructionPresetEmpty.
+  ///
+  /// In ko, this message translates to:
+  /// **'저장된 프리셋이 없어요'**
+  String get basicInstructionPresetEmpty;
+
+  /// No description provided for @basicDeleteConfirmTitle.
+  ///
+  /// In ko, this message translates to:
+  /// **'기본 대화 삭제'**
+  String get basicDeleteConfirmTitle;
+
+  /// No description provided for @basicDeleteConfirmContent.
+  ///
+  /// In ko, this message translates to:
+  /// **'선택한 대화를 삭제할까요? 되돌릴 수 없어요.'**
+  String get basicDeleteConfirmContent;
+
+  /// No description provided for @basicNoPresetMessage.
+  ///
+  /// In ko, this message translates to:
+  /// **'먼저 AI 프리셋을 골라주세요.'**
+  String get basicNoPresetMessage;
+
+  /// No description provided for @basicInstructionsSavedMessage.
+  ///
+  /// In ko, this message translates to:
+  /// **'저장했어요.'**
+  String get basicInstructionsSavedMessage;
+
+  /// No description provided for @basicCopiedMessage.
+  ///
+  /// In ko, this message translates to:
+  /// **'복사했어요.'**
+  String get basicCopiedMessage;
+
+  /// No description provided for @lorebookEntryEnabledTooltip.
+  ///
+  /// In ko, this message translates to:
+  /// **'항목 켜기/끄기'**
+  String get lorebookEntryEnabledTooltip;
+
+  /// No description provided for @lorebookEntryDisabledBadge.
+  ///
+  /// In ko, this message translates to:
+  /// **'꺼짐'**
+  String get lorebookEntryDisabledBadge;
+
+  /// No description provided for @lorebookEntryConstantLabel.
+  ///
+  /// In ko, this message translates to:
+  /// **'항상 활성'**
+  String get lorebookEntryConstantLabel;
+
+  /// No description provided for @lorebookEntryConstantDescription.
+  ///
+  /// In ko, this message translates to:
+  /// **'키워드가 나오지 않아도 항상 AI에게 전달해요.'**
+  String get lorebookEntryConstantDescription;
+
+  /// No description provided for @lorebookEntryAdvancedTitle.
+  ///
+  /// In ko, this message translates to:
+  /// **'활성화 조건'**
+  String get lorebookEntryAdvancedTitle;
+
+  /// No description provided for @lorebookEntrySecondaryKeywordsLabel.
+  ///
+  /// In ko, this message translates to:
+  /// **'보조 키워드'**
+  String get lorebookEntrySecondaryKeywordsLabel;
+
+  /// No description provided for @lorebookEntrySecondaryKeywordsHint.
+  ///
+  /// In ko, this message translates to:
+  /// **'위 키워드가 나온 뒤 한 번 더 확인할 키워드 (쉼표로 구분)'**
+  String get lorebookEntrySecondaryKeywordsHint;
+
+  /// No description provided for @lorebookEntryLogicLabel.
+  ///
+  /// In ko, this message translates to:
+  /// **'보조 키워드 조건'**
+  String get lorebookEntryLogicLabel;
+
+  /// No description provided for @lorebookEntryLogicAndAny.
+  ///
+  /// In ko, this message translates to:
+  /// **'하나라도 있으면'**
+  String get lorebookEntryLogicAndAny;
+
+  /// No description provided for @lorebookEntryLogicAndAll.
+  ///
+  /// In ko, this message translates to:
+  /// **'전부 있으면'**
+  String get lorebookEntryLogicAndAll;
+
+  /// No description provided for @lorebookEntryLogicNotAny.
+  ///
+  /// In ko, this message translates to:
+  /// **'하나도 없으면'**
+  String get lorebookEntryLogicNotAny;
+
+  /// No description provided for @lorebookEntryLogicNotAll.
+  ///
+  /// In ko, this message translates to:
+  /// **'하나라도 빠지면'**
+  String get lorebookEntryLogicNotAll;
+
+  /// No description provided for @lorebookEntryCaseSensitiveLabel.
+  ///
+  /// In ko, this message translates to:
+  /// **'대소문자 구분'**
+  String get lorebookEntryCaseSensitiveLabel;
+
+  /// No description provided for @lorebookEntryWholeWordsLabel.
+  ///
+  /// In ko, this message translates to:
+  /// **'단어 단위로 일치'**
+  String get lorebookEntryWholeWordsLabel;
+
+  /// No description provided for @lorebookScanDepthLabel.
+  ///
+  /// In ko, this message translates to:
+  /// **'스캔 깊이'**
+  String get lorebookScanDepthLabel;
+
+  /// No description provided for @lorebookScanDepthHint.
+  ///
+  /// In ko, this message translates to:
+  /// **'비우면 대화 전체'**
+  String get lorebookScanDepthHint;
+
+  /// No description provided for @lorebookScanDepthDescription.
+  ///
+  /// In ko, this message translates to:
+  /// **'최근 메시지 몇 개에서 키워드를 찾을지 정해요. 작게 하면 오래전에 언급된 항목이 빠져서 토큰을 아낄 수 있어요.'**
+  String get lorebookScanDepthDescription;
+
+  /// No description provided for @lorebookEntryScanDepthHint.
+  ///
+  /// In ko, this message translates to:
+  /// **'비우면 로어북 설정'**
+  String get lorebookEntryScanDepthHint;
+
+  /// No description provided for @lorebookEntryOrderLabel.
+  ///
+  /// In ko, this message translates to:
+  /// **'삽입 순서'**
+  String get lorebookEntryOrderLabel;
+
+  /// No description provided for @lorebookEntryOrderHint.
+  ///
+  /// In ko, this message translates to:
+  /// **'클수록 뒤쪽'**
+  String get lorebookEntryOrderHint;
+
+  /// No description provided for @plotInstructionsTitle.
+  ///
+  /// In ko, this message translates to:
+  /// **'고급 지침'**
+  String get plotInstructionsTitle;
+
+  /// No description provided for @plotInstructionsDescription.
+  ///
+  /// In ko, this message translates to:
+  /// **'SillyTavern 카드를 가져오면 카드에 담긴 지침이 여기에 들어가요. 비워 둬도 괜찮아요.'**
+  String get plotInstructionsDescription;
+
+  /// No description provided for @plotInstructionsSystemPromptLabel.
+  ///
+  /// In ko, this message translates to:
+  /// **'시스템 프롬프트'**
+  String get plotInstructionsSystemPromptLabel;
+
+  /// No description provided for @plotInstructionsSystemPromptHint.
+  ///
+  /// In ko, this message translates to:
+  /// **'기본 시스템 프롬프트 뒤에 덧붙여요'**
+  String get plotInstructionsSystemPromptHint;
+
+  /// No description provided for @plotInstructionsPostHistoryLabel.
+  ///
+  /// In ko, this message translates to:
+  /// **'대화 기록 뒤 지침'**
+  String get plotInstructionsPostHistoryLabel;
+
+  /// No description provided for @plotInstructionsPostHistoryHint.
+  ///
+  /// In ko, this message translates to:
+  /// **'답변 직전에 전달돼서 가장 강하게 반영돼요'**
+  String get plotInstructionsPostHistoryHint;
+
+  /// No description provided for @plotInstructionsDepthPromptLabel.
+  ///
+  /// In ko, this message translates to:
+  /// **'대화 중간 지침'**
+  String get plotInstructionsDepthPromptLabel;
+
+  /// No description provided for @plotInstructionsDepthPromptHint.
+  ///
+  /// In ko, this message translates to:
+  /// **'최근 메시지 사이에 끼워 넣어요'**
+  String get plotInstructionsDepthPromptHint;
+
+  /// No description provided for @instructionDepthLabel.
+  ///
+  /// In ko, this message translates to:
+  /// **'삽입 위치 (최근 메시지 몇 개 앞)'**
+  String get instructionDepthLabel;
+
+  /// No description provided for @chatDrawerAuthorNoteTitle.
+  ///
+  /// In ko, this message translates to:
+  /// **'작가 노트'**
+  String get chatDrawerAuthorNoteTitle;
+
+  /// No description provided for @chatAuthorNoteOn.
+  ///
+  /// In ko, this message translates to:
+  /// **'사용 중'**
+  String get chatAuthorNoteOn;
+
+  /// No description provided for @chatAuthorNoteDescription.
+  ///
+  /// In ko, this message translates to:
+  /// **'이 대화방에서만 쓰는 지침이에요. 최근 메시지 사이에 끼워 넣어서, 대화가 길어져도 문체나 전개 방향이 유지돼요.'**
+  String get chatAuthorNoteDescription;
+
+  /// No description provided for @chatAuthorNoteHint.
+  ///
+  /// In ko, this message translates to:
+  /// **'예: 묘사를 줄이고 대사 위주로 써줘. 지금은 비 오는 밤이야.'**
+  String get chatAuthorNoteHint;
+
+  /// No description provided for @chatSheetSaveButton.
+  ///
+  /// In ko, this message translates to:
+  /// **'저장'**
+  String get chatSheetSaveButton;
+
+  /// No description provided for @chatMemoryEditDescription.
+  ///
+  /// In ko, this message translates to:
+  /// **'직접 고친 내용은 자동 요약이 덮어쓰지 않아요. 이후의 대화만 뒤에 덧붙여요.'**
+  String get chatMemoryEditDescription;
+
+  /// No description provided for @chatMemoryRegenerateButton.
+  ///
+  /// In ko, this message translates to:
+  /// **'다시 만들기'**
+  String get chatMemoryRegenerateButton;
+
+  /// No description provided for @chatMemoryRegenerateConfirm.
+  ///
+  /// In ko, this message translates to:
+  /// **'직접 고친 내용을 버리고 대화 원본에서 요약을 다시 만들까요?'**
+  String get chatMemoryRegenerateConfirm;
+
+  /// No description provided for @chatMemoryRegenerateNothing.
+  ///
+  /// In ko, this message translates to:
+  /// **'요약할 만큼 대화가 길지 않거나 요약 기능이 꺼져 있어요.'**
+  String get chatMemoryRegenerateNothing;
+
+  /// No description provided for @chatDrawerExportTitle.
+  ///
+  /// In ko, this message translates to:
+  /// **'대화 내보내기'**
+  String get chatDrawerExportTitle;
+
+  /// No description provided for @chatDrawerImportTitle.
+  ///
+  /// In ko, this message translates to:
+  /// **'대화 가져오기'**
+  String get chatDrawerImportTitle;
+
+  /// No description provided for @chatDrawerImportSubtitle.
+  ///
+  /// In ko, this message translates to:
+  /// **'SillyTavern 대화 파일(.jsonl)'**
+  String get chatDrawerImportSubtitle;
+
+  /// No description provided for @chatExportJsonlOption.
+  ///
+  /// In ko, this message translates to:
+  /// **'SillyTavern 형식 (.jsonl)'**
+  String get chatExportJsonlOption;
+
+  /// No description provided for @chatExportTextOption.
+  ///
+  /// In ko, this message translates to:
+  /// **'텍스트 (.txt)'**
+  String get chatExportTextOption;
+
+  /// No description provided for @chatExportSuccessMessage.
+  ///
+  /// In ko, this message translates to:
+  /// **'대화를 내보냈어요.'**
+  String get chatExportSuccessMessage;
+
+  /// No description provided for @chatImportConfirm.
+  ///
+  /// In ko, this message translates to:
+  /// **'파일의 대화로 새 대화방을 만들어요. 지금 대화는 \'이어하기\'에 보관돼요.'**
+  String get chatImportConfirm;
+
+  /// No description provided for @chatContinueTooltip.
+  ///
+  /// In ko, this message translates to:
+  /// **'이어쓰기'**
+  String get chatContinueTooltip;
+
+  /// No description provided for @aiPresetMinPHint.
+  ///
+  /// In ko, this message translates to:
+  /// **'0~1 (비우면 미적용)'**
+  String get aiPresetMinPHint;
+
+  /// No description provided for @aiPresetRepetitionPenaltyHint.
+  ///
+  /// In ko, this message translates to:
+  /// **'예: 1.1 (비우면 미적용)'**
+  String get aiPresetRepetitionPenaltyHint;
+
+  /// No description provided for @aiPresetSeedHint.
+  ///
+  /// In ko, this message translates to:
+  /// **'비우면 무작위'**
+  String get aiPresetSeedHint;
+
+  /// No description provided for @aiPresetExtraSamplerDescription.
+  ///
+  /// In ko, this message translates to:
+  /// **'Min P와 Repetition Penalty는 OpenRouter 등 일부 서버만 지원해요. 지원하지 않는 서버는 요청을 거부할 수 있어요.'**
+  String get aiPresetExtraSamplerDescription;
+
+  /// No description provided for @aiPresetStopLabel.
+  ///
+  /// In ko, this message translates to:
+  /// **'중단 문자열'**
+  String get aiPresetStopLabel;
+
+  /// No description provided for @aiPresetStopHint.
+  ///
+  /// In ko, this message translates to:
+  /// **'한 줄에 하나씩, 최대 4개. 줄바꿈은 \\n으로 적어요'**
+  String get aiPresetStopHint;
+
+  /// No description provided for @aiPresetContextTokensLabel.
+  ///
+  /// In ko, this message translates to:
+  /// **'컨텍스트 토큰 상한'**
+  String get aiPresetContextTokensLabel;
+
+  /// No description provided for @aiPresetContextTokensHint.
+  ///
+  /// In ko, this message translates to:
+  /// **'예: 32000 (비우면 제한 없음)'**
+  String get aiPresetContextTokensHint;
+
+  /// No description provided for @aiPresetContextTokensDescription.
+  ///
+  /// In ko, this message translates to:
+  /// **'답변까지 합친 길이가 이 값을 넘지 않게 오래된 메시지부터 빼요. 토큰 수는 추정치라서 모델 한도보다 조금 작게 적는 게 안전해요.'**
+  String get aiPresetContextTokensDescription;
 }
 
 class _AppLocalizationsDelegate

@@ -15,6 +15,7 @@ import '../data/repositories/lorebook_repository.dart';
 import '../data/repositories/plot_conversation_profile_repository.dart';
 import '../data/repositories/plot_repository.dart';
 import '../l10n/app_localizations.dart';
+import '../widgets/plot_instructions_section.dart';
 import '../widgets/dashed_box.dart';
 import '../widgets/local_avatar.dart';
 import 'lorebook_connect_screen.dart';
@@ -102,6 +103,7 @@ class _PlotEditScreenState extends State<PlotEditScreen>
 
   final _titleController = TextEditingController();
   final _descController = TextEditingController();
+  final _instructionsForm = PlotInstructionsForm();
   final _shortIntroController = TextEditingController();
 
   final _imageStore = LocalImageStore();
@@ -150,6 +152,7 @@ class _PlotEditScreenState extends State<PlotEditScreen>
       if (!mounted) return;
       _titleController.text = plot?.title ?? '';
       _descController.text = plot?.description ?? '';
+      if (plot != null) _instructionsForm.load(plot);
       _shortIntroController.text = plot?.shortIntro ?? '';
       _hashtags = (plot?.hashtags ?? '')
           .split(',')
@@ -340,6 +343,7 @@ class _PlotEditScreenState extends State<PlotEditScreen>
       hashtags: _hashtags,
       coverImagePath: _coverImagePath,
     );
+    await _plotRepository.updateInstructions(plotId, _instructionsForm.value);
     for (var i = 0; i < _characterForms.length; i++) {
       final form = _characterForms[i];
       final name = form.nameController.text.trim();
@@ -441,6 +445,7 @@ class _PlotEditScreenState extends State<PlotEditScreen>
     _tabController.dispose();
     _titleController.dispose();
     _descController.dispose();
+    _instructionsForm.dispose();
     _shortIntroController.dispose();
     for (final form in _characterForms) {
       form.dispose();
@@ -470,6 +475,7 @@ class _PlotEditScreenState extends State<PlotEditScreen>
                           plotId: widget.plotId,
                           titleController: _titleController,
                           descController: _descController,
+                          instructionsForm: _instructionsForm,
                           characterForms: _characterForms,
                           onPickCharacterImage: _pickCharacterImage,
                           onRemoveCharacterImage: _removeCharacterImage,
@@ -800,6 +806,7 @@ class _PromptTab extends StatelessWidget {
     required this.plotId,
     required this.titleController,
     required this.descController,
+    required this.instructionsForm,
     required this.characterForms,
     required this.onPickCharacterImage,
     required this.onRemoveCharacterImage,
@@ -812,6 +819,7 @@ class _PromptTab extends StatelessWidget {
   final int? plotId;
   final TextEditingController titleController;
   final TextEditingController descController;
+  final PlotInstructionsForm instructionsForm;
   final List<_CharacterForm> characterForms;
   final ValueChanged<int> onPickCharacterImage;
   final ValueChanged<int> onRemoveCharacterImage;
@@ -915,6 +923,8 @@ class _PromptTab extends StatelessWidget {
         ),
         const SizedBox(height: 24),
         _PlotProfilesSection(plotId: plotId),
+        const SizedBox(height: 24),
+        PlotInstructionsSection(form: instructionsForm),
       ],
     );
   }

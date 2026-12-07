@@ -2533,4 +2533,266 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get imageAdjustReset => 'Reset';
+
+  @override
+  String get conversationTabBasicLabel => 'Basic';
+
+  @override
+  String get apiKeyGuideTabRecommended => 'Featured';
+
+  @override
+  String get apiKeyGuideTabGeneral => 'General';
+
+  @override
+  String get apiKeyGuideTabKorea => 'Korea';
+
+  @override
+  String get apiKeyGuideOrcaRouterDescription =>
+      'One key for 150+ models with automatic routing to the best model for each prompt.';
+
+  @override
+  String get apiKeyGuideRefuselessDescription =>
+      'A dedicated API for uncensored (abliterated) open models.';
+
+  @override
+  String get apiKeyGuideKtTokenFactoryDescription =>
+      'KT\'s enterprise gateway with 70+ models on Korean infrastructure, one API and KRW billing.';
+
+  @override
+  String get apiKeyGuideBizRouterDescription =>
+      'A Korean enterprise router bundling 50+ models (GPT, Claude, Korean models) with one invoice, KRW billing and PII masking.';
+
+  @override
+  String get apiKeyGuideCafe24Description =>
+      'An OpenAI-compatible router with auto-routing across 120+ models and ₩1,000 free credit on signup.';
+
+  @override
+  String get basicListEmpty => 'No basic chats yet';
+
+  @override
+  String get basicNewChatButton => 'New chat';
+
+  @override
+  String get basicChatTitle => 'Basic';
+
+  @override
+  String get basicChatEmptyHint =>
+      'Ask anything. You can also attach images or documents.';
+
+  @override
+  String get basicInstructionsTitle => 'Instructions';
+
+  @override
+  String get basicInstructionsHint =>
+      'Write instructions the AI follows for every reply (e.g. answer in 3 lines or less)';
+
+  @override
+  String get basicInstructionPresetTitle => 'Instruction presets';
+
+  @override
+  String get basicInstructionPresetNameHint =>
+      'Preset name (e.g. summary style)';
+
+  @override
+  String get basicInstructionPresetSaveButton => 'Save current text';
+
+  @override
+  String get basicInstructionPresetEmpty => 'No saved presets';
+
+  @override
+  String get basicDeleteConfirmTitle => 'Delete basic chat';
+
+  @override
+  String get basicDeleteConfirmContent =>
+      'Delete the selected chats? This can\'t be undone.';
+
+  @override
+  String get basicNoPresetMessage => 'Pick an AI preset first.';
+
+  @override
+  String get basicInstructionsSavedMessage => 'Saved.';
+
+  @override
+  String get basicCopiedMessage => 'Copied.';
+
+  @override
+  String get lorebookEntryEnabledTooltip => 'Turn entry on/off';
+
+  @override
+  String get lorebookEntryDisabledBadge => 'Off';
+
+  @override
+  String get lorebookEntryConstantLabel => 'Always active';
+
+  @override
+  String get lorebookEntryConstantDescription =>
+      'Always sent to the AI, even when no keyword appears.';
+
+  @override
+  String get lorebookEntryAdvancedTitle => 'Activation rules';
+
+  @override
+  String get lorebookEntrySecondaryKeywordsLabel => 'Secondary keywords';
+
+  @override
+  String get lorebookEntrySecondaryKeywordsHint =>
+      'Checked after a main keyword matches (comma separated)';
+
+  @override
+  String get lorebookEntryLogicLabel => 'Secondary keyword rule';
+
+  @override
+  String get lorebookEntryLogicAndAny => 'If any is present';
+
+  @override
+  String get lorebookEntryLogicAndAll => 'If all are present';
+
+  @override
+  String get lorebookEntryLogicNotAny => 'If none is present';
+
+  @override
+  String get lorebookEntryLogicNotAll => 'If any is missing';
+
+  @override
+  String get lorebookEntryCaseSensitiveLabel => 'Case sensitive';
+
+  @override
+  String get lorebookEntryWholeWordsLabel => 'Match whole words';
+
+  @override
+  String get lorebookScanDepthLabel => 'Scan depth';
+
+  @override
+  String get lorebookScanDepthHint => 'Blank = whole chat';
+
+  @override
+  String get lorebookScanDepthDescription =>
+      'How many recent messages are searched for keywords. A smaller number drops entries mentioned long ago and saves tokens.';
+
+  @override
+  String get lorebookEntryScanDepthHint => 'Blank = lorebook setting';
+
+  @override
+  String get lorebookEntryOrderLabel => 'Insertion order';
+
+  @override
+  String get lorebookEntryOrderHint => 'Higher = later';
+
+  @override
+  String get plotInstructionsTitle => 'Advanced instructions';
+
+  @override
+  String get plotInstructionsDescription =>
+      'Instructions from imported SillyTavern cards go here. You can leave these blank.';
+
+  @override
+  String get plotInstructionsSystemPromptLabel => 'System prompt';
+
+  @override
+  String get plotInstructionsSystemPromptHint =>
+      'Added after the default system prompt';
+
+  @override
+  String get plotInstructionsPostHistoryLabel => 'Post-history instructions';
+
+  @override
+  String get plotInstructionsPostHistoryHint =>
+      'Sent right before the reply, so it has the strongest effect';
+
+  @override
+  String get plotInstructionsDepthPromptLabel => 'In-chat instructions';
+
+  @override
+  String get plotInstructionsDepthPromptHint =>
+      'Inserted among the recent messages';
+
+  @override
+  String get instructionDepthLabel => 'Position (messages from the end)';
+
+  @override
+  String get chatDrawerAuthorNoteTitle => 'Author\'s note';
+
+  @override
+  String get chatAuthorNoteOn => 'On';
+
+  @override
+  String get chatAuthorNoteDescription =>
+      'Instructions for this chat only. They are inserted among the recent messages, so style and direction hold up in long chats.';
+
+  @override
+  String get chatAuthorNoteHint =>
+      'e.g. Less description, more dialogue. It is a rainy night.';
+
+  @override
+  String get chatSheetSaveButton => 'Save';
+
+  @override
+  String get chatMemoryEditDescription =>
+      'Automatic summaries won\'t overwrite your edits. Only later conversation is added after them.';
+
+  @override
+  String get chatMemoryRegenerateButton => 'Regenerate';
+
+  @override
+  String get chatMemoryRegenerateConfirm =>
+      'Discard your edits and rebuild the summary from the original chat?';
+
+  @override
+  String get chatMemoryRegenerateNothing =>
+      'The chat isn\'t long enough to summarize yet, or summaries are turned off.';
+
+  @override
+  String get chatDrawerExportTitle => 'Export chat';
+
+  @override
+  String get chatDrawerImportTitle => 'Import chat';
+
+  @override
+  String get chatDrawerImportSubtitle => 'SillyTavern chat file (.jsonl)';
+
+  @override
+  String get chatExportJsonlOption => 'SillyTavern format (.jsonl)';
+
+  @override
+  String get chatExportTextOption => 'Text (.txt)';
+
+  @override
+  String get chatExportSuccessMessage => 'Chat exported.';
+
+  @override
+  String get chatImportConfirm =>
+      'A new chat will be created from the file. The current chat is kept under Resume.';
+
+  @override
+  String get chatContinueTooltip => 'Continue';
+
+  @override
+  String get aiPresetMinPHint => '0-1 (blank = off)';
+
+  @override
+  String get aiPresetRepetitionPenaltyHint => 'e.g. 1.1 (blank = off)';
+
+  @override
+  String get aiPresetSeedHint => 'Blank = random';
+
+  @override
+  String get aiPresetExtraSamplerDescription =>
+      'Min P and Repetition Penalty work only on some servers, such as OpenRouter. Other servers may reject the request.';
+
+  @override
+  String get aiPresetStopLabel => 'Stop strings';
+
+  @override
+  String get aiPresetStopHint =>
+      'One per line, up to 4. Write a line break as \\n';
+
+  @override
+  String get aiPresetContextTokensLabel => 'Context token limit';
+
+  @override
+  String get aiPresetContextTokensHint => 'e.g. 32000 (blank = no limit)';
+
+  @override
+  String get aiPresetContextTokensDescription =>
+      'Drops the oldest messages so the prompt plus the reply stays under this value. Token counts are estimates, so set it a little below the model\'s limit.';
 }

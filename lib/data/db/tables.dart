@@ -39,6 +39,10 @@ enum VnInputMode { choice, freeText }
 /// 비주얼 노벨 선택지에 주사위를 쓸 때의 난이도. 성공 기준치(목표 눈금)를 결정한다.
 enum VnDiceDifficulty { easy, medium, hard }
 
+/// 로어북 항목의 보조 키워드 판정 방식. SillyTavern `world_info_logic`과 인덱스가 같으므로
+/// 순서를 바꾸면 안 된다(가져오기/내보내기에서 숫자를 그대로 쓴다).
+enum LoreSelectiveLogic { andAny, notAll, notAny, andAll }
+
 /// ZedTalk(짧은 메신저형 대화) 메시지의 발화자. 롤플레이 채팅과 달리 나레이터가 없다.
 enum TalkMessageSender { user, character }
 
@@ -54,6 +58,9 @@ enum GameDifficulty { easy, medium, hard }
 
 /// 게임 한 판의 결과.
 enum GameOutcome { win, loss, draw }
+
+/// 기본(범용 AI 대화) 메시지의 발화자. 시스템 프롬프트 없이 모델과 직접 대화한다.
+enum BasicMessageSender { user, assistant }
 
 /// 플롯(캐릭터 세트 + 프롬프트 + 소개). 제작 탭의 플롯 목록, 캐릭터 상세 화면, 플롯 편집 화면이 다루는 핵심 엔티티.
 class Plots extends Table {
@@ -75,6 +82,18 @@ class Plots extends Table {
   IntColumn get vnInputMode => intEnum<VnInputMode>().withDefault(const Constant(0))();
   BoolColumn get vnAiInputAssist => boolean().withDefault(const Constant(false))();
   BoolColumn get vnDiceEnabled => boolean().withDefault(const Constant(true))();
+
+  /// 아래 5개는 SillyTavern 카드의 지침 필드(system_prompt / post_history_instructions /
+  /// extensions.depth_prompt)에 대응한다. 비어 있으면 프롬프트에 아무것도 넣지 않는다.
+  TextColumn get systemPrompt => text().withDefault(const Constant(''))();
+  TextColumn get postHistoryInstructions => text().withDefault(const Constant(''))();
+  TextColumn get depthPrompt => text().withDefault(const Constant(''))();
+
+  /// [depthPrompt]를 최근 메시지 몇 개 앞에 끼워 넣을지(0이면 맨 끝).
+  IntColumn get depthPromptDepth => integer().withDefault(const Constant(4))();
+
+  /// 'system' / 'user' / 'assistant'.
+  TextColumn get depthPromptRole => text().withDefault(const Constant('system'))();
 }
 
 /// 비주얼 노벨 플롯의 배경 이미지 라이브러리. 인트로/AI 응답의 씬 전환 태그가 title로
@@ -184,6 +203,11 @@ class ChatMemorySummaries extends Table {
       integer().references(ChatSessions, #id, onDelete: KeyAction.cascade)();
   IntColumn get coveredUpToMessageId => integer()();
   TextColumn get summaryText => text()();
+
+  /// 사용자가 직접 고친 기억. 값이 있으면 자동 요약이 이 부분을 다시 쓰지 않고,
+  /// [pinnedUpToMessageId] 이후에 잘려나간 대화만 요약해서 뒤에 이어 붙인다.
+  TextColumn get pinnedText => text().nullable()();
+  IntColumn get pinnedUpToMessageId => integer().nullable()();
   DateTimeColumn get updatedAt => dateTime().withDefault(currentDateAndTime)();
 }
 
@@ -308,6 +332,18 @@ class AiPresets extends Table {
 
   /// [autoRetryOnRefusal]이 true일 때 거부 감지 후 재시도하는 최대 횟수(1~5).
   IntColumn get refusalMaxRetries => integer().withDefault(const Constant(2))();
+
+  /// 추가 샘플러. 전부 null이면 요청에 포함하지 않는다(지원하지 않는 서버가 거부할 수 있다).
+  RealColumn get minP => real().nullable()();
+  RealColumn get repetitionPenalty => real().nullable()();
+  IntColumn get seed => integer().nullable()();
+
+  /// 생성을 멈출 문자열. 한 줄에 하나씩 저장하고, 줄바꿈 자체는 `\n`으로 적는다.
+  TextColumn get stopSequences => text().withDefault(const Constant(''))();
+
+  /// 답변까지 포함한 전체 컨텍스트의 추정 토큰 상한. null이면 토큰 기준으로는 자르지 않는다.
+  /// 메시지 개수 기준인 [contextLength]와 함께 쓰면 둘 중 더 많이 자르는 쪽이 적용된다.
+  IntColumn get contextTokens => integer().nullable()();
 }
 
 /// ZedTalk 대화방. 롤플레이용 [ChatSessions]과 별개로, 플롯당 여러 개 만들 수 있다
@@ -368,6 +404,10 @@ class ChatSessions extends Table {
   /// null이면 현재 진행 중인 활성 대화. 값이 있으면 '새로하기'로 저장되어 '이어하기'
   /// 목록에만 노출되는 보관된 대화이며, 값은 저장된 시각이다.
   DateTimeColumn get archivedAt => dateTime().nullable()();
+
+  /// 작가 노트. 이 대화방에서만 쓰는 지침으로, 최근 메시지 [authorNoteDepth]개 앞에 끼워 넣는다.
+  TextColumn get authorNote => text().withDefault(const Constant(''))();
+  IntColumn get authorNoteDepth => integer().withDefault(const Constant(4))();
 
   /// 비주얼 노벨 플롯에서만 쓰인다. 플레이어가 시작할 때 고른 플레이어블 캐릭터
   /// (Characters.isPlayable = true인 행). null이면 아직 안 골랐거나 스토리챗 플롯이다.
@@ -445,6 +485,9 @@ class Lorebooks extends Table {
   IntColumn get id => integer().autoIncrement()();
   TextColumn get title => text().withLength(min: 1)();
   TextColumn get shortIntro => text().withDefault(const Constant(''))();
+
+  /// 이 로어북 항목들이 키워드를 찾을 최근 메시지 개수. null이면 대화 전체를 본다.
+  IntColumn get scanDepth => integer().nullable()();
   DateTimeColumn get createdAt => dateTime().withDefault(currentDateAndTime)();
   DateTimeColumn get updatedAt => dateTime().withDefault(currentDateAndTime)();
 }
@@ -459,6 +502,25 @@ class LorebookEntries extends Table {
   TextColumn get keywords => text().withDefault(const Constant(''))();
   TextColumn get content => text().withDefault(const Constant(''))();
   IntColumn get sortOrder => integer().withDefault(const Constant(0))();
+
+  /// false면 키워드가 나와도 AI에게 전달하지 않는다.
+  BoolColumn get enabled => boolean().withDefault(const Constant(true))();
+
+  /// true면 키워드와 상관없이 항상 전달한다(SillyTavern의 constant).
+  BoolColumn get isConstant => boolean().withDefault(const Constant(false))();
+
+  /// 주 키워드가 맞은 뒤 [selectiveLogic]으로 한 번 더 거르는 보조 키워드(콤마 join).
+  TextColumn get secondaryKeywords => text().withDefault(const Constant(''))();
+  IntColumn get selectiveLogic =>
+      intEnum<LoreSelectiveLogic>().withDefault(const Constant(0))();
+  BoolColumn get caseSensitive => boolean().withDefault(const Constant(false))();
+  BoolColumn get matchWholeWords => boolean().withDefault(const Constant(false))();
+
+  /// 키워드를 찾을 최근 메시지 개수. null이면 로어북의 scanDepth를 따른다.
+  IntColumn get scanDepth => integer().nullable()();
+
+  /// 삽입 순서. 클수록 로어 블록의 뒤쪽(= AI가 더 강하게 반영하는 쪽)에 들어간다.
+  IntColumn get insertionOrder => integer().withDefault(const Constant(100))();
 }
 
 /// 로어북 ↔ 플롯 다대다 연결.
@@ -483,5 +545,40 @@ class GameResults extends Table {
   /// 체스/오목에서만 값이 있다(우노/라이어스바는 난이도 설정이 없다).
   IntColumn get difficulty => intEnum<GameDifficulty>().nullable()();
   IntColumn get outcome => intEnum<GameOutcome>()();
+  DateTimeColumn get createdAt => dateTime().withDefault(currentDateAndTime)();
+}
+
+/// 대화 탭 '기본' 목록의 개별 대화방. 플롯/캐릭터 없이 모델과 직접 대화하고,
+/// 별도 시스템 프롬프트는 두지 않는 대신 세션별 [instructions]를 시스템 메시지로 쓴다.
+class BasicSessions extends Table {
+  IntColumn get id => integer().autoIncrement()();
+  TextColumn get title => text().withDefault(const Constant('새 대화'))();
+  IntColumn get presetId => integer().nullable().references(AiPresets, #id, onDelete: KeyAction.setNull)();
+  TextColumn get instructions => text().withDefault(const Constant(''))();
+  DateTimeColumn get createdAt => dateTime().withDefault(currentDateAndTime)();
+  DateTimeColumn get updatedAt => dateTime().withDefault(currentDateAndTime)();
+}
+
+/// '기본' 대화방의 메시지 하나. 턴/버전 개념 없이 보낸 순서 그대로 쌓인다.
+class BasicMessages extends Table {
+  IntColumn get id => integer().autoIncrement()();
+  IntColumn get sessionId => integer().references(BasicSessions, #id, onDelete: KeyAction.cascade)();
+  IntColumn get sender => intEnum<BasicMessageSender>()();
+  TextColumn get content => text().withDefault(const Constant(''))();
+  TextColumn get attachmentPath => text().nullable()();
+  IntColumn get attachmentType => intEnum<TalkAttachmentType>().nullable()();
+
+  /// 문서 첨부에서 추출한 텍스트. 이미지/영상은 비전으로 보내고, 문서는 이 텍스트를
+  /// 본문에 덧붙여서 AI에게 전달한다.
+  TextColumn get attachmentText => text().nullable()();
+  DateTimeColumn get createdAt => dateTime().withDefault(currentDateAndTime)();
+}
+
+/// '기본' 대화의 Instructions 프리셋. 세션별 지침을 이름 붙여 저장해뒀다가
+/// 다른 대화방에서 불러쓸 수 있다.
+class BasicInstructionPresets extends Table {
+  IntColumn get id => integer().autoIncrement()();
+  TextColumn get name => text().withLength(min: 1, max: 30)();
+  TextColumn get content => text().withDefault(const Constant(''))();
   DateTimeColumn get createdAt => dateTime().withDefault(currentDateAndTime)();
 }

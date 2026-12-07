@@ -64,6 +64,7 @@ class AnthropicClient {
     required List<Map<String, String>> messages,
     double temperature = 1.0,
     double? topP,
+    List<String> stop = const [],
     int? maxTokens,
     String? reasoningEffort,
     void Function(TokenUsage usage)? onUsage,
@@ -87,6 +88,9 @@ class AnthropicClient {
       body['thinking'] = {'type': 'enabled', 'budget_tokens': thinkingBudget};
     }
     if (system != null && system.isNotEmpty) body['system'] = system;
+    // 공백만 있는 stop_sequences는 API가 거부한다.
+    final stopSequences = stop.where((s) => s.trim().isNotEmpty).toList();
+    if (stopSequences.isNotEmpty) body['stop_sequences'] = stopSequences;
 
     final request = http.Request('POST', _endpoint(baseUrl))
       ..headers['Content-Type'] = 'application/json'

@@ -1,15 +1,54 @@
 import 'dart:convert';
 import 'dart:typed_data';
 
+import '../lore/lore_entry_options.dart';
 import 'png_text_chunks.dart';
 
 /// 캐릭터 카드의 로어북(character_book) 항목 하나.
 class CharacterBookEntryData {
-  const CharacterBookEntryData({required this.keys, required this.content, this.name});
+  const CharacterBookEntryData({
+    required this.keys,
+    required this.content,
+    this.name,
+    this.options = const LoreEntryOptions(),
+  });
 
   final List<String> keys;
   final String content;
   final String? name;
+  final LoreEntryOptions options;
+}
+
+/// 카드가 모델에게 직접 내리는 지침. `system_prompt`, `post_history_instructions`,
+/// `extensions.depth_prompt`에 대응한다.
+class CardInstructions {
+  const CardInstructions({
+    this.systemPrompt = '',
+    this.postHistoryInstructions = '',
+    this.depthPrompt = '',
+    this.depthPromptDepth = defaultDepth,
+    this.depthPromptRole = 'system',
+  });
+
+  static const defaultDepth = 4;
+  static const roles = ['system', 'user', 'assistant'];
+
+  final String systemPrompt;
+  final String postHistoryInstructions;
+  final String depthPrompt;
+  final int depthPromptDepth;
+  final String depthPromptRole;
+
+  bool get isEmpty => systemPrompt.isEmpty && postHistoryInstructions.isEmpty && depthPrompt.isEmpty;
+
+  /// 모든 본문에 [transform]을 적용한 사본(이름 자리표시자 치환용).
+  CardInstructions mapText(String Function(String text) transform) => CardInstructions(
+        systemPrompt: transform(systemPrompt),
+        postHistoryInstructions: transform(postHistoryInstructions),
+        depthPrompt: transform(depthPrompt),
+        depthPromptDepth: depthPromptDepth,
+        depthPromptRole: depthPromptRole,
+      );
 }
 
 /// SillyTavern 캐릭터 카드(v1/v2/v3, JSON 또는 PNG 내장 형태)를 이 앱의 필드로 정규화한 결과.
@@ -27,6 +66,8 @@ class ParsedCharacterCard {
     this.avatarBytes,
     this.loreEntries = const [],
     this.bookName,
+    this.bookScanDepth,
+    this.instructions = const CardInstructions(),
   });
 
   final String name;
@@ -41,6 +82,8 @@ class ParsedCharacterCard {
   final Uint8List? avatarBytes;
   final List<CharacterBookEntryData> loreEntries;
   final String? bookName;
+  final int? bookScanDepth;
+  final CardInstructions instructions;
 }
 
 class CharacterCardParseException implements Exception {
@@ -76,6 +119,8 @@ class CharacterCardParser {
       avatarBytes: bytes,
       loreEntries: card.loreEntries,
       bookName: card.bookName,
+      bookScanDepth: card.bookScanDepth,
+      instructions: card.instructions,
     );
   }
 
@@ -116,7 +161,10 @@ class CharacterCardParser {
     final book = data['character_book'];
     final loreEntries = <CharacterBookEntryData>[];
     String? bookName;
+    int? bookScanDepth;
     if (book is Map) {
+      final rawDepth = book['scan_depth'];
+      if (rawDepth is num && rawDepth > 0) bookScanDepth = rawDepth.toInt();
       bookName = _strOrNull(book, ['name']);
       final entries = book['entries'];
       if (entries is List) {
@@ -132,6 +180,7 @@ class CharacterCardParser {
             keys: keys,
             content: content,
             name: _strOrNull(e, ['name', 'comment']),
+            options: LoreEntryOptions.fromExternalJson(e),
           ));
         }
       }
@@ -160,6 +209,23 @@ class CharacterCardParser {
       avatarBytes: avatarBytes,
       loreEntries: loreEntries,
       bookName: bookName,
+      bookScanDepth: bookScanDepth,
+      instructions: _parseInstructions(data),
+    );
+  }
+
+  static CardInstructions _parseInstructions(Map<String, dynamic> data) {
+    final extensions = data['extensions'];
+    final rawDepthPrompt = extensions is Map ? extensions['depth_prompt'] : null;
+    final depthPrompt = rawDepthPrompt is Map ? rawDepthPrompt : const {};
+    final depth = depthPrompt['depth'];
+    final role = depthPrompt['role'];
+    return CardInstructions(
+      systemPrompt: _str(data, ['system_prompt']).trim(),
+      postHistoryInstructions: _str(data, ['post_history_instructions']).trim(),
+      depthPrompt: _str(depthPrompt, ['prompt']).trim(),
+      depthPromptDepth: depth is num && depth >= 0 ? depth.toInt() : CardInstructions.defaultDepth,
+      depthPromptRole: CardInstructions.roles.contains(role) ? role as String : 'system',
     );
   }
 

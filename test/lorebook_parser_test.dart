@@ -17,12 +17,13 @@ void main() {
         '1': {
           'key': ['금지된 숲'],
           'content': '금지된 숲에는 위험한 생물들이 산다.',
-          'disable': true, // 비활성 항목은 제외돼야 한다
+          'disable': true, // 꺼진 항목도 꺼진 상태로 가져와야 한다
         },
       },
     };
     final parsed = LorebookParser.parseJson(json);
-    expect(parsed, hasLength(1));
+    expect(parsed, hasLength(2));
+    expect(parsed.map((e) => e.options.enabled), [true, false]);
     expect(parsed.first.keywords, ['호그와트', '학교']);
     expect(parsed.first.content, '호그와트는 마법 학교다.');
     expect(parsed.first.title, '호그와트 설정');
@@ -39,12 +40,13 @@ void main() {
       },
       {
         'key': ['비활성 항목'],
-        'content': '이건 안 보여야 한다.',
+        'content': '꺼진 상태로 가져온다.',
         'enabled': false,
       },
     ];
     final parsed = LorebookParser.parseJson(json);
-    expect(parsed, hasLength(1));
+    expect(parsed, hasLength(2));
+    expect(parsed.map((e) => e.options.enabled), [true, false]);
     expect(parsed.first.keywords, ['그리핀도르', '그리핀도르 탑']);
     expect(parsed.first.title, isNull);
   });

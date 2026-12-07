@@ -1,5 +1,7 @@
+import 'dart:convert';
 import 'dart:io';
 
+import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
@@ -9,6 +11,8 @@ import '../data/ai/message_format_parser.dart';
 import '../data/ai/prompt_builder.dart';
 import '../data/ai/snapshot_settings_store.dart';
 import '../data/chat_image_preferences.dart';
+import '../data/ai/prompt_macros.dart';
+import '../data/chat_transfer/chat_transfer_service.dart';
 import '../data/db/database.dart';
 import '../data/korean_josa.dart';
 import '../data/local_image_store.dart';
@@ -22,6 +26,7 @@ import '../data/repositories/conversation_profile_repository.dart';
 import '../data/repositories/plot_conversation_profile_repository.dart';
 import '../data/repositories/plot_repository.dart';
 import '../l10n/app_localizations.dart';
+import '../widgets/chat_note_sheets.dart';
 import '../main.dart';
 import '../widgets/formatted_message_text.dart';
 import '../widgets/local_avatar.dart';
@@ -71,6 +76,7 @@ class _ChatScreenState extends State<ChatScreen> {
   late final CharacterRepository _characterRepo;
   late final ChatMemoryRepository _memoryRepo;
   late final AiChatService _aiChatService;
+  late final ChatTransferService _chatTransferService;
   final ImageGenClient _imageGenClient = ImageGenClient();
   final SnapshotSettingsStore _snapshotSettingsStore = SnapshotSettingsStore();
   final LocalImageStore _localImageStore = LocalImageStore();
@@ -84,6 +90,7 @@ class _ChatScreenState extends State<ChatScreen> {
   AiPreset? _selectedPreset;
   List<Character> _characters = const [];
   bool _loading = true;
+  bool _hasAuthorNote = false;
   bool _generating = false;
   bool _snapshotting = false;
   String _streamingText = '';
@@ -92,6 +99,9 @@ class _ChatScreenState extends State<ChatScreen> {
 
   /// 재시도 중인 턴 id. 새 버전이 완성될 때까지 이 턴의 기존 말풍선은 화면에서 미리 감춘다.
   int? _retryingTurnId;
+
+  /// 이어쓰는 중인 턴 id. 첫 글자가 올 때까지는 원래 답변을 그대로 보여준다.
+  int? _continuingTurnId;
 
   /// 화면을 열었을 때 맨 마지막 메시지로 한 번만 점프하기 위한 컨트롤러/플래그.
   final ScrollController _timelineScrollController = ScrollController();
@@ -112,6 +122,7 @@ class _ChatScreenState extends State<ChatScreen> {
     _characterRepo = CharacterRepository(db);
     _memoryRepo = ChatMemoryRepository(db);
     _aiChatService = AiChatService(db: db);
+    _chatTransferService = ChatTransferService(db);
     _loadSessionContext();
   }
 
@@ -175,6 +186,7 @@ class _ChatScreenState extends State<ChatScreen> {
       setState(() {
         _plotId = session.plotId;
         _plotTitle = plot?.title ?? '';
+        _hasAuthorNote = session.authorNote.isNotEmpty;
         _loading = false;
       });
     }
@@ -187,7 +199,7 @@ class _ChatScreenState extends State<ChatScreen> {
     await _messageRepo.send(
       sessionId: widget.sessionId,
       senderType: MessageSender.user,
-      content: text,
+      content: PromptMacros.resolve(text, pickSeed: widget.sessionId),
     );
     await _generateAiReply();
   }
@@ -225,6 +237,28 @@ class _ChatScreenState extends State<ChatScreen> {
       );
     } finally {
       if (mounted) setState(() => _retryingTurnId = null);
+    }
+  }
+
+  /// '이어쓰기'. 미리보기에는 원래 답변까지 포함된 전체 글이 온다.
+  Future<void> _continueTurn(int turnId) async {
+    setState(() => _continuingTurnId = turnId);
+    try {
+      await _withPreset(
+        (preset, plotId, cancelToken) => _aiChatService.continueReply(
+          sessionId: widget.sessionId,
+          plotId: plotId,
+          preset: preset,
+          userProfileName: _profileName,
+          userProfileDescription: _profileDescription,
+          turnId: turnId,
+          onDelta: _onDelta,
+          onReasoning: _onReasoning,
+          cancelToken: cancelToken,
+        ),
+      );
+    } finally {
+      if (mounted) setState(() => _continuingTurnId = null);
     }
   }
 
@@ -637,10 +671,13 @@ class _ChatScreenState extends State<ChatScreen> {
                         final allItems = snapshot.data ?? const [];
                         // 재시도 중인 턴은 새 버전이 완성될 때까지 기존 말풍선을 감추고,
                         // 그 자리에 아래 스트리밍 미리보기가 보이게 한다.
-                        final items = _retryingTurnId == null
+                        final hiddenTurnId =
+                            _retryingTurnId ??
+                            (_streamingText.isEmpty ? null : _continuingTurnId);
+                        final items = hiddenTurnId == null
                             ? allItems
                             : allItems
-                                  .where((i) => i.turn?.id != _retryingTurnId)
+                                  .where((i) => i.turn?.id != hiddenTurnId)
                                   .toList();
                         final showPreview =
                             _generating && _streamingText.isNotEmpty;
@@ -833,6 +870,8 @@ class _ChatScreenState extends State<ChatScreen> {
                                       onRevise: () =>
                                           _openReviseDialog(item.turn!.id),
                                       onRetry: () => _retryTurn(item.turn!.id),
+                                      onContinue: () =>
+                                          _continueTurn(item.turn!.id),
                                       onPrev: () => _navigateVersion(
                                         item.turn!,
                                         -1,
@@ -929,51 +968,83 @@ class _ChatScreenState extends State<ChatScreen> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const SizedBox(height: 8),
-            _DrawerMenuItem(
-              title: l10n.chatDrawerStartFreshTitle,
-              subtitle: l10n.chatDrawerStartFreshSubtitle,
-              onTap: () => _startFresh(context),
+            Expanded(
+              child: ListView(
+                padding: EdgeInsets.zero,
+                children: [
+                  const SizedBox(height: 8),
+                  _DrawerMenuItem(
+                    title: l10n.chatDrawerStartFreshTitle,
+                    subtitle: l10n.chatDrawerStartFreshSubtitle,
+                    onTap: () => _startFresh(context),
+                  ),
+                  _DrawerMenuItem(
+                    title: l10n.chatDrawerResumeTitle,
+                    showChevron: true,
+                    onTap: () => _openResume(context),
+                  ),
+                  _DrawerMenuItem(
+                    title: l10n.chatDrawerDeleteTitle,
+                    onTap: () async {
+                      await _sessionRepo.delete(widget.sessionId);
+                      if (!context.mounted) return;
+                      Navigator.of(context).pop();
+                      Navigator.of(context).pop();
+                    },
+                  ),
+                  Divider(color: _bubbleGrey, height: 24),
+                  _DrawerMenuItem(
+                    title: l10n.chatDrawerProfileTitle,
+                    trailingText: _profileName,
+                    showChevron: true,
+                    onTap: () {
+                      Navigator.of(context).pop();
+                      _showConversationProfileSheet(context);
+                    },
+                  ),
+                  _DrawerMenuItem(
+                    title: l10n.chatDrawerChoicesTitle,
+                    trailingText: l10n.chatDrawerChoicesDisabled,
+                    showChevron: true,
+                    onTap: () => Navigator.of(context).pop(),
+                  ),
+                  _DrawerMenuItem(
+                    title: l10n.chatDrawerAuthorNoteTitle,
+                    trailingText: _hasAuthorNote ? l10n.chatAuthorNoteOn : null,
+                    showChevron: true,
+                    onTap: () {
+                      Navigator.of(context).pop();
+                      _showAuthorNoteSheet();
+                    },
+                  ),
+                  _DrawerMenuItem(
+                    title: l10n.chatDrawerMemoryTitle,
+                    showChevron: true,
+                    onTap: () {
+                      Navigator.of(context).pop();
+                      _showMemorySheet();
+                    },
+                  ),
+                  Divider(color: _bubbleGrey, height: 24),
+                  _DrawerMenuItem(
+                    title: l10n.chatDrawerExportTitle,
+                    showChevron: true,
+                    onTap: () {
+                      Navigator.of(context).pop();
+                      _showExportSheet();
+                    },
+                  ),
+                  _DrawerMenuItem(
+                    title: l10n.chatDrawerImportTitle,
+                    subtitle: l10n.chatDrawerImportSubtitle,
+                    onTap: () {
+                      Navigator.of(context).pop();
+                      _importChat();
+                    },
+                  ),
+                ],
+              ),
             ),
-            _DrawerMenuItem(
-              title: l10n.chatDrawerResumeTitle,
-              showChevron: true,
-              onTap: () => _openResume(context),
-            ),
-            _DrawerMenuItem(
-              title: l10n.chatDrawerDeleteTitle,
-              onTap: () async {
-                await _sessionRepo.delete(widget.sessionId);
-                if (!context.mounted) return;
-                Navigator.of(context).pop();
-                Navigator.of(context).pop();
-              },
-            ),
-            Divider(color: _bubbleGrey, height: 24),
-            _DrawerMenuItem(
-              title: l10n.chatDrawerProfileTitle,
-              trailingText: _profileName,
-              showChevron: true,
-              onTap: () {
-                Navigator.of(context).pop();
-                _showConversationProfileSheet(context);
-              },
-            ),
-            _DrawerMenuItem(
-              title: l10n.chatDrawerChoicesTitle,
-              trailingText: l10n.chatDrawerChoicesDisabled,
-              showChevron: true,
-              onTap: () => Navigator.of(context).pop(),
-            ),
-            _DrawerMenuItem(
-              title: l10n.chatDrawerMemoryTitle,
-              showChevron: true,
-              onTap: () {
-                Navigator.of(context).pop();
-                _showMemorySheet(context);
-              },
-            ),
-            const Spacer(),
             InkWell(
               onTap: () {
                 Navigator.of(context).pop();
@@ -1007,45 +1078,153 @@ class _ChatScreenState extends State<ChatScreen> {
     );
   }
 
-  /// 드로어 '기억 보기'. 컨텍스트 길이 제한으로 잘려나간 오래된 대화를 요약해둔 내용을
-  /// 읽기 전용으로 보여준다(투명성 확보용, 자동으로만 생성/갱신되고 여기선 편집하지 않는다).
-  void _showMemorySheet(BuildContext context) {
-    final l10n = AppLocalizations.of(context)!;
+  void _showSheet(WidgetBuilder builder) {
     showModalBottomSheet(
       context: context,
+      isScrollControlled: true,
       backgroundColor: const Color(0xFF1B1B1B),
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
       ),
-      builder: (sheetContext) {
-        return SafeArea(
-          child: Padding(
-            padding: const EdgeInsets.all(20),
-            child: StreamBuilder<ChatMemorySummary?>(
-              stream: _memoryRepo.watchForSession(widget.sessionId),
-              builder: (context, snapshot) {
-                final summary = snapshot.data;
-                return Column(
-                  mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      l10n.chatMemorySheetTitle,
-                      style: TextStyle(color: _textPrimary, fontSize: 16, fontWeight: FontWeight.w600),
-                    ),
-                    const SizedBox(height: 12),
-                    Text(
-                      summary?.summaryText.isNotEmpty == true ? summary!.summaryText : l10n.chatMemoryEmptyMessage,
-                      style: TextStyle(color: _textSecondary, fontSize: 14, height: 1.5),
-                    ),
-                  ],
-                );
-              },
-            ),
-          ),
-        );
-      },
+      builder: builder,
     );
+  }
+
+  Future<void> _showAuthorNoteSheet() async {
+    final session = await _sessionRepo.getById(widget.sessionId);
+    if (session == null || !mounted) return;
+    _showSheet(
+      (_) => AuthorNoteSheet(
+        note: session.authorNote,
+        depth: session.authorNoteDepth,
+        onSave: (note, depth) async {
+          await _sessionRepo.setAuthorNote(widget.sessionId, note: note, depth: depth);
+          if (mounted) setState(() => _hasAuthorNote = note.isNotEmpty);
+        },
+      ),
+    );
+  }
+
+  /// 드로어 '기억 보기'. 컨텍스트 제한으로 잘려나간 오래된 대화를 요약해둔 내용을 보여주고,
+  /// 직접 고치거나 다시 만들 수 있게 한다.
+  Future<void> _showMemorySheet() async {
+    final memory = await _memoryRepo.getForSession(widget.sessionId);
+    if (!mounted) return;
+    _showSheet(
+      (_) => ChatMemorySheet(
+        memory: memory,
+        onSave: (text) => _memoryRepo.savePinned(widget.sessionId, text),
+        onRegenerate: () async {
+          final preset = _selectedPreset;
+          final plotId = _plotId;
+          if (preset == null || plotId == null) return null;
+          return _aiChatService.regenerateMemory(
+            sessionId: widget.sessionId,
+            plotId: plotId,
+            preset: preset,
+            userProfileName: _profileName,
+            userProfileDescription: _profileDescription,
+          );
+        },
+      ),
+    );
+  }
+
+  void _showExportSheet() {
+    final l10n = AppLocalizations.of(context)!;
+    _showSheet(
+      (sheetContext) => SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.all(12),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              _SheetActionTile(
+                icon: Icons.data_object,
+                label: l10n.chatExportJsonlOption,
+                onTap: () {
+                  Navigator.of(sheetContext).pop();
+                  _exportChat('jsonl');
+                },
+              ),
+              const SizedBox(height: 8),
+              _SheetActionTile(
+                icon: Icons.description_outlined,
+                label: l10n.chatExportTextOption,
+                onTap: () {
+                  Navigator.of(sheetContext).pop();
+                  _exportChat('txt');
+                },
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Future<void> _exportChat(String extension) async {
+    final l10n = AppLocalizations.of(context)!;
+    final messenger = ScaffoldMessenger.of(context);
+    try {
+      final content = extension == 'jsonl'
+          ? await _chatTransferService.exportJsonl(sessionId: widget.sessionId, userName: _profileName)
+          : await _chatTransferService.exportText(sessionId: widget.sessionId, userName: _profileName);
+      final safeTitle = _plotTitle.trim().replaceAll(RegExp(r'[\\/:*?"<>|]'), '_');
+      final path = await FilePicker.saveFile(
+        fileName: '${safeTitle.isEmpty ? 'chat' : safeTitle}.$extension',
+        // Android는 jsonl의 MIME 타입을 몰라서 확장자로 거르면 오류가 난다.
+        type: FileType.any,
+        bytes: utf8.encode(content),
+      );
+      if (path == null) return; // 취소됨
+      messenger.showSnackBar(SnackBar(content: Text(l10n.chatExportSuccessMessage)));
+    } catch (e) {
+      messenger.showSnackBar(SnackBar(content: Text(l10n.myPageExportFailureMessage(e))));
+    }
+  }
+
+  Future<void> _importChat() async {
+    final l10n = AppLocalizations.of(context)!;
+    final plotId = _plotId;
+    if (plotId == null || _generating) return;
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        backgroundColor: _cardBg,
+        title: Text(l10n.chatDrawerImportTitle, style: TextStyle(color: _textPrimary)),
+        content: Text(l10n.chatImportConfirm, style: TextStyle(color: _textSecondary)),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(false),
+            child: Text(l10n.commonCancel, style: TextStyle(color: _mutedText)),
+          ),
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(true),
+            child: Text(l10n.commonConfirm, style: TextStyle(color: _bubblePurple)),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true) return;
+    try {
+      final result = await FilePicker.pickFiles(type: FileType.any);
+      if (result == null || result.files.isEmpty) return;
+      final newSessionId = await _chatTransferService.importJsonl(
+        plotId: plotId,
+        currentSessionId: widget.sessionId,
+        content: utf8.decode(await result.files.single.readAsBytes()),
+      );
+      if (!mounted) return;
+      Navigator.of(context).pushReplacement(
+        MaterialPageRoute(builder: (_) => ChatScreen(sessionId: newSessionId)),
+      );
+    } catch (e) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(l10n.myPageImportFailureMessage(e))),
+      );
+    }
   }
 
   Widget _buildDisclaimerBanner(BuildContext context) {
@@ -1674,7 +1853,7 @@ class _SheetActionTile extends StatelessWidget {
           children: [
             Icon(icon, color: color, size: 18),
             const SizedBox(width: 12),
-            Text(label, style: TextStyle(color: color, fontSize: 14)),
+            Expanded(child: Text(label, style: TextStyle(color: color, fontSize: 14))),
           ],
         ),
       ),
@@ -1928,8 +2107,8 @@ class _UserMessage extends StatelessWidget {
 
 /// 세션 전체에서 가장 마지막 AI 턴 아래에만 그리는 액션 버튼 줄.
 /// 인트로 턴에서는 AI 수정/재시도/스냅샷을 숨기고 수정(+ 인트로 버전이 여럿이면 이전/다음)만 남긴다.
-/// 일반 턴은 버전이 하나뿐이면 [수정/AI 수정/스냅샷/재시도], 재시도로 버전이 여러 개가 되면
-/// [수정/AI 수정/스냅샷/이전<, 다음>]으로 바뀐다. '>'를 마지막 버전에서 누르면 새로 하나 더 생성한다.
+/// 일반 턴은 버전이 하나뿐이면 [수정/AI 수정/이어쓰기/스냅샷/재시도], 재시도로 버전이 여러 개가 되면
+/// [수정/AI 수정/이어쓰기/스냅샷/이전<, 다음>]으로 바뀐다. '>'를 마지막 버전에서 누르면 새로 하나 더 생성한다.
 class _TurnActionRow extends StatelessWidget {
   const _TurnActionRow({
     required this.versionCount,
@@ -1938,6 +2117,7 @@ class _TurnActionRow extends StatelessWidget {
     required this.onEdit,
     required this.onRevise,
     required this.onRetry,
+    required this.onContinue,
     required this.onPrev,
     required this.onNext,
     required this.onSnapshot,
@@ -1949,6 +2129,7 @@ class _TurnActionRow extends StatelessWidget {
   final VoidCallback onEdit;
   final VoidCallback onRevise;
   final VoidCallback onRetry;
+  final VoidCallback onContinue;
   final VoidCallback onPrev;
   final VoidCallback onNext;
   final VoidCallback onSnapshot;
@@ -1964,6 +2145,11 @@ class _TurnActionRow extends StatelessWidget {
           if (!isIntro) ...[
             const SizedBox(width: 8),
             _RoundIconButton(icon: Icons.auto_fix_high, onTap: onRevise),
+            const SizedBox(width: 8),
+            Tooltip(
+              message: AppLocalizations.of(context)!.chatContinueTooltip,
+              child: _RoundIconButton(icon: Icons.playlist_add, onTap: onContinue),
+            ),
             const SizedBox(width: 8),
             if (snapshotting)
               SizedBox(

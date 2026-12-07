@@ -2453,4 +2453,253 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get imageAdjustReset => 'リセット';
+
+  @override
+  String get conversationTabBasicLabel => 'ベーシック';
+
+  @override
+  String get apiKeyGuideTabRecommended => 'おすすめ';
+
+  @override
+  String get apiKeyGuideTabGeneral => '一般';
+
+  @override
+  String get apiKeyGuideTabKorea => '韓国';
+
+  @override
+  String get apiKeyGuideOrcaRouterDescription =>
+      '150以上のモデルを1つのキーで使い、プロンプトに合うモデルへ自動ルーティングするゲートウェイです。';
+
+  @override
+  String get apiKeyGuideRefuselessDescription =>
+      '検閲を外した(abliterated)オープンモデル専用のAPIサービスです。';
+
+  @override
+  String get apiKeyGuideKtTokenFactoryDescription =>
+      'KTが国内インフラで70以上のモデルを単一API・ウォン建て決済で提供する企業向けゲートウェイです。';
+
+  @override
+  String get apiKeyGuideBizRouterDescription =>
+      'GPT・Claude・国産モデル50以上を単一請求書・ウォン決済・個人情報マスキングでまとめた韓国企業向けルーターです。';
+
+  @override
+  String get apiKeyGuideCafe24Description =>
+      '120以上のモデルを自動ルーティングで束ね、加入時に1,000ウォンクレジットがもらえるOpenAI互換ルーターです。';
+
+  @override
+  String get basicListEmpty => 'まだベーシックチャットがありません';
+
+  @override
+  String get basicNewChatButton => '新規チャット';
+
+  @override
+  String get basicChatTitle => 'ベーシック';
+
+  @override
+  String get basicChatEmptyHint => '何でも聞いてください。画像やドキュメントも添付できます。';
+
+  @override
+  String get basicInstructionsTitle => 'Instructions';
+
+  @override
+  String get basicInstructionsHint => '毎回の回答でAIが従う指示を書いてください（例：3行以内で答えて）';
+
+  @override
+  String get basicInstructionPresetTitle => 'Instructionsプリセット';
+
+  @override
+  String get basicInstructionPresetNameHint => 'プリセット名（例：要約スタイル）';
+
+  @override
+  String get basicInstructionPresetSaveButton => '現在の内容で保存';
+
+  @override
+  String get basicInstructionPresetEmpty => '保存されたプリセットがありません';
+
+  @override
+  String get basicDeleteConfirmTitle => 'ベーシックチャット削除';
+
+  @override
+  String get basicDeleteConfirmContent => '選択したチャットを削除しますか？元に戻せません。';
+
+  @override
+  String get basicNoPresetMessage => '先にAIプリセットを選んでください。';
+
+  @override
+  String get basicInstructionsSavedMessage => '保存しました。';
+
+  @override
+  String get basicCopiedMessage => 'コピーしました。';
+
+  @override
+  String get lorebookEntryEnabledTooltip => '項目のオン/オフ';
+
+  @override
+  String get lorebookEntryDisabledBadge => 'オフ';
+
+  @override
+  String get lorebookEntryConstantLabel => '常に有効';
+
+  @override
+  String get lorebookEntryConstantDescription => 'キーワードが出なくても常にAIに渡します。';
+
+  @override
+  String get lorebookEntryAdvancedTitle => '有効化の条件';
+
+  @override
+  String get lorebookEntrySecondaryKeywordsLabel => '補助キーワード';
+
+  @override
+  String get lorebookEntrySecondaryKeywordsHint =>
+      '上のキーワードが出たあとに確認するキーワード（カンマ区切り）';
+
+  @override
+  String get lorebookEntryLogicLabel => '補助キーワードの条件';
+
+  @override
+  String get lorebookEntryLogicAndAny => 'どれか1つでもあれば';
+
+  @override
+  String get lorebookEntryLogicAndAll => 'すべてあれば';
+
+  @override
+  String get lorebookEntryLogicNotAny => '1つもなければ';
+
+  @override
+  String get lorebookEntryLogicNotAll => '1つでも欠けていれば';
+
+  @override
+  String get lorebookEntryCaseSensitiveLabel => '大文字と小文字を区別';
+
+  @override
+  String get lorebookEntryWholeWordsLabel => '単語単位で一致';
+
+  @override
+  String get lorebookScanDepthLabel => 'スキャンの深さ';
+
+  @override
+  String get lorebookScanDepthHint => '空欄なら会話全体';
+
+  @override
+  String get lorebookScanDepthDescription =>
+      '最近のメッセージ何件からキーワードを探すかを決めます。小さくすると、ずっと前に出た項目が外れてトークンを節約できます。';
+
+  @override
+  String get lorebookEntryScanDepthHint => '空欄ならロアブックの設定';
+
+  @override
+  String get lorebookEntryOrderLabel => '挿入順';
+
+  @override
+  String get lorebookEntryOrderHint => '大きいほど後ろ';
+
+  @override
+  String get plotInstructionsTitle => '高度な指示';
+
+  @override
+  String get plotInstructionsDescription =>
+      'SillyTavernカードを読み込むと、カードの指示がここに入ります。空欄でもかまいません。';
+
+  @override
+  String get plotInstructionsSystemPromptLabel => 'システムプロンプト';
+
+  @override
+  String get plotInstructionsSystemPromptHint => '基本のシステムプロンプトの後に追加します';
+
+  @override
+  String get plotInstructionsPostHistoryLabel => '会話履歴の後の指示';
+
+  @override
+  String get plotInstructionsPostHistoryHint => '返答の直前に渡すので、最も強く反映されます';
+
+  @override
+  String get plotInstructionsDepthPromptLabel => '会話途中の指示';
+
+  @override
+  String get plotInstructionsDepthPromptHint => '最近のメッセージの間に挿入します';
+
+  @override
+  String get instructionDepthLabel => '挿入位置（末尾から何件目の前）';
+
+  @override
+  String get chatDrawerAuthorNoteTitle => '作者ノート';
+
+  @override
+  String get chatAuthorNoteOn => '使用中';
+
+  @override
+  String get chatAuthorNoteDescription =>
+      'この会話だけで使う指示です。最近のメッセージの間に挿入するので、会話が長くなっても文体や展開が保たれます。';
+
+  @override
+  String get chatAuthorNoteHint => '例：描写を減らして台詞中心に。今は雨の夜。';
+
+  @override
+  String get chatSheetSaveButton => '保存';
+
+  @override
+  String get chatMemoryEditDescription =>
+      '直接編集した内容は自動要約で上書きされません。以降の会話だけが後ろに追加されます。';
+
+  @override
+  String get chatMemoryRegenerateButton => '作り直す';
+
+  @override
+  String get chatMemoryRegenerateConfirm => '編集した内容を破棄して、元の会話から要約を作り直しますか？';
+
+  @override
+  String get chatMemoryRegenerateNothing => '要約するほど会話が長くないか、要約機能がオフになっています。';
+
+  @override
+  String get chatDrawerExportTitle => '会話をエクスポート';
+
+  @override
+  String get chatDrawerImportTitle => '会話をインポート';
+
+  @override
+  String get chatDrawerImportSubtitle => 'SillyTavernの会話ファイル（.jsonl）';
+
+  @override
+  String get chatExportJsonlOption => 'SillyTavern形式（.jsonl）';
+
+  @override
+  String get chatExportTextOption => 'テキスト（.txt）';
+
+  @override
+  String get chatExportSuccessMessage => '会話をエクスポートしました。';
+
+  @override
+  String get chatImportConfirm => 'ファイルの会話で新しい会話ルームを作ります。今の会話は「続きから」に保管されます。';
+
+  @override
+  String get chatContinueTooltip => '続きを書く';
+
+  @override
+  String get aiPresetMinPHint => '0～1（空欄で未適用）';
+
+  @override
+  String get aiPresetRepetitionPenaltyHint => '例：1.1（空欄で未適用）';
+
+  @override
+  String get aiPresetSeedHint => '空欄でランダム';
+
+  @override
+  String get aiPresetExtraSamplerDescription =>
+      'Min PとRepetition PenaltyはOpenRouterなど一部のサーバーのみ対応しています。非対応のサーバーはリクエストを拒否することがあります。';
+
+  @override
+  String get aiPresetStopLabel => '停止文字列';
+
+  @override
+  String get aiPresetStopHint => '1行に1つ、最大4つ。改行は\\nと書きます';
+
+  @override
+  String get aiPresetContextTokensLabel => 'コンテキストのトークン上限';
+
+  @override
+  String get aiPresetContextTokensHint => '例：32000（空欄で無制限）';
+
+  @override
+  String get aiPresetContextTokensDescription =>
+      '返答を含めた長さがこの値を超えないように、古いメッセージから外します。トークン数は推定値なので、モデルの上限より少し小さくすると安全です。';
 }

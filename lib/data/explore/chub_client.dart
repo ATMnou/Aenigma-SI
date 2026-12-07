@@ -96,7 +96,6 @@ class ChubClient {
     final tags = _stringList(node['tags']);
     if (tags.isEmpty) tags.addAll(summary.tags);
 
-    final systemPrompt = _str(def, ['system_prompt']);
     final creatorNotes = _str(node, ['creator_notes', 'tagline']) ?? '';
     final avatarUrl = _str(node, ['avatar_url']) ?? summary.avatarUrl;
     final card = ParsedCharacterCard(
@@ -107,10 +106,11 @@ class ChubClient {
       firstMessage: (_str(def, ['first_message', 'first_mes', 'greeting']) ?? '').trim(),
       alternateGreetings: _stringList(def['alternate_greetings']),
       exampleDialogue: (_str(def, ['example_dialogs', 'mes_example']) ?? '').trim(),
-      creatorNotes: (systemPrompt ?? '').isEmpty
-          ? creatorNotes
-          // Chub의 system_prompt는 카드 규격에 없는 필드라, 지워지지 않게 제작자 노트에 붙인다.
-          : '${creatorNotes.isEmpty ? '' : '$creatorNotes\n\n'}[system_prompt]\n$systemPrompt',
+      creatorNotes: creatorNotes,
+      instructions: CardInstructions(
+        systemPrompt: (_str(def, ['system_prompt']) ?? '').trim(),
+        postHistoryInstructions: (_str(def, ['post_history_instructions']) ?? '').trim(),
+      ),
       tags: tags,
       avatarBytes: await _downloadAvatar(avatarUrl),
       loreEntries: const [],

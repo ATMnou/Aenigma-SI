@@ -1,10 +1,19 @@
+import '../lore/lore_entry_options.dart';
+import '../lore/lore_matcher.dart';
+
 /// 파싱된 로어북 항목 하나(SillyTavern World Info 또는 JanitorAI 스크립트에서 정규화한 결과).
 class ParsedLorebookEntryData {
-  const ParsedLorebookEntryData({required this.keywords, required this.content, this.title});
+  const ParsedLorebookEntryData({
+    required this.keywords,
+    required this.content,
+    this.title,
+    this.options = const LoreEntryOptions(),
+  });
 
   final List<String> keywords;
   final String content;
   final String? title;
+  final LoreEntryOptions options;
 }
 
 class LorebookParseException implements Exception {
@@ -19,9 +28,9 @@ class LorebookParseException implements Exception {
 /// SillyTavern World Info JSON(`{"entries": {...}}`)과 JanitorAI 스타일 평평한 배열
 /// (`hogwart.json`과 동일한 구조 - 최상위가 항목 객체들의 배열)을 모두 이 앱의 필드로 정규화한다.
 ///
-/// 두 포맷 모두 이 앱의 [LorebookEntries]가 갖지 않는 필드(probability/case_sensitive/
-/// selectiveLogic/matchWholeWords/priority/insertion_order 등)를 가질 수 있는데, 이 앱의
-/// 런타임 매칭이 단순 부분 문자열 매칭이라 애초에 활용할 수 없어서 의도적으로 버린다.
+/// 활성화 조건(constant/보조 키워드/대소문자/단어 단위/스캔 깊이/삽입 순서)은
+/// [LoreEntryOptions]로 옮기고, 꺼진 항목도 꺼진 상태로 가져온다. 런타임이 지원하지 않는
+/// 필드(probability/priority/sticky/inclusion group 등)는 버린다.
 class LorebookParser {
   static List<ParsedLorebookEntryData> parseJson(dynamic json) {
     if (json is Map) {
@@ -49,7 +58,6 @@ class LorebookParser {
     for (final e in rawEntries) {
       if (e is! Map) continue;
       final entry = Map<String, dynamic>.from(e);
-      if (entry['disable'] == true || entry['enabled'] == false) continue;
       final keywords = _stringList(entry, ['key', 'keys']);
       final content = _str(entry, ['content']).trim();
       if (content.isEmpty) continue;
@@ -57,6 +65,7 @@ class LorebookParser {
         keywords: keywords,
         content: content,
         title: _strOrNull(entry, ['comment', 'name']),
+        options: LoreEntryOptions.fromExternalJson(entry),
       ));
     }
     return result;
@@ -68,7 +77,6 @@ class LorebookParser {
     for (final e in entries) {
       if (e is! Map) continue;
       final entry = Map<String, dynamic>.from(e);
-      if (entry['enabled'] == false) continue;
       final keywords = _stringList(entry, ['key', 'keys']);
       final content = _str(entry, ['content']).trim();
       if (content.isEmpty) continue;
@@ -76,6 +84,7 @@ class LorebookParser {
         keywords: keywords,
         content: content,
         title: _strOrNull(entry, ['comment', 'name']),
+        options: LoreEntryOptions.fromExternalJson(entry),
       ));
     }
     return result;
@@ -88,7 +97,7 @@ class LorebookParser {
         return v.map((e) => e.toString().trim()).where((e) => e.isNotEmpty).toList();
       }
       if (v is String && v.trim().isNotEmpty) {
-        return v.split(',').map((e) => e.trim()).where((e) => e.isNotEmpty).toList();
+        return LoreKeywords.split(v);
       }
     }
     return const [];

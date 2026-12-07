@@ -6,12 +6,14 @@ import 'package:path/path.dart' as p;
 
 import '../db/database.dart';
 import '../local_image_store.dart';
+import '../lore/lore_entry_options.dart';
 import '../repositories/character_repository.dart';
 import '../repositories/intro_entry_repository.dart';
 import '../repositories/lorebook_repository.dart';
 import '../repositories/plot_conversation_profile_repository.dart';
 import '../repositories/plot_repository.dart';
 import '../repositories/vn_background_repository.dart';
+import 'character_card_parser.dart';
 
 class PlotDataImportException implements Exception {
   PlotDataImportException(this.message);
@@ -148,6 +150,21 @@ class PlotDataImporter {
           coverImagePath: remapImage(plotJson['coverImagePath'] as String?),
           plotType: plotType,
         );
+
+    // 고급 지침은 플롯 전체에 적용되므로, 기존 플롯에 병합할 때는 그 플롯의 지침을 그대로 둔다.
+    if (targetPlotId == null) {
+      final role = plotJson['depthPromptRole'];
+      await _plotRepository.updateInstructions(
+        plotId,
+        CardInstructions(
+          systemPrompt: plotJson['systemPrompt'] as String? ?? '',
+          postHistoryInstructions: plotJson['postHistoryInstructions'] as String? ?? '',
+          depthPrompt: plotJson['depthPrompt'] as String? ?? '',
+          depthPromptDepth: (plotJson['depthPromptDepth'] as num?)?.toInt() ?? CardInstructions.defaultDepth,
+          depthPromptRole: CardInstructions.roles.contains(role) ? role as String : 'system',
+        ),
+      );
+    }
 
     // 새 플롯을 만드는 경우에만 원본의 VN 플레이 설정을 적용한다(기존 플롯에 병합할 때는
     // 병합 대상 플롯이 이미 가진 설정을 그대로 둔다).
@@ -301,6 +318,7 @@ class PlotDataImporter {
           title: json['title'] as String? ?? '',
           keywords: json['keywords'] as String? ?? '',
           content: json['content'] as String? ?? '',
+          options: LoreEntryOptions.fromAppJson(json),
         );
       }
       if (rowsFor('lorebookEntries').isNotEmpty) linkedLorebookIds.add(mergeLorebookId);
@@ -310,6 +328,7 @@ class PlotDataImporter {
         final newId = await _lorebookRepository.upsert(
           title: json['title'] as String? ?? '',
           shortIntro: json['shortIntro'] as String? ?? '',
+          scanDepth: (json['scanDepth'] as num?)?.toInt(),
         );
         lorebookIdMap[(json['id'] as num).toInt()] = newId;
       }
@@ -323,6 +342,7 @@ class PlotDataImporter {
           title: json['title'] as String? ?? '',
           keywords: json['keywords'] as String? ?? '',
           content: json['content'] as String? ?? '',
+          options: LoreEntryOptions.fromAppJson(json),
         );
       }
       linkedLorebookIds.addAll(lorebookIdMap.values);

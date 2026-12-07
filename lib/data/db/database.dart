@@ -12,11 +12,13 @@ export 'tables.dart'
         AiEndpointFormat,
         TalkMessageSender,
         TalkAttachmentType,
+        BasicMessageSender,
         PlotType,
         VnEmotion,
         VnSceneType,
         VnInputMode,
         VnDiceDifficulty,
+        LoreSelectiveLogic,
         GameType,
         GameDifficulty,
         GameOutcome;
@@ -40,6 +42,9 @@ part 'database.g.dart';
   ChatMemorySummaries,
   TalkSessions,
   TalkMessages,
+  BasicSessions,
+  BasicMessages,
+  BasicInstructionPresets,
   TokenUsageLogs,
   Lorebooks,
   LorebookEntries,
@@ -59,7 +64,7 @@ class AppDatabase extends _$AppDatabase {
   static final AppDatabase instance = AppDatabase._();
 
   @override
-  int get schemaVersion => 22;
+  int get schemaVersion => 24;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -182,6 +187,42 @@ class AppDatabase extends _$AppDatabase {
             await m.addColumn(aiPresets, aiPresets.reasoningPrefillText);
             await m.addColumn(aiPresets, aiPresets.autoRetryOnRefusal);
             await m.addColumn(aiPresets, aiPresets.refusalMaxRetries);
+          }
+          if (from < 23) {
+            await m.createTable(basicSessions);
+            await m.createTable(basicMessages);
+            await m.createTable(basicInstructionPresets);
+          }
+          if (from < 24) {
+            await m.addColumn(plots, plots.systemPrompt);
+            await m.addColumn(plots, plots.postHistoryInstructions);
+            await m.addColumn(plots, plots.depthPrompt);
+            await m.addColumn(plots, plots.depthPromptDepth);
+            await m.addColumn(plots, plots.depthPromptRole);
+            await m.addColumn(aiPresets, aiPresets.minP);
+            await m.addColumn(aiPresets, aiPresets.repetitionPenalty);
+            await m.addColumn(aiPresets, aiPresets.seed);
+            await m.addColumn(aiPresets, aiPresets.stopSequences);
+            await m.addColumn(aiPresets, aiPresets.contextTokens);
+            await m.addColumn(chatSessions, chatSessions.authorNote);
+            await m.addColumn(chatSessions, chatSessions.authorNoteDepth);
+            // 아래 테이블들은 각각 v15/v7의 createTable()이 이미 최신 컬럼까지 만들어주므로,
+            // 그 이전 버전에서 올라오는 경우에 또 추가하면 컬럼 중복 에러가 난다.
+            if (from >= 15) {
+              await m.addColumn(chatMemorySummaries, chatMemorySummaries.pinnedText);
+              await m.addColumn(chatMemorySummaries, chatMemorySummaries.pinnedUpToMessageId);
+            }
+            if (from >= 7) {
+              await m.addColumn(lorebooks, lorebooks.scanDepth);
+              await m.addColumn(lorebookEntries, lorebookEntries.enabled);
+              await m.addColumn(lorebookEntries, lorebookEntries.isConstant);
+              await m.addColumn(lorebookEntries, lorebookEntries.secondaryKeywords);
+              await m.addColumn(lorebookEntries, lorebookEntries.selectiveLogic);
+              await m.addColumn(lorebookEntries, lorebookEntries.caseSensitive);
+              await m.addColumn(lorebookEntries, lorebookEntries.matchWholeWords);
+              await m.addColumn(lorebookEntries, lorebookEntries.scanDepth);
+              await m.addColumn(lorebookEntries, lorebookEntries.insertionOrder);
+            }
           }
         },
       );

@@ -6,41 +6,82 @@ import 'package:flutter/material.dart';
 import '../data/db/database.dart';
 import '../data/export/lorebook_exporter.dart';
 import '../data/import/lorebook_parser.dart';
+import '../data/lore/lore_entry_options.dart';
+import '../data/lore/lore_matcher.dart';
 import '../data/repositories/lorebook_repository.dart';
 import '../l10n/app_localizations.dart';
 import 'lorebook_plot_picker_screen.dart';
 import '../data/theme/color_palette.dart';
 import '../data/theme/palette_scope.dart';
 
-/// 항목 편집 중 상태(제목/키워드/내용 컨트롤러 + 펼침 여부).
+/// 항목 편집 중 상태(입력 컨트롤러 + 활성화 조건 + 펼침 여부).
 class _EntryForm {
   _EntryForm({
     this.id,
     String title = '',
     String keywords = '',
     String content = '',
+    LoreEntryOptions options = const LoreEntryOptions(),
   }) : titleController = TextEditingController(text: title),
        keywordsController = TextEditingController(text: keywords),
-       contentController = TextEditingController(text: content);
+       contentController = TextEditingController(text: content),
+       secondaryController = TextEditingController(text: options.secondaryKeywords),
+       scanDepthController = TextEditingController(text: options.scanDepth?.toString() ?? ''),
+       orderController = TextEditingController(text: '${options.insertionOrder}'),
+       enabled = options.enabled,
+       isConstant = options.isConstant,
+       selectiveLogic = options.selectiveLogic,
+       caseSensitive = options.caseSensitive,
+       matchWholeWords = options.matchWholeWords;
 
   factory _EntryForm.fromEntry(LorebookEntry entry) => _EntryForm(
     id: entry.id,
     title: entry.title,
     keywords: entry.keywords,
     content: entry.content,
+    options: LoreEntryOptions.fromEntry(entry),
   );
 
   final int? id;
   final TextEditingController titleController;
   final TextEditingController keywordsController;
   final TextEditingController contentController;
+  final TextEditingController secondaryController;
+  final TextEditingController scanDepthController;
+  final TextEditingController orderController;
+  bool enabled;
+  bool isConstant;
+  LoreSelectiveLogic selectiveLogic;
+  bool caseSensitive;
+  bool matchWholeWords;
   bool expanded = true;
+
+  LoreEntryOptions get options => LoreEntryOptions(
+    enabled: enabled,
+    isConstant: isConstant,
+    secondaryKeywords: secondaryController.text.trim(),
+    selectiveLogic: selectiveLogic,
+    caseSensitive: caseSensitive,
+    matchWholeWords: matchWholeWords,
+    scanDepth: _parseScanDepth(scanDepthController.text),
+    insertionOrder:
+        int.tryParse(orderController.text.trim()) ?? LoreEntryOptions.defaultInsertionOrder,
+  );
 
   void dispose() {
     titleController.dispose();
     keywordsController.dispose();
     contentController.dispose();
+    secondaryController.dispose();
+    scanDepthController.dispose();
+    orderController.dispose();
   }
+}
+
+/// 비었거나 1보다 작으면 null(상위 설정을 따름).
+int? _parseScanDepth(String text) {
+  final value = int.tryParse(text.trim());
+  return value != null && value > 0 ? value : null;
 }
 
 /// 제작 탭의 '제작하기'(로어북 탭) 또는 로어북의 '...' 메뉴 > '수정'에서 나오는 편집 화면.
@@ -69,6 +110,7 @@ class _LorebookEditScreenState extends State<LorebookEditScreen>
 
   final _titleController = TextEditingController();
   final _shortIntroController = TextEditingController();
+  final _scanDepthController = TextEditingController();
   List<_EntryForm> _entryForms = [];
   bool _loading = true;
   bool _saving = false;
@@ -92,6 +134,7 @@ class _LorebookEditScreenState extends State<LorebookEditScreen>
       final entries = await _repository.getEntries(widget.lorebookId!);
       _titleController.text = lorebook?.title ?? '';
       _shortIntroController.text = lorebook?.shortIntro ?? '';
+      _scanDepthController.text = lorebook?.scanDepth?.toString() ?? '';
       _entryForms = entries.map((e) => _EntryForm.fromEntry(e)).toList();
     }
     if (_entryForms.isEmpty) {
@@ -139,8 +182,9 @@ class _LorebookEditScreenState extends State<LorebookEditScreen>
         for (final entry in parsed) {
           _entryForms.add(_EntryForm(
             title: entry.title ?? '',
-            keywords: entry.keywords.join(','),
+            keywords: LoreKeywords.join(entry.keywords),
             content: entry.content,
+            options: entry.options,
           ));
         }
       });
@@ -164,7 +208,10 @@ class _LorebookEditScreenState extends State<LorebookEditScreen>
     setState(() => _exporting = true);
     try {
       final entries = await _repository.getEntries(widget.lorebookId!);
-      final bytes = LorebookExporter.toWorldInfoJson(entries);
+      final bytes = LorebookExporter.toWorldInfoJson(
+        entries,
+        bookScanDepth: (await _repository.getById(widget.lorebookId!))?.scanDepth,
+      );
       final safeTitle = _titleController.text.trim().replaceAll(RegExp(r'[\\/:*?"<>|]'), '_');
       final path = await FilePicker.saveFile(
         fileName: '${safeTitle.isEmpty ? 'lorebook' : safeTitle}.json',
@@ -194,6 +241,7 @@ class _LorebookEditScreenState extends State<LorebookEditScreen>
       id: widget.lorebookId,
       title: _titleController.text.trim(),
       shortIntro: _shortIntroController.text.trim(),
+      scanDepth: _parseScanDepth(_scanDepthController.text),
     );
     for (final form in _entryForms) {
       final title = form.titleController.text.trim();
@@ -207,6 +255,7 @@ class _LorebookEditScreenState extends State<LorebookEditScreen>
           title: title,
           keywords: keywords,
           content: content,
+          options: form.options,
         );
       } else {
         await _repository.updateEntry(
@@ -214,6 +263,7 @@ class _LorebookEditScreenState extends State<LorebookEditScreen>
           title: title,
           keywords: keywords,
           content: content,
+          options: form.options,
         );
       }
     }
@@ -225,6 +275,7 @@ class _LorebookEditScreenState extends State<LorebookEditScreen>
     _tabController.dispose();
     _titleController.dispose();
     _shortIntroController.dispose();
+    _scanDepthController.dispose();
     for (final form in _entryForms) {
       form.dispose();
     }
@@ -384,6 +435,18 @@ class _LorebookEditScreenState extends State<LorebookEditScreen>
                 controller: _shortIntroController,
                 maxLines: 3,
               ),
+              const SizedBox(height: 16),
+              _plainField(
+                label: l10n.lorebookScanDepthLabel,
+                controller: _scanDepthController,
+                hint: l10n.lorebookScanDepthHint,
+                keyboardType: TextInputType.number,
+              ),
+              const SizedBox(height: 6),
+              Text(
+                l10n.lorebookScanDepthDescription,
+                style: TextStyle(color: _textFaint, fontSize: 12),
+              ),
             ],
           ),
         ),
@@ -454,6 +517,15 @@ class _LorebookEditScreenState extends State<LorebookEditScreen>
                   ),
                 ),
                 const Spacer(),
+                Tooltip(
+                  message: l10n.lorebookEntryEnabledTooltip,
+                  child: Switch(
+                    value: form.enabled,
+                    activeThumbColor: _purple,
+                    onChanged: (v) => setState(() => form.enabled = v),
+                  ),
+                ),
+                const SizedBox(width: 4),
                 GestureDetector(
                   onTap: () => _removeEntry(index),
                   child: Icon(
@@ -476,7 +548,7 @@ class _LorebookEditScreenState extends State<LorebookEditScreen>
             _plainField(
               label: l10n.lorebookEditKeywordsLabel,
               controller: form.keywordsController,
-              required: true,
+              required: !form.isConstant,
               maxLines: 2,
               hint: l10n.lorebookEditKeywordsHint,
             ),
@@ -488,8 +560,128 @@ class _LorebookEditScreenState extends State<LorebookEditScreen>
               maxLines: 5,
               hint: l10n.lorebookEditContentHint,
             ),
+            const SizedBox(height: 8),
+            _switchTile(
+              label: l10n.lorebookEntryConstantLabel,
+              description: l10n.lorebookEntryConstantDescription,
+              value: form.isConstant,
+              onChanged: (v) => setState(() => form.isConstant = v),
+            ),
+            _buildEntryRules(form),
           ],
         ],
+      ),
+    );
+  }
+
+  Widget _buildEntryRules(_EntryForm form) {
+    final l10n = AppLocalizations.of(context)!;
+    final logicLabels = {
+      LoreSelectiveLogic.andAny: l10n.lorebookEntryLogicAndAny,
+      LoreSelectiveLogic.andAll: l10n.lorebookEntryLogicAndAll,
+      LoreSelectiveLogic.notAny: l10n.lorebookEntryLogicNotAny,
+      LoreSelectiveLogic.notAll: l10n.lorebookEntryLogicNotAll,
+    };
+    return Material(
+      type: MaterialType.transparency,
+      child: ExpansionTile(
+        key: ObjectKey(form),
+        shape: const Border(),
+        tilePadding: EdgeInsets.zero,
+        childrenPadding: const EdgeInsets.only(bottom: 4),
+        iconColor: _purple,
+        collapsedIconColor: _mutedText,
+        title: Text(
+          l10n.lorebookEntryAdvancedTitle,
+          style: TextStyle(color: _textPrimary, fontSize: 14, fontWeight: FontWeight.w600),
+        ),
+        children: [
+          // 항상 활성인 항목은 키워드 조건을 전혀 보지 않는다.
+          if (!form.isConstant) ...[
+            _plainField(
+              label: l10n.lorebookEntrySecondaryKeywordsLabel,
+              controller: form.secondaryController,
+              hint: l10n.lorebookEntrySecondaryKeywordsHint,
+            ),
+            const SizedBox(height: 12),
+            Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    l10n.lorebookEntryLogicLabel,
+                    style: TextStyle(color: _textPrimary, fontSize: 13.5),
+                  ),
+                ),
+                DropdownButton<LoreSelectiveLogic>(
+                  value: form.selectiveLogic,
+                  dropdownColor: _cardBg,
+                  underline: const SizedBox.shrink(),
+                  style: TextStyle(color: _textPrimary, fontSize: 13.5),
+                  items: [
+                    for (final entry in logicLabels.entries)
+                      DropdownMenuItem(value: entry.key, child: Text(entry.value)),
+                  ],
+                  onChanged: (v) => setState(() => form.selectiveLogic = v ?? form.selectiveLogic),
+                ),
+              ],
+            ),
+            _switchTile(
+              label: l10n.lorebookEntryCaseSensitiveLabel,
+              value: form.caseSensitive,
+              onChanged: (v) => setState(() => form.caseSensitive = v),
+            ),
+            _switchTile(
+              label: l10n.lorebookEntryWholeWordsLabel,
+              value: form.matchWholeWords,
+              onChanged: (v) => setState(() => form.matchWholeWords = v),
+            ),
+            const SizedBox(height: 8),
+          ],
+          Row(
+            children: [
+              if (!form.isConstant) ...[
+                Expanded(
+                  child: _plainField(
+                    label: l10n.lorebookScanDepthLabel,
+                    controller: form.scanDepthController,
+                    hint: l10n.lorebookEntryScanDepthHint,
+                    keyboardType: TextInputType.number,
+                  ),
+                ),
+                const SizedBox(width: 12),
+              ],
+              Expanded(
+                child: _plainField(
+                  label: l10n.lorebookEntryOrderLabel,
+                  controller: form.orderController,
+                  hint: l10n.lorebookEntryOrderHint,
+                  keyboardType: TextInputType.number,
+                ),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _switchTile({
+    required String label,
+    String? description,
+    required bool value,
+    required ValueChanged<bool> onChanged,
+  }) {
+    return Material(
+      type: MaterialType.transparency,
+      child: SwitchListTile(
+        value: value,
+        onChanged: onChanged,
+        contentPadding: EdgeInsets.zero,
+        activeThumbColor: _purple,
+        title: Text(label, style: TextStyle(color: _textPrimary, fontSize: 13.5)),
+        subtitle: description == null
+            ? null
+            : Text(description, style: TextStyle(color: _textFaint, fontSize: 11.5)),
       ),
     );
   }
@@ -500,6 +692,7 @@ class _LorebookEditScreenState extends State<LorebookEditScreen>
     String? hint,
     int maxLines = 1,
     bool required = false,
+    TextInputType? keyboardType,
   }) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -529,6 +722,7 @@ class _LorebookEditScreenState extends State<LorebookEditScreen>
         TextField(
           controller: controller,
           maxLines: maxLines,
+          keyboardType: keyboardType,
           style: TextStyle(color: _textPrimary, fontSize: 14),
           decoration: InputDecoration(
             hintText: hint,

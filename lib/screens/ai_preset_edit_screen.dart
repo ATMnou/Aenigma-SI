@@ -21,6 +21,11 @@ const _knownBaseUrls = <_KnownBaseUrl>[
   _KnownBaseUrl('Featherless', 'https://api.featherless.ai/v1'),
   _KnownBaseUrl('AtlasCloud', 'https://api.atlascloud.ai/v1'),
   _KnownBaseUrl('NanoGPT', 'https://nano-gpt.com/api/v1'),
+  _KnownBaseUrl('OrcaRouter', 'https://api.orcarouter.ai/v1'),
+  _KnownBaseUrl('Refuseless', 'https://api.refuseless.com/v1'),
+  _KnownBaseUrl('KT Token Factory', 'https://tf-gateway.kt.com/api/v1'),
+  _KnownBaseUrl('BizRouter', 'https://bizrouter.ai/api/v1'),
+  _KnownBaseUrl('Cafe24 LLM Router', 'https://llm-router.cafe24.com/api/v1'),
 ];
 
 /// AI 프리셋 추가/수정 화면. API 키는 저장 시 secure storage로 보내지고,
@@ -60,6 +65,11 @@ class _AiPresetEditScreenState extends State<AiPresetEditScreen> {
   final _presencePenaltyController = TextEditingController();
   final _maxTokensController = TextEditingController();
   final _contextLengthController = TextEditingController();
+  final _minPController = TextEditingController();
+  final _repetitionPenaltyController = TextEditingController();
+  final _seedController = TextEditingController();
+  final _stopController = TextEditingController();
+  final _contextTokensController = TextEditingController();
   final _additionalSystemPromptController = TextEditingController();
   final _reasoningPrefillController = TextEditingController();
 
@@ -109,6 +119,27 @@ class _AiPresetEditScreenState extends State<AiPresetEditScreen> {
       'z-ai/glm-5.3-flash-uncensored',
       'xiaomi/mimo-v2.6-flash-abliterated',
       'Gemma-4-31B-Gembrain-uncensored-heretic',
+    ],
+    'orcarouter.ai': [
+      'orcarouter/auto',
+    ],
+    'refuseless.com': [
+      'glm-5.3-abliterated',
+      'glm-5.3-flash-abliterated',
+    ],
+    // KT 토큰팩토리는 /models 불러오기가 안 되는 경우가 있어도 자동완성 목록은
+    // 그대로 제안한다.
+    'tf-gateway.kt.com': [
+      'kt/midm-250-pro',
+    ],
+    'bizrouter.ai': [
+      'openai/gpt-5',
+      'anthropic/claude-opus-4.1',
+      'google/gemini-2.5-pro',
+    ],
+    'llm-router.cafe24.com': [
+      'cafe24/auto',
+      'deepseek-ai/DeepSeek-V3.1',
     ],
   };
 
@@ -171,6 +202,11 @@ class _AiPresetEditScreenState extends State<AiPresetEditScreen> {
       _presencePenaltyController.text = preset?.presencePenalty?.toString() ?? '';
       _maxTokensController.text = preset?.maxTokens?.toString() ?? '';
       _contextLengthController.text = preset?.contextLength?.toString() ?? '';
+      _minPController.text = preset?.minP?.toString() ?? '';
+      _repetitionPenaltyController.text = preset?.repetitionPenalty?.toString() ?? '';
+      _seedController.text = preset?.seed?.toString() ?? '';
+      _contextTokensController.text = preset?.contextTokens?.toString() ?? '';
+      _stopController.text = preset?.stopSequences ?? '';
       _additionalSystemPromptController.text =
           preset?.additionalSystemPrompt ?? '';
       _reasoningEffort = preset?.reasoningEffort;
@@ -264,6 +300,12 @@ class _AiPresetEditScreenState extends State<AiPresetEditScreen> {
       presencePenalty: double.tryParse(_presencePenaltyController.text.trim()),
       maxTokens: int.tryParse(_maxTokensController.text.trim()),
       contextLength: int.tryParse(_contextLengthController.text.trim()),
+      minP: double.tryParse(_minPController.text.trim()),
+      repetitionPenalty: double.tryParse(_repetitionPenaltyController.text.trim()),
+      seed: int.tryParse(_seedController.text.trim()),
+      // 앞뒤 공백도 중단 문자열의 일부일 수 있어서 trim하지 않는다.
+      stopSequences: _stopController.text,
+      contextTokens: int.tryParse(_contextTokensController.text.trim()),
       additionalSystemPrompt: _additionalSystemPromptController.text.trim(),
       reasoningEffort: _reasoningEffort,
       hideReasoning: _hideReasoning,
@@ -297,6 +339,11 @@ class _AiPresetEditScreenState extends State<AiPresetEditScreen> {
     _presencePenaltyController.dispose();
     _maxTokensController.dispose();
     _contextLengthController.dispose();
+    _minPController.dispose();
+    _repetitionPenaltyController.dispose();
+    _seedController.dispose();
+    _stopController.dispose();
+    _contextTokensController.dispose();
     _additionalSystemPromptController.dispose();
     _reasoningPrefillController.dispose();
     super.dispose();
@@ -589,6 +636,53 @@ class _AiPresetEditScreenState extends State<AiPresetEditScreen> {
           const SizedBox(height: 6),
           Text(l10n.aiPresetSamplingDescription, style: TextStyle(color: _textFaint, fontSize: 12)),
           const SizedBox(height: 16),
+          Row(
+            children: [
+              Expanded(
+                child: _field(
+                  label: 'Min P',
+                  controller: _minPController,
+                  hint: l10n.aiPresetMinPHint,
+                  keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                ),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: _field(
+                  label: 'Repetition Penalty',
+                  controller: _repetitionPenaltyController,
+                  hint: l10n.aiPresetRepetitionPenaltyHint,
+                  keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 6),
+          Text(l10n.aiPresetExtraSamplerDescription, style: TextStyle(color: _textFaint, fontSize: 12)),
+          const SizedBox(height: 16),
+          _field(
+            label: 'Seed',
+            controller: _seedController,
+            hint: l10n.aiPresetSeedHint,
+            keyboardType: TextInputType.number,
+          ),
+          const SizedBox(height: 16),
+          _field(
+            label: l10n.aiPresetStopLabel,
+            controller: _stopController,
+            hint: l10n.aiPresetStopHint,
+            maxLines: 4,
+          ),
+          const SizedBox(height: 16),
+          _field(
+            label: l10n.aiPresetContextTokensLabel,
+            controller: _contextTokensController,
+            hint: l10n.aiPresetContextTokensHint,
+            keyboardType: TextInputType.number,
+          ),
+          const SizedBox(height: 6),
+          Text(l10n.aiPresetContextTokensDescription, style: TextStyle(color: _textFaint, fontSize: 12)),
+          const SizedBox(height: 16),
           _field(
             label: l10n.aiPresetAdditionalPromptLabel,
             controller: _additionalSystemPromptController,
@@ -834,9 +928,9 @@ class _AiPresetEditScreenState extends State<AiPresetEditScreen> {
     );
   }
 
-  /// 모델명 입력 섹션. Base URL이 알려진 제공사(OpenRouter, Featherless,
-  /// AtlasCloud, NanoGPT)면 추천 모델 자동완성을 켜고, `/models`에서 가져온
-  /// 목록도 함께 제안한다. 아래에는 가져오기 상태와 고가 모델 조합 경고가 붙는다.
+  /// 모델명 입력 섹션. Base URL이 알려진 제공사면 추천 모델 자동완성을 켜고,
+  /// `/models`에서 가져온 목록도 함께 제안한다. 아래에는 가져오기 상태와 고가
+  /// 모델 조합 경고가 붙는다.
   Widget _modelNameSection(AppLocalizations l10n) {
     return AnimatedBuilder(
       animation: _baseUrlController,
@@ -1034,8 +1128,8 @@ class _AiPresetEditScreenState extends State<AiPresetEditScreen> {
     );
   }
 
-  /// Base URL 입력 필드. 포커스를 얻으면 알려진 제공사(OpenRouter, Featherless,
-  /// AtlasCloud, NanoGPT)를 입력에 맞춰 제안하고, 항목을 고르면 전체 URL을 채운다.
+  /// Base URL 입력 필드. 포커스를 얻으면 알려진 제공사를 입력에 맞춰 제안하고,
+  /// 항목을 고르면 전체 URL을 채운다.
   Widget _baseUrlField(AppLocalizations l10n) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,

@@ -2458,4 +2458,255 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get imageAdjustReset => '초기화';
+
+  @override
+  String get conversationTabBasicLabel => '기본';
+
+  @override
+  String get apiKeyGuideTabRecommended => '추천';
+
+  @override
+  String get apiKeyGuideTabGeneral => '일반';
+
+  @override
+  String get apiKeyGuideTabKorea => '국내';
+
+  @override
+  String get apiKeyGuideOrcaRouterDescription =>
+      '150종 이상 모델을 하나의 키로 쓰고 프롬프트에 맞는 모델로 자동 라우팅해주는 게이트웨이예요.';
+
+  @override
+  String get apiKeyGuideRefuselessDescription =>
+      '검열을 걷어낸(abliterated) 오픈 모델을 전용 API로 제공하는 서비스예요.';
+
+  @override
+  String get apiKeyGuideKtTokenFactoryDescription =>
+      'KT가 국내 인프라에서 70종 이상 모델을 하나의 API·원화 정산으로 제공하는 기업용 게이트웨이예요.';
+
+  @override
+  String get apiKeyGuideBizRouterDescription =>
+      'GPT·Claude·국산 모델 50종 이상을 단일 청구서·원화 결제·개인정보 마스킹으로 묶은 국내 기업용 라우터예요.';
+
+  @override
+  String get apiKeyGuideCafe24Description =>
+      '120종 이상 모델을 자동 라우팅으로 묶고 가입 시 1,000원 크레딧을 주는 OpenAI 호환 라우터예요.';
+
+  @override
+  String get basicListEmpty => '아직 시작한 기본 대화가 없어요';
+
+  @override
+  String get basicNewChatButton => '새 대화';
+
+  @override
+  String get basicChatTitle => '기본';
+
+  @override
+  String get basicChatEmptyHint => '궁금한 걸 물어보세요. 사진이나 문서를 함께 보낼 수도 있어요.';
+
+  @override
+  String get basicInstructionsTitle => 'Instructions';
+
+  @override
+  String get basicInstructionsHint =>
+      'AI가 매 답변 전에 참고할 지침을 적어주세요 (예: 3줄 이내로 답해줘)';
+
+  @override
+  String get basicInstructionPresetTitle => 'Instructions 프리셋';
+
+  @override
+  String get basicInstructionPresetNameHint => '프리셋 이름 (예: 요약 스타일)';
+
+  @override
+  String get basicInstructionPresetSaveButton => '현재 내용으로 저장';
+
+  @override
+  String get basicInstructionPresetEmpty => '저장된 프리셋이 없어요';
+
+  @override
+  String get basicDeleteConfirmTitle => '기본 대화 삭제';
+
+  @override
+  String get basicDeleteConfirmContent => '선택한 대화를 삭제할까요? 되돌릴 수 없어요.';
+
+  @override
+  String get basicNoPresetMessage => '먼저 AI 프리셋을 골라주세요.';
+
+  @override
+  String get basicInstructionsSavedMessage => '저장했어요.';
+
+  @override
+  String get basicCopiedMessage => '복사했어요.';
+
+  @override
+  String get lorebookEntryEnabledTooltip => '항목 켜기/끄기';
+
+  @override
+  String get lorebookEntryDisabledBadge => '꺼짐';
+
+  @override
+  String get lorebookEntryConstantLabel => '항상 활성';
+
+  @override
+  String get lorebookEntryConstantDescription => '키워드가 나오지 않아도 항상 AI에게 전달해요.';
+
+  @override
+  String get lorebookEntryAdvancedTitle => '활성화 조건';
+
+  @override
+  String get lorebookEntrySecondaryKeywordsLabel => '보조 키워드';
+
+  @override
+  String get lorebookEntrySecondaryKeywordsHint =>
+      '위 키워드가 나온 뒤 한 번 더 확인할 키워드 (쉼표로 구분)';
+
+  @override
+  String get lorebookEntryLogicLabel => '보조 키워드 조건';
+
+  @override
+  String get lorebookEntryLogicAndAny => '하나라도 있으면';
+
+  @override
+  String get lorebookEntryLogicAndAll => '전부 있으면';
+
+  @override
+  String get lorebookEntryLogicNotAny => '하나도 없으면';
+
+  @override
+  String get lorebookEntryLogicNotAll => '하나라도 빠지면';
+
+  @override
+  String get lorebookEntryCaseSensitiveLabel => '대소문자 구분';
+
+  @override
+  String get lorebookEntryWholeWordsLabel => '단어 단위로 일치';
+
+  @override
+  String get lorebookScanDepthLabel => '스캔 깊이';
+
+  @override
+  String get lorebookScanDepthHint => '비우면 대화 전체';
+
+  @override
+  String get lorebookScanDepthDescription =>
+      '최근 메시지 몇 개에서 키워드를 찾을지 정해요. 작게 하면 오래전에 언급된 항목이 빠져서 토큰을 아낄 수 있어요.';
+
+  @override
+  String get lorebookEntryScanDepthHint => '비우면 로어북 설정';
+
+  @override
+  String get lorebookEntryOrderLabel => '삽입 순서';
+
+  @override
+  String get lorebookEntryOrderHint => '클수록 뒤쪽';
+
+  @override
+  String get plotInstructionsTitle => '고급 지침';
+
+  @override
+  String get plotInstructionsDescription =>
+      'SillyTavern 카드를 가져오면 카드에 담긴 지침이 여기에 들어가요. 비워 둬도 괜찮아요.';
+
+  @override
+  String get plotInstructionsSystemPromptLabel => '시스템 프롬프트';
+
+  @override
+  String get plotInstructionsSystemPromptHint => '기본 시스템 프롬프트 뒤에 덧붙여요';
+
+  @override
+  String get plotInstructionsPostHistoryLabel => '대화 기록 뒤 지침';
+
+  @override
+  String get plotInstructionsPostHistoryHint => '답변 직전에 전달돼서 가장 강하게 반영돼요';
+
+  @override
+  String get plotInstructionsDepthPromptLabel => '대화 중간 지침';
+
+  @override
+  String get plotInstructionsDepthPromptHint => '최근 메시지 사이에 끼워 넣어요';
+
+  @override
+  String get instructionDepthLabel => '삽입 위치 (최근 메시지 몇 개 앞)';
+
+  @override
+  String get chatDrawerAuthorNoteTitle => '작가 노트';
+
+  @override
+  String get chatAuthorNoteOn => '사용 중';
+
+  @override
+  String get chatAuthorNoteDescription =>
+      '이 대화방에서만 쓰는 지침이에요. 최근 메시지 사이에 끼워 넣어서, 대화가 길어져도 문체나 전개 방향이 유지돼요.';
+
+  @override
+  String get chatAuthorNoteHint => '예: 묘사를 줄이고 대사 위주로 써줘. 지금은 비 오는 밤이야.';
+
+  @override
+  String get chatSheetSaveButton => '저장';
+
+  @override
+  String get chatMemoryEditDescription =>
+      '직접 고친 내용은 자동 요약이 덮어쓰지 않아요. 이후의 대화만 뒤에 덧붙여요.';
+
+  @override
+  String get chatMemoryRegenerateButton => '다시 만들기';
+
+  @override
+  String get chatMemoryRegenerateConfirm =>
+      '직접 고친 내용을 버리고 대화 원본에서 요약을 다시 만들까요?';
+
+  @override
+  String get chatMemoryRegenerateNothing => '요약할 만큼 대화가 길지 않거나 요약 기능이 꺼져 있어요.';
+
+  @override
+  String get chatDrawerExportTitle => '대화 내보내기';
+
+  @override
+  String get chatDrawerImportTitle => '대화 가져오기';
+
+  @override
+  String get chatDrawerImportSubtitle => 'SillyTavern 대화 파일(.jsonl)';
+
+  @override
+  String get chatExportJsonlOption => 'SillyTavern 형식 (.jsonl)';
+
+  @override
+  String get chatExportTextOption => '텍스트 (.txt)';
+
+  @override
+  String get chatExportSuccessMessage => '대화를 내보냈어요.';
+
+  @override
+  String get chatImportConfirm => '파일의 대화로 새 대화방을 만들어요. 지금 대화는 \'이어하기\'에 보관돼요.';
+
+  @override
+  String get chatContinueTooltip => '이어쓰기';
+
+  @override
+  String get aiPresetMinPHint => '0~1 (비우면 미적용)';
+
+  @override
+  String get aiPresetRepetitionPenaltyHint => '예: 1.1 (비우면 미적용)';
+
+  @override
+  String get aiPresetSeedHint => '비우면 무작위';
+
+  @override
+  String get aiPresetExtraSamplerDescription =>
+      'Min P와 Repetition Penalty는 OpenRouter 등 일부 서버만 지원해요. 지원하지 않는 서버는 요청을 거부할 수 있어요.';
+
+  @override
+  String get aiPresetStopLabel => '중단 문자열';
+
+  @override
+  String get aiPresetStopHint => '한 줄에 하나씩, 최대 4개. 줄바꿈은 \\n으로 적어요';
+
+  @override
+  String get aiPresetContextTokensLabel => '컨텍스트 토큰 상한';
+
+  @override
+  String get aiPresetContextTokensHint => '예: 32000 (비우면 제한 없음)';
+
+  @override
+  String get aiPresetContextTokensDescription =>
+      '답변까지 합친 길이가 이 값을 넘지 않게 오래된 메시지부터 빼요. 토큰 수는 추정치라서 모델 한도보다 조금 작게 적는 게 안전해요.';
 }

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../data/db/database.dart';
+import '../data/lore/lore_matcher.dart';
 import '../data/repositories/lorebook_repository.dart';
 import '../l10n/app_localizations.dart';
 import 'lorebook_edit_screen.dart';
@@ -205,7 +206,11 @@ class _LorebookDetailScreenState extends State<LorebookDetailScreen> with Single
           separatorBuilder: (_, _) => const SizedBox(height: 20),
           itemBuilder: (context, index) {
             final entry = entries[index];
-            final keywords = entry.keywords.split(',').map((k) => k.trim()).where((k) => k.isNotEmpty).toList();
+            final keywords = [
+              if (!entry.enabled) AppLocalizations.of(context)!.lorebookEntryDisabledBadge,
+              if (entry.isConstant) AppLocalizations.of(context)!.lorebookEntryConstantLabel,
+              ...LoreKeywords.split(entry.keywords),
+            ];
             return Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [

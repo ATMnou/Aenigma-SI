@@ -1,6 +1,8 @@
 import 'package:drift/drift.dart';
 
+import '../ai/prompt_macros.dart';
 import '../db/database.dart';
+import 'chat_memory_repository.dart';
 import 'chat_turn_repository.dart';
 import 'intro_entry_repository.dart';
 
@@ -164,7 +166,10 @@ class ChatSessionRepository {
                 sessionId: sessionId,
                 senderType: MessageSender.values[entry.type.index],
                 characterId: Value(entry.characterId),
-                content: entry.content,
+                // random/roll 같은 매크로는 대화를 시작하는 지금 한 번만 풀어 결과를 고정한다.
+                content: entry.type == IntroEntryType.image
+                    ? entry.content
+                    : PromptMacros.resolve(entry.content, pickSeed: sessionId),
                 turnId: Value(turnId),
                 versionIndex: Value(v),
                 turnSortOrder: Value(i),
@@ -222,6 +227,12 @@ class ChatSessionRepository {
     );
   }
 
+  Future<void> setAuthorNote(int sessionId, {required String note, required int depth}) {
+    return (_db.update(_db.chatSessions)..where((s) => s.id.equals(sessionId))).write(
+      ChatSessionsCompanion(authorNote: Value(note), authorNoteDepth: Value(depth)),
+    );
+  }
+
   /// 세션을 보관 처리한다. 활성 목록·플롯의 활성 세션 조회에서는 제외되고 '이어하기' 목록에만
   /// 남는다.
   Future<void> archive(int sessionId) {
@@ -273,8 +284,18 @@ class ChatSessionRepository {
             conversationProfileId: Value(current?.conversationProfileId),
             plotConversationProfileId: Value(current?.plotConversationProfileId),
             presetId: Value(current?.presetId),
+            authorNote: Value(current?.authorNote ?? ''),
+            authorNoteDepth: current == null ? const Value.absent() : Value(current.authorNoteDepth),
           ),
         );
+
+    // 직접 고친 기억은 다시 만들 수 없으므로, 그 범위가 복제 구간 안에 있으면 함께 옮긴다.
+    final memory = await ChatMemoryRepository(_db).getForSession(currentSessionId);
+    final pinnedText = memory?.pinnedText;
+    final pinnedUpTo = memory?.pinnedUpToMessageId ?? 0;
+    if (pinnedText != null && pinnedUpTo == 0) {
+      await ChatMemoryRepository(_db).savePinned(newSessionId, pinnedText);
+    }
 
     final turnIdMap = <int, int>{};
     for (final item in itemsToCopy) {
@@ -287,7 +308,7 @@ class ChatSessionRepository {
           turnIdMap[item.turn!.id] = newTurnId;
         }
       }
-      await _db.into(_db.chatMessages).insert(
+      final newMessageId = await _db.into(_db.chatMessages).insert(
             ChatMessagesCompanion.insert(
               sessionId: newSessionId,
               senderType: message.senderType,
@@ -299,6 +320,15 @@ class ChatSessionRepository {
               turnSortOrder: Value(message.turnSortOrder),
             ),
           );
+      if (pinnedText != null && message.id == pinnedUpTo) {
+        final memoryRepo = ChatMemoryRepository(_db);
+        await memoryRepo.upsert(
+          sessionId: newSessionId,
+          coveredUpToMessageId: newMessageId,
+          summaryText: pinnedText,
+        );
+        await memoryRepo.savePinned(newSessionId, pinnedText);
+      }
     }
     return newSessionId;
   }

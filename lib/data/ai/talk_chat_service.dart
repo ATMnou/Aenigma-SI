@@ -8,6 +8,7 @@ import '../db/database.dart';
 import '../korean_josa.dart';
 import '../secure/api_key_store.dart';
 import 'anthropic_client.dart';
+import 'context_budget.dart';
 import 'openai_compatible_client.dart';
 import 'refusal_detector.dart';
 
@@ -59,10 +60,16 @@ class TalkChatService {
     if (preset.reasoningPrefillEnabled && preset.reasoningPrefillText.trim().isNotEmpty) {
       prefill = preset.reasoningPrefillText.trim();
     }
+    // 이 대화들은 예전부터 전체를 보내왔으므로 개수 제한은 두지 않고 토큰 상한만 적용한다.
+    final recent = history.sublist(preset.droppedMessageCount(
+      history.map((m) => m.content).toList(),
+      reservedTokens: estimateTokens(systemPrompt),
+      useMessageLimit: false,
+    ));
     final attempts = preset.autoRetryOnRefusal ? preset.refusalMaxRetries.clamp(1, 5) + 1 : 1;
 
     if (preset.endpointFormat == AiEndpointFormat.anthropic) {
-      final messages = history
+      final messages = recent
           .map((m) => {
                 'role': m.sender == TalkMessageSender.user ? 'user' : 'assistant',
                 'content': m.content,
@@ -79,6 +86,7 @@ class TalkChatService {
           temperature: preset.temperature,
           topP: preset.topP,
           maxTokens: preset.maxTokens,
+          stop: preset.stopStrings,
           reasoningEffort: preset.reasoningEffort,
         );
         return;
@@ -96,6 +104,7 @@ class TalkChatService {
           temperature: preset.temperature,
           topP: preset.topP,
           maxTokens: preset.maxTokens,
+          stop: preset.stopStrings,
           reasoningEffort: preset.reasoningEffort,
         )) {
           buffer.write(delta);
@@ -110,10 +119,10 @@ class TalkChatService {
     final messages = <Map<String, dynamic>>[
       {'role': 'system', 'content': systemPrompt},
     ];
-    for (var i = 0; i < history.length; i++) {
-      final message = history[i];
+    for (var i = 0; i < recent.length; i++) {
+      final message = recent[i];
       final role = message.sender == TalkMessageSender.user ? 'user' : 'assistant';
-      final isLast = i == history.length - 1;
+      final isLast = i == recent.length - 1;
       final hasVisibleImage =
           isLast && preset.supportsVision && message.attachmentType == TalkAttachmentType.image && message.attachmentPath != null;
       if (hasVisibleImage) {
@@ -144,6 +153,10 @@ class TalkChatService {
         topP: preset.topP,
         frequencyPenalty: preset.frequencyPenalty,
         presencePenalty: preset.presencePenalty,
+        minP: preset.minP,
+        repetitionPenalty: preset.repetitionPenalty,
+        seed: preset.seed,
+        stop: preset.stopStrings,
         reasoningEffort: preset.reasoningEffort,
         reasoningPrefill: prefill,
         openRouterZdrOnly: preset.openRouterZdrOnly,
@@ -182,6 +195,10 @@ class TalkChatService {
       topP: preset.topP,
       frequencyPenalty: preset.frequencyPenalty,
       presencePenalty: preset.presencePenalty,
+      minP: preset.minP,
+      repetitionPenalty: preset.repetitionPenalty,
+      seed: preset.seed,
+      stop: preset.stopStrings,
       reasoningEffort: preset.reasoningEffort,
       reasoningPrefill: prefill,
       openRouterZdrOnly: preset.openRouterZdrOnly,

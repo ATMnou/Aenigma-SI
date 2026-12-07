@@ -2,6 +2,7 @@ import 'dart:typed_data';
 
 import '../db/database.dart';
 import '../local_image_store.dart';
+import '../lore/lore_matcher.dart';
 import '../repositories/character_repository.dart';
 import '../repositories/intro_entry_repository.dart';
 import '../repositories/lorebook_repository.dart';
@@ -54,6 +55,8 @@ class PlotImportResult {
 /// - first_mes: 기본 인트로 버전의 캐릭터 발화 한 줄, alternate_greetings: 추가 인트로 버전들
 ///   (플롯의 '인트로 여러 버전(대안 오프닝)' 기능과 정확히 대응된다)
 /// - character_book: 새 로어북을 만들어 이 플롯에 연결
+/// - system_prompt/post_history_instructions/depth_prompt: 플롯의 '고급 지침'. 플롯 전체에
+///   적용되는 값이라 새 플롯을 만들 때만 저장하고, 기존 플롯에 병합할 때는 건드리지 않는다.
 class PlotImportService {
   PlotImportService(AppDatabase db)
       : _plotRepository = PlotRepository(db),
@@ -94,6 +97,12 @@ class PlotImportService {
       hashtags: card.tags.take(_maxHashtags).toList(),
       coverImagePath: imagePath,
     );
+    if (!card.instructions.isEmpty) {
+      await _plotRepository.updateInstructions(
+        plotId,
+        card.instructions.mapText((text) => _applyPlaceholders(text, characterName)),
+      );
+    }
 
     final characterId = await _characterRepository.add(
       plotId: plotId,
@@ -279,15 +288,16 @@ class PlotImportService {
     } else {
       final bookName = card.bookName?.trim() ?? '';
       final title = bookName.isNotEmpty ? bookName : '${card.name} 세계관';
-      lorebookId = await _lorebookRepository.upsert(title: title);
+      lorebookId = await _lorebookRepository.upsert(title: title, scanDepth: card.bookScanDepth);
     }
     for (final entry in card.loreEntries) {
       final entryId = await _lorebookRepository.addEntry(lorebookId);
       await _lorebookRepository.updateEntry(
         id: entryId,
         title: entry.name ?? '',
-        keywords: entry.keys.join(','),
+        keywords: LoreKeywords.join(entry.keys),
         content: entry.content,
+        options: entry.options,
       );
     }
     final existingLinks = await _lorebookRepository.linkedLorebookIds(plotId);

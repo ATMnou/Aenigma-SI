@@ -1,18 +1,21 @@
 import 'package:flutter/material.dart';
 
 import '../data/db/database.dart';
+import '../data/repositories/basic_session_repository.dart';
 import '../data/repositories/chat_session_repository.dart';
 import '../data/repositories/talk_session_repository.dart';
 import '../l10n/app_localizations.dart';
 import '../widgets/local_avatar.dart';
+import 'basic_chat_screen.dart';
 import 'chat_screen.dart';
 import 'talk_chat_screen.dart';
 import 'vn_player_screen.dart';
 import '../data/theme/color_palette.dart';
 import '../data/theme/palette_scope.dart';
 
-/// '대화' 탭 화면. 상단이 '대화'(롤플레이)/'톡'(ZedTalk) 두 버튼으로 나뉘어 있고, 각각
-/// 서로 다른 세션 목록(ChatSessions/TalkSessions)을 로컬 DB에서 스트리밍한다.
+/// '대화' 탭 화면. 상단이 '대화'(롤플레이)/'톡'(ZedTalk)/'기본'(범용 AI 대화)
+/// 세 버튼으로 나뉘어 있고, 각각 서로 다른 세션 목록(ChatSessions/
+/// TalkSessions/BasicSessions)을 로컬 DB에서 스트리밍한다.
 class ConversationTab extends StatefulWidget {
   const ConversationTab({super.key});
 
@@ -30,8 +33,9 @@ class _ConversationTabState extends State<ConversationTab> {
   Color get _textGhost => _p.textGhost;
   late final ChatSessionRepository _sessionRepository;
   late final TalkSessionRepository _talkSessionRepository;
+  late final BasicSessionRepository _basicSessionRepository;
 
-  /// 0 = 대화(롤플레이), 1 = 톡(ZedTalk).
+  /// 0 = 대화(롤플레이), 1 = 톡(ZedTalk), 2 = 기본(범용 AI 대화).
   int _activeTab = 0;
 
   /// 톱니바퀴로 진입하는 다중 선택(체크박스) 삭제 모드. 탭을 넘어가면 항상 초기화한다.
@@ -43,6 +47,7 @@ class _ConversationTabState extends State<ConversationTab> {
     super.initState();
     _sessionRepository = ChatSessionRepository(AppDatabase.instance);
     _talkSessionRepository = TalkSessionRepository(AppDatabase.instance);
+    _basicSessionRepository = BasicSessionRepository(AppDatabase.instance);
   }
 
   void _switchTab(int tab) {
@@ -66,20 +71,38 @@ class _ConversationTabState extends State<ConversationTab> {
     });
   }
 
+  /// 기본 탭에서 새 범용 대화방을 만들고 바로 들어간다.
+  Future<void> _createBasicSession() async {
+    final newId = await _basicSessionRepository.createSession();
+    if (!mounted) return;
+    Navigator.of(context).push(
+      MaterialPageRoute(builder: (_) => BasicChatScreen(sessionId: newId)),
+    );
+  }
+
   Future<void> _confirmDeleteSelected() async {
     if (_selectedIds.isEmpty) return;
     final l10n = AppLocalizations.of(context)!;
     final isTalk = _activeTab == 1;
+    final isBasic = _activeTab == 2;
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (dialogContext) => AlertDialog(
         backgroundColor: _cardBg,
         title: Text(
-          isTalk ? l10n.talkDeleteConfirmTitle : l10n.conversationTabDeleteConfirmTitle,
+          isTalk
+              ? l10n.talkDeleteConfirmTitle
+              : isBasic
+                  ? l10n.basicDeleteConfirmTitle
+                  : l10n.conversationTabDeleteConfirmTitle,
           style: TextStyle(color: _textPrimary),
         ),
         content: Text(
-          isTalk ? l10n.talkDeleteConfirmContent : l10n.conversationTabDeleteConfirmContent,
+          isTalk
+              ? l10n.talkDeleteConfirmContent
+              : isBasic
+                  ? l10n.basicDeleteConfirmContent
+                  : l10n.conversationTabDeleteConfirmContent,
           style: TextStyle(color: _mutedText),
         ),
         actions: [
@@ -97,6 +120,8 @@ class _ConversationTabState extends State<ConversationTab> {
     if (confirmed != true) return;
     if (isTalk) {
       await _talkSessionRepository.deleteMany(_selectedIds);
+    } else if (isBasic) {
+      await _basicSessionRepository.deleteMany(_selectedIds);
     } else {
       await _sessionRepository.deleteMany(_selectedIds);
     }
@@ -149,36 +174,87 @@ class _ConversationTabState extends State<ConversationTab> {
                     );
                   },
                 )
-              : StreamBuilder<List<TalkSessionSummary>>(
-                  stream: _talkSessionRepository.watchAll(),
-                  builder: (context, snapshot) {
-                    final sessions = snapshot.data ?? const [];
-                    if (sessions.isEmpty) {
-                      return Center(
-                        child: Text(l10n.talkListEmpty, style: TextStyle(color: _textFaint, fontSize: 13)),
-                      );
-                    }
-                    return ListView(
-                      children: sessions
-                          .map((s) => _ConversationTile(
-                                title: s.plotTitle,
-                                subtitle: s.lastMessagePreview.isEmpty
-                                    ? l10n.conversationTilePlaceholder
-                                    : s.lastMessagePreview,
-                                imagePath: s.plotCoverImagePath,
-                                pinned: s.session.pinned,
-                                locked: false,
-                                selecting: _selecting,
-                                selected: _selectedIds.contains(s.session.id),
-                                onToggleSelected: () => _toggleSelected(s.session.id),
-                                onTap: () => Navigator.of(context).push(
-                                  MaterialPageRoute(builder: (_) => TalkChatScreen(sessionId: s.session.id)),
+              : _activeTab == 1
+                  ? StreamBuilder<List<TalkSessionSummary>>(
+                      stream: _talkSessionRepository.watchAll(),
+                      builder: (context, snapshot) {
+                        final sessions = snapshot.data ?? const [];
+                        if (sessions.isEmpty) {
+                          return Center(
+                            child: Text(l10n.talkListEmpty, style: TextStyle(color: _textFaint, fontSize: 13)),
+                          );
+                        }
+                        return ListView(
+                          children: sessions
+                              .map((s) => _ConversationTile(
+                                    title: s.plotTitle,
+                                    subtitle: s.lastMessagePreview.isEmpty
+                                        ? l10n.conversationTilePlaceholder
+                                        : s.lastMessagePreview,
+                                    imagePath: s.plotCoverImagePath,
+                                    pinned: s.session.pinned,
+                                    locked: false,
+                                    selecting: _selecting,
+                                    selected: _selectedIds.contains(s.session.id),
+                                    onToggleSelected: () => _toggleSelected(s.session.id),
+                                    onTap: () => Navigator.of(context).push(
+                                      MaterialPageRoute(builder: (_) => TalkChatScreen(sessionId: s.session.id)),
+                                    ),
+                                  ))
+                              .toList(),
+                        );
+                      },
+                    )
+                  : StreamBuilder<List<BasicSessionSummary>>(
+                      stream: _basicSessionRepository.watchAll(),
+                      builder: (context, snapshot) {
+                        final sessions = snapshot.data ?? const [];
+                        if (sessions.isEmpty) {
+                          return Center(
+                            child: Column(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Text(l10n.basicListEmpty,
+                                    style: TextStyle(color: _textFaint, fontSize: 13)),
+                                const SizedBox(height: 12),
+                                OutlinedButton.icon(
+                                  onPressed: _createBasicSession,
+                                  icon: Icon(Icons.add, color: _p.primary, size: 18),
+                                  label: Text(l10n.basicNewChatButton,
+                                      style: TextStyle(color: _p.primary)),
+                                  style: OutlinedButton.styleFrom(
+                                    side: BorderSide(color: _p.primary),
+                                    shape: RoundedRectangleBorder(
+                                        borderRadius: BorderRadius.circular(20)),
+                                  ),
                                 ),
-                              ))
-                          .toList(),
-                    );
-                  },
-                ),
+                              ],
+                            ),
+                          );
+                        }
+                        return ListView(
+                          children: sessions
+                              .map((s) => _ConversationTile(
+                                    title: s.session.title,
+                                    subtitle: s.lastMessagePreview.isEmpty
+                                        ? l10n.conversationTilePlaceholder
+                                        : s.lastMessagePreview,
+                                    imagePath: null,
+                                    pinned: false,
+                                    locked: false,
+                                    selecting: _selecting,
+                                    selected: _selectedIds.contains(s.session.id),
+                                    onToggleSelected: () => _toggleSelected(s.session.id),
+                                    onTap: () => Navigator.of(context).push(
+                                      MaterialPageRoute(
+                                          builder: (_) =>
+                                              BasicChatScreen(sessionId: s.session.id)),
+                                    ),
+                                  ))
+                              .toList(),
+                        );
+                      },
+                    ),
         ),
       ],
     );
@@ -239,8 +315,26 @@ class _ConversationTabState extends State<ConversationTab> {
               ),
             ),
           ),
+          const SizedBox(width: 16),
+          GestureDetector(
+            onTap: () => _switchTab(2),
+            child: Text(
+              l10n.conversationTabBasicLabel,
+              style: TextStyle(
+                color: _activeTab == 2 ? _textPrimary : _textFaint,
+                fontSize: 18,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+          ),
           const Spacer(),
-          Icon(Icons.manage_search, color: _textPrimary, size: 24),
+          if (_activeTab == 2)
+            GestureDetector(
+              onTap: _createBasicSession,
+              child: Icon(Icons.add_circle_outline, color: _textPrimary, size: 24),
+            )
+          else
+            Icon(Icons.manage_search, color: _textPrimary, size: 24),
           const SizedBox(width: 16),
           GestureDetector(
             onTap: _toggleSelecting,

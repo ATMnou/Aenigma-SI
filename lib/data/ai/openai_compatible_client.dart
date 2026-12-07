@@ -67,6 +67,10 @@ class OpenAiCompatibleClient {
     double? topP,
     double? frequencyPenalty,
     double? presencePenalty,
+    double? minP,
+    double? repetitionPenalty,
+    int? seed,
+    List<String> stop = const [],
     int? maxTokens,
     String? reasoningEffort,
     String? reasoningPrefill,
@@ -97,6 +101,10 @@ class OpenAiCompatibleClient {
     if (topP != null) body['top_p'] = topP;
     if (frequencyPenalty != null) body['frequency_penalty'] = frequencyPenalty;
     if (presencePenalty != null) body['presence_penalty'] = presencePenalty;
+    if (minP != null) body['min_p'] = minP;
+    if (repetitionPenalty != null) body['repetition_penalty'] = repetitionPenalty;
+    if (seed != null) body['seed'] = seed;
+    if (stop.isNotEmpty) body['stop'] = stop;
     if (maxTokens != null) body['max_tokens'] = maxTokens;
     if (reasoningEffort != null && reasoningEffort.isNotEmpty) {
       body['reasoning_effort'] = reasoningEffort;

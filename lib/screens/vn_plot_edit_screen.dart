@@ -11,6 +11,7 @@ import '../data/repositories/vn_background_repository.dart';
 import '../data/theme/color_palette.dart';
 import '../data/theme/palette_scope.dart';
 import '../l10n/app_localizations.dart';
+import '../widgets/plot_instructions_section.dart';
 import '../widgets/dashed_box.dart';
 import '../widgets/local_avatar.dart';
 
@@ -52,6 +53,7 @@ class _VnPlotEditScreenState extends State<VnPlotEditScreen>
 
   final _titleController = TextEditingController();
   final _worldviewController = TextEditingController();
+  final _instructionsForm = PlotInstructionsForm();
   final _shortIntroController = TextEditingController();
   final _imageStore = LocalImageStore();
 
@@ -91,6 +93,7 @@ class _VnPlotEditScreenState extends State<VnPlotEditScreen>
       if (!mounted) return;
       _titleController.text = plot?.title ?? '';
       _worldviewController.text = plot?.description ?? '';
+      if (plot != null) _instructionsForm.load(plot);
       _shortIntroController.text = plot?.shortIntro ?? '';
       _hashtags = (plot?.hashtags ?? '')
           .split(',')
@@ -125,6 +128,7 @@ class _VnPlotEditScreenState extends State<VnPlotEditScreen>
       coverImagePath: _coverImagePath,
       plotType: PlotType.visualNovel,
     );
+    await _plotRepository.updateInstructions(id, _instructionsForm.value);
     if (!mounted) return;
     setState(() {
       _plotId = id;
@@ -140,6 +144,7 @@ class _VnPlotEditScreenState extends State<VnPlotEditScreen>
     _tabController.dispose();
     _titleController.dispose();
     _worldviewController.dispose();
+    _instructionsForm.dispose();
     _shortIntroController.dispose();
     super.dispose();
   }
@@ -166,6 +171,7 @@ class _VnPlotEditScreenState extends State<VnPlotEditScreen>
                           plotId: _plotId,
                           titleController: _titleController,
                           worldviewController: _worldviewController,
+                          instructionsForm: _instructionsForm,
                           hashtags: _hashtags,
                           onHashtagsChanged: (tags) =>
                               setState(() => _hashtags = tags),
@@ -457,6 +463,7 @@ class _VnContentsTab extends StatefulWidget {
     required this.plotId,
     required this.titleController,
     required this.worldviewController,
+    required this.instructionsForm,
     required this.hashtags,
     required this.onHashtagsChanged,
   });
@@ -464,6 +471,7 @@ class _VnContentsTab extends StatefulWidget {
   final int? plotId;
   final TextEditingController titleController;
   final TextEditingController worldviewController;
+  final PlotInstructionsForm instructionsForm;
   final List<String> hashtags;
   final ValueChanged<List<String>> onHashtagsChanged;
 
@@ -716,6 +724,8 @@ class _VnContentsTabState extends State<_VnContentsTab> {
             ),
           ),
         ),
+        const SizedBox(height: 20),
+        PlotInstructionsSection(form: widget.instructionsForm),
         const SizedBox(height: 20),
         _VnSectionHeader(title: l10n.vnEditHashtagsLabel),
         const SizedBox(height: 8),

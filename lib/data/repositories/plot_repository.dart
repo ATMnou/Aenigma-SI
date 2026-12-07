@@ -1,6 +1,7 @@
 import 'package:drift/drift.dart';
 
 import '../db/database.dart';
+import '../import/character_card_parser.dart';
 
 /// 플롯 1건 + 대화량(해당 플롯의 모든 세션에 쌓인 메시지 수) 요약.
 /// 제작 탭의 플롯 목록이 사용한다.
@@ -113,6 +114,19 @@ class PlotRepository {
         vnAiInputAssist: Value(vnAiInputAssist),
         vnDiceEnabled: Value(vnDiceEnabled),
         updatedAt: Value(DateTime.now()),
+      ),
+    );
+  }
+
+  /// 플롯 편집의 '고급 지침' 저장과 카드/`.mzplot` 가져오기가 사용한다.
+  Future<void> updateInstructions(int plotId, CardInstructions instructions) {
+    return (_db.update(_db.plots)..where((p) => p.id.equals(plotId))).write(
+      PlotsCompanion(
+        systemPrompt: Value(instructions.systemPrompt),
+        postHistoryInstructions: Value(instructions.postHistoryInstructions),
+        depthPrompt: Value(instructions.depthPrompt),
+        depthPromptDepth: Value(instructions.depthPromptDepth),
+        depthPromptRole: Value(instructions.depthPromptRole),
       ),
     );
   }

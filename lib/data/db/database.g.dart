@@ -159,6 +159,66 @@ class $PlotsTable extends Plots with TableInfo<$PlotsTable, Plot> {
     ),
     defaultValue: const Constant(true),
   );
+  static const VerificationMeta _systemPromptMeta = const VerificationMeta(
+    'systemPrompt',
+  );
+  @override
+  late final GeneratedColumn<String> systemPrompt = GeneratedColumn<String>(
+    'system_prompt',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(''),
+  );
+  static const VerificationMeta _postHistoryInstructionsMeta =
+      const VerificationMeta('postHistoryInstructions');
+  @override
+  late final GeneratedColumn<String> postHistoryInstructions =
+      GeneratedColumn<String>(
+        'post_history_instructions',
+        aliasedName,
+        false,
+        type: DriftSqlType.string,
+        requiredDuringInsert: false,
+        defaultValue: const Constant(''),
+      );
+  static const VerificationMeta _depthPromptMeta = const VerificationMeta(
+    'depthPrompt',
+  );
+  @override
+  late final GeneratedColumn<String> depthPrompt = GeneratedColumn<String>(
+    'depth_prompt',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(''),
+  );
+  static const VerificationMeta _depthPromptDepthMeta = const VerificationMeta(
+    'depthPromptDepth',
+  );
+  @override
+  late final GeneratedColumn<int> depthPromptDepth = GeneratedColumn<int>(
+    'depth_prompt_depth',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(4),
+  );
+  static const VerificationMeta _depthPromptRoleMeta = const VerificationMeta(
+    'depthPromptRole',
+  );
+  @override
+  late final GeneratedColumn<String> depthPromptRole = GeneratedColumn<String>(
+    'depth_prompt_role',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant('system'),
+  );
   @override
   List<GeneratedColumn> get $columns => [
     id,
@@ -174,6 +234,11 @@ class $PlotsTable extends Plots with TableInfo<$PlotsTable, Plot> {
     vnInputMode,
     vnAiInputAssist,
     vnDiceEnabled,
+    systemPrompt,
+    postHistoryInstructions,
+    depthPrompt,
+    depthPromptDepth,
+    depthPromptRole,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -260,6 +325,51 @@ class $PlotsTable extends Plots with TableInfo<$PlotsTable, Plot> {
         ),
       );
     }
+    if (data.containsKey('system_prompt')) {
+      context.handle(
+        _systemPromptMeta,
+        systemPrompt.isAcceptableOrUnknown(
+          data['system_prompt']!,
+          _systemPromptMeta,
+        ),
+      );
+    }
+    if (data.containsKey('post_history_instructions')) {
+      context.handle(
+        _postHistoryInstructionsMeta,
+        postHistoryInstructions.isAcceptableOrUnknown(
+          data['post_history_instructions']!,
+          _postHistoryInstructionsMeta,
+        ),
+      );
+    }
+    if (data.containsKey('depth_prompt')) {
+      context.handle(
+        _depthPromptMeta,
+        depthPrompt.isAcceptableOrUnknown(
+          data['depth_prompt']!,
+          _depthPromptMeta,
+        ),
+      );
+    }
+    if (data.containsKey('depth_prompt_depth')) {
+      context.handle(
+        _depthPromptDepthMeta,
+        depthPromptDepth.isAcceptableOrUnknown(
+          data['depth_prompt_depth']!,
+          _depthPromptDepthMeta,
+        ),
+      );
+    }
+    if (data.containsKey('depth_prompt_role')) {
+      context.handle(
+        _depthPromptRoleMeta,
+        depthPromptRole.isAcceptableOrUnknown(
+          data['depth_prompt_role']!,
+          _depthPromptRoleMeta,
+        ),
+      );
+    }
     return context;
   }
 
@@ -327,6 +437,26 @@ class $PlotsTable extends Plots with TableInfo<$PlotsTable, Plot> {
         DriftSqlType.bool,
         data['${effectivePrefix}vn_dice_enabled'],
       )!,
+      systemPrompt: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}system_prompt'],
+      )!,
+      postHistoryInstructions: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}post_history_instructions'],
+      )!,
+      depthPrompt: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}depth_prompt'],
+      )!,
+      depthPromptDepth: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}depth_prompt_depth'],
+      )!,
+      depthPromptRole: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}depth_prompt_role'],
+      )!,
     );
   }
 
@@ -361,6 +491,18 @@ class Plot extends DataClass implements Insertable<Plot> {
   final VnInputMode vnInputMode;
   final bool vnAiInputAssist;
   final bool vnDiceEnabled;
+
+  /// 아래 5개는 SillyTavern 카드의 지침 필드(system_prompt / post_history_instructions /
+  /// extensions.depth_prompt)에 대응한다. 비어 있으면 프롬프트에 아무것도 넣지 않는다.
+  final String systemPrompt;
+  final String postHistoryInstructions;
+  final String depthPrompt;
+
+  /// [depthPrompt]를 최근 메시지 몇 개 앞에 끼워 넣을지(0이면 맨 끝).
+  final int depthPromptDepth;
+
+  /// 'system' / 'user' / 'assistant'.
+  final String depthPromptRole;
   const Plot({
     required this.id,
     required this.title,
@@ -375,6 +517,11 @@ class Plot extends DataClass implements Insertable<Plot> {
     required this.vnInputMode,
     required this.vnAiInputAssist,
     required this.vnDiceEnabled,
+    required this.systemPrompt,
+    required this.postHistoryInstructions,
+    required this.depthPrompt,
+    required this.depthPromptDepth,
+    required this.depthPromptRole,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -408,6 +555,13 @@ class Plot extends DataClass implements Insertable<Plot> {
     }
     map['vn_ai_input_assist'] = Variable<bool>(vnAiInputAssist);
     map['vn_dice_enabled'] = Variable<bool>(vnDiceEnabled);
+    map['system_prompt'] = Variable<String>(systemPrompt);
+    map['post_history_instructions'] = Variable<String>(
+      postHistoryInstructions,
+    );
+    map['depth_prompt'] = Variable<String>(depthPrompt);
+    map['depth_prompt_depth'] = Variable<int>(depthPromptDepth);
+    map['depth_prompt_role'] = Variable<String>(depthPromptRole);
     return map;
   }
 
@@ -430,6 +584,11 @@ class Plot extends DataClass implements Insertable<Plot> {
       vnInputMode: Value(vnInputMode),
       vnAiInputAssist: Value(vnAiInputAssist),
       vnDiceEnabled: Value(vnDiceEnabled),
+      systemPrompt: Value(systemPrompt),
+      postHistoryInstructions: Value(postHistoryInstructions),
+      depthPrompt: Value(depthPrompt),
+      depthPromptDepth: Value(depthPromptDepth),
+      depthPromptRole: Value(depthPromptRole),
     );
   }
 
@@ -458,6 +617,13 @@ class Plot extends DataClass implements Insertable<Plot> {
       ),
       vnAiInputAssist: serializer.fromJson<bool>(json['vnAiInputAssist']),
       vnDiceEnabled: serializer.fromJson<bool>(json['vnDiceEnabled']),
+      systemPrompt: serializer.fromJson<String>(json['systemPrompt']),
+      postHistoryInstructions: serializer.fromJson<String>(
+        json['postHistoryInstructions'],
+      ),
+      depthPrompt: serializer.fromJson<String>(json['depthPrompt']),
+      depthPromptDepth: serializer.fromJson<int>(json['depthPromptDepth']),
+      depthPromptRole: serializer.fromJson<String>(json['depthPromptRole']),
     );
   }
   @override
@@ -483,6 +649,13 @@ class Plot extends DataClass implements Insertable<Plot> {
       ),
       'vnAiInputAssist': serializer.toJson<bool>(vnAiInputAssist),
       'vnDiceEnabled': serializer.toJson<bool>(vnDiceEnabled),
+      'systemPrompt': serializer.toJson<String>(systemPrompt),
+      'postHistoryInstructions': serializer.toJson<String>(
+        postHistoryInstructions,
+      ),
+      'depthPrompt': serializer.toJson<String>(depthPrompt),
+      'depthPromptDepth': serializer.toJson<int>(depthPromptDepth),
+      'depthPromptRole': serializer.toJson<String>(depthPromptRole),
     };
   }
 
@@ -500,6 +673,11 @@ class Plot extends DataClass implements Insertable<Plot> {
     VnInputMode? vnInputMode,
     bool? vnAiInputAssist,
     bool? vnDiceEnabled,
+    String? systemPrompt,
+    String? postHistoryInstructions,
+    String? depthPrompt,
+    int? depthPromptDepth,
+    String? depthPromptRole,
   }) => Plot(
     id: id ?? this.id,
     title: title ?? this.title,
@@ -516,6 +694,12 @@ class Plot extends DataClass implements Insertable<Plot> {
     vnInputMode: vnInputMode ?? this.vnInputMode,
     vnAiInputAssist: vnAiInputAssist ?? this.vnAiInputAssist,
     vnDiceEnabled: vnDiceEnabled ?? this.vnDiceEnabled,
+    systemPrompt: systemPrompt ?? this.systemPrompt,
+    postHistoryInstructions:
+        postHistoryInstructions ?? this.postHistoryInstructions,
+    depthPrompt: depthPrompt ?? this.depthPrompt,
+    depthPromptDepth: depthPromptDepth ?? this.depthPromptDepth,
+    depthPromptRole: depthPromptRole ?? this.depthPromptRole,
   );
   Plot copyWithCompanion(PlotsCompanion data) {
     return Plot(
@@ -546,6 +730,21 @@ class Plot extends DataClass implements Insertable<Plot> {
       vnDiceEnabled: data.vnDiceEnabled.present
           ? data.vnDiceEnabled.value
           : this.vnDiceEnabled,
+      systemPrompt: data.systemPrompt.present
+          ? data.systemPrompt.value
+          : this.systemPrompt,
+      postHistoryInstructions: data.postHistoryInstructions.present
+          ? data.postHistoryInstructions.value
+          : this.postHistoryInstructions,
+      depthPrompt: data.depthPrompt.present
+          ? data.depthPrompt.value
+          : this.depthPrompt,
+      depthPromptDepth: data.depthPromptDepth.present
+          ? data.depthPromptDepth.value
+          : this.depthPromptDepth,
+      depthPromptRole: data.depthPromptRole.present
+          ? data.depthPromptRole.value
+          : this.depthPromptRole,
     );
   }
 
@@ -564,7 +763,12 @@ class Plot extends DataClass implements Insertable<Plot> {
           ..write('plotType: $plotType, ')
           ..write('vnInputMode: $vnInputMode, ')
           ..write('vnAiInputAssist: $vnAiInputAssist, ')
-          ..write('vnDiceEnabled: $vnDiceEnabled')
+          ..write('vnDiceEnabled: $vnDiceEnabled, ')
+          ..write('systemPrompt: $systemPrompt, ')
+          ..write('postHistoryInstructions: $postHistoryInstructions, ')
+          ..write('depthPrompt: $depthPrompt, ')
+          ..write('depthPromptDepth: $depthPromptDepth, ')
+          ..write('depthPromptRole: $depthPromptRole')
           ..write(')'))
         .toString();
   }
@@ -584,6 +788,11 @@ class Plot extends DataClass implements Insertable<Plot> {
     vnInputMode,
     vnAiInputAssist,
     vnDiceEnabled,
+    systemPrompt,
+    postHistoryInstructions,
+    depthPrompt,
+    depthPromptDepth,
+    depthPromptRole,
   );
   @override
   bool operator ==(Object other) =>
@@ -601,7 +810,12 @@ class Plot extends DataClass implements Insertable<Plot> {
           other.plotType == this.plotType &&
           other.vnInputMode == this.vnInputMode &&
           other.vnAiInputAssist == this.vnAiInputAssist &&
-          other.vnDiceEnabled == this.vnDiceEnabled);
+          other.vnDiceEnabled == this.vnDiceEnabled &&
+          other.systemPrompt == this.systemPrompt &&
+          other.postHistoryInstructions == this.postHistoryInstructions &&
+          other.depthPrompt == this.depthPrompt &&
+          other.depthPromptDepth == this.depthPromptDepth &&
+          other.depthPromptRole == this.depthPromptRole);
 }
 
 class PlotsCompanion extends UpdateCompanion<Plot> {
@@ -618,6 +832,11 @@ class PlotsCompanion extends UpdateCompanion<Plot> {
   final Value<VnInputMode> vnInputMode;
   final Value<bool> vnAiInputAssist;
   final Value<bool> vnDiceEnabled;
+  final Value<String> systemPrompt;
+  final Value<String> postHistoryInstructions;
+  final Value<String> depthPrompt;
+  final Value<int> depthPromptDepth;
+  final Value<String> depthPromptRole;
   const PlotsCompanion({
     this.id = const Value.absent(),
     this.title = const Value.absent(),
@@ -632,6 +851,11 @@ class PlotsCompanion extends UpdateCompanion<Plot> {
     this.vnInputMode = const Value.absent(),
     this.vnAiInputAssist = const Value.absent(),
     this.vnDiceEnabled = const Value.absent(),
+    this.systemPrompt = const Value.absent(),
+    this.postHistoryInstructions = const Value.absent(),
+    this.depthPrompt = const Value.absent(),
+    this.depthPromptDepth = const Value.absent(),
+    this.depthPromptRole = const Value.absent(),
   });
   PlotsCompanion.insert({
     this.id = const Value.absent(),
@@ -647,6 +871,11 @@ class PlotsCompanion extends UpdateCompanion<Plot> {
     this.vnInputMode = const Value.absent(),
     this.vnAiInputAssist = const Value.absent(),
     this.vnDiceEnabled = const Value.absent(),
+    this.systemPrompt = const Value.absent(),
+    this.postHistoryInstructions = const Value.absent(),
+    this.depthPrompt = const Value.absent(),
+    this.depthPromptDepth = const Value.absent(),
+    this.depthPromptRole = const Value.absent(),
   }) : title = Value(title),
        description = Value(description);
   static Insertable<Plot> custom({
@@ -663,6 +892,11 @@ class PlotsCompanion extends UpdateCompanion<Plot> {
     Expression<int>? vnInputMode,
     Expression<bool>? vnAiInputAssist,
     Expression<bool>? vnDiceEnabled,
+    Expression<String>? systemPrompt,
+    Expression<String>? postHistoryInstructions,
+    Expression<String>? depthPrompt,
+    Expression<int>? depthPromptDepth,
+    Expression<String>? depthPromptRole,
   }) {
     return RawValuesInsertable({
       if (id != null) 'id': id,
@@ -678,6 +912,12 @@ class PlotsCompanion extends UpdateCompanion<Plot> {
       if (vnInputMode != null) 'vn_input_mode': vnInputMode,
       if (vnAiInputAssist != null) 'vn_ai_input_assist': vnAiInputAssist,
       if (vnDiceEnabled != null) 'vn_dice_enabled': vnDiceEnabled,
+      if (systemPrompt != null) 'system_prompt': systemPrompt,
+      if (postHistoryInstructions != null)
+        'post_history_instructions': postHistoryInstructions,
+      if (depthPrompt != null) 'depth_prompt': depthPrompt,
+      if (depthPromptDepth != null) 'depth_prompt_depth': depthPromptDepth,
+      if (depthPromptRole != null) 'depth_prompt_role': depthPromptRole,
     });
   }
 
@@ -695,6 +935,11 @@ class PlotsCompanion extends UpdateCompanion<Plot> {
     Value<VnInputMode>? vnInputMode,
     Value<bool>? vnAiInputAssist,
     Value<bool>? vnDiceEnabled,
+    Value<String>? systemPrompt,
+    Value<String>? postHistoryInstructions,
+    Value<String>? depthPrompt,
+    Value<int>? depthPromptDepth,
+    Value<String>? depthPromptRole,
   }) {
     return PlotsCompanion(
       id: id ?? this.id,
@@ -710,6 +955,12 @@ class PlotsCompanion extends UpdateCompanion<Plot> {
       vnInputMode: vnInputMode ?? this.vnInputMode,
       vnAiInputAssist: vnAiInputAssist ?? this.vnAiInputAssist,
       vnDiceEnabled: vnDiceEnabled ?? this.vnDiceEnabled,
+      systemPrompt: systemPrompt ?? this.systemPrompt,
+      postHistoryInstructions:
+          postHistoryInstructions ?? this.postHistoryInstructions,
+      depthPrompt: depthPrompt ?? this.depthPrompt,
+      depthPromptDepth: depthPromptDepth ?? this.depthPromptDepth,
+      depthPromptRole: depthPromptRole ?? this.depthPromptRole,
     );
   }
 
@@ -761,6 +1012,23 @@ class PlotsCompanion extends UpdateCompanion<Plot> {
     if (vnDiceEnabled.present) {
       map['vn_dice_enabled'] = Variable<bool>(vnDiceEnabled.value);
     }
+    if (systemPrompt.present) {
+      map['system_prompt'] = Variable<String>(systemPrompt.value);
+    }
+    if (postHistoryInstructions.present) {
+      map['post_history_instructions'] = Variable<String>(
+        postHistoryInstructions.value,
+      );
+    }
+    if (depthPrompt.present) {
+      map['depth_prompt'] = Variable<String>(depthPrompt.value);
+    }
+    if (depthPromptDepth.present) {
+      map['depth_prompt_depth'] = Variable<int>(depthPromptDepth.value);
+    }
+    if (depthPromptRole.present) {
+      map['depth_prompt_role'] = Variable<String>(depthPromptRole.value);
+    }
     return map;
   }
 
@@ -779,7 +1047,12 @@ class PlotsCompanion extends UpdateCompanion<Plot> {
           ..write('plotType: $plotType, ')
           ..write('vnInputMode: $vnInputMode, ')
           ..write('vnAiInputAssist: $vnAiInputAssist, ')
-          ..write('vnDiceEnabled: $vnDiceEnabled')
+          ..write('vnDiceEnabled: $vnDiceEnabled, ')
+          ..write('systemPrompt: $systemPrompt, ')
+          ..write('postHistoryInstructions: $postHistoryInstructions, ')
+          ..write('depthPrompt: $depthPrompt, ')
+          ..write('depthPromptDepth: $depthPromptDepth, ')
+          ..write('depthPromptRole: $depthPromptRole')
           ..write(')'))
         .toString();
   }
@@ -4313,6 +4586,59 @@ class $AiPresetsTable extends AiPresets
     requiredDuringInsert: false,
     defaultValue: const Constant(2),
   );
+  static const VerificationMeta _minPMeta = const VerificationMeta('minP');
+  @override
+  late final GeneratedColumn<double> minP = GeneratedColumn<double>(
+    'min_p',
+    aliasedName,
+    true,
+    type: DriftSqlType.double,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _repetitionPenaltyMeta = const VerificationMeta(
+    'repetitionPenalty',
+  );
+  @override
+  late final GeneratedColumn<double> repetitionPenalty =
+      GeneratedColumn<double>(
+        'repetition_penalty',
+        aliasedName,
+        true,
+        type: DriftSqlType.double,
+        requiredDuringInsert: false,
+      );
+  static const VerificationMeta _seedMeta = const VerificationMeta('seed');
+  @override
+  late final GeneratedColumn<int> seed = GeneratedColumn<int>(
+    'seed',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _stopSequencesMeta = const VerificationMeta(
+    'stopSequences',
+  );
+  @override
+  late final GeneratedColumn<String> stopSequences = GeneratedColumn<String>(
+    'stop_sequences',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(''),
+  );
+  static const VerificationMeta _contextTokensMeta = const VerificationMeta(
+    'contextTokens',
+  );
+  @override
+  late final GeneratedColumn<int> contextTokens = GeneratedColumn<int>(
+    'context_tokens',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
   @override
   List<GeneratedColumn> get $columns => [
     id,
@@ -4345,6 +4671,11 @@ class $AiPresetsTable extends AiPresets
     reasoningPrefillText,
     autoRetryOnRefusal,
     refusalMaxRetries,
+    minP,
+    repetitionPenalty,
+    seed,
+    stopSequences,
+    contextTokens,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -4586,6 +4917,45 @@ class $AiPresetsTable extends AiPresets
         ),
       );
     }
+    if (data.containsKey('min_p')) {
+      context.handle(
+        _minPMeta,
+        minP.isAcceptableOrUnknown(data['min_p']!, _minPMeta),
+      );
+    }
+    if (data.containsKey('repetition_penalty')) {
+      context.handle(
+        _repetitionPenaltyMeta,
+        repetitionPenalty.isAcceptableOrUnknown(
+          data['repetition_penalty']!,
+          _repetitionPenaltyMeta,
+        ),
+      );
+    }
+    if (data.containsKey('seed')) {
+      context.handle(
+        _seedMeta,
+        seed.isAcceptableOrUnknown(data['seed']!, _seedMeta),
+      );
+    }
+    if (data.containsKey('stop_sequences')) {
+      context.handle(
+        _stopSequencesMeta,
+        stopSequences.isAcceptableOrUnknown(
+          data['stop_sequences']!,
+          _stopSequencesMeta,
+        ),
+      );
+    }
+    if (data.containsKey('context_tokens')) {
+      context.handle(
+        _contextTokensMeta,
+        contextTokens.isAcceptableOrUnknown(
+          data['context_tokens']!,
+          _contextTokensMeta,
+        ),
+      );
+    }
     return context;
   }
 
@@ -4717,6 +5087,26 @@ class $AiPresetsTable extends AiPresets
         DriftSqlType.int,
         data['${effectivePrefix}refusal_max_retries'],
       )!,
+      minP: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}min_p'],
+      ),
+      repetitionPenalty: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}repetition_penalty'],
+      ),
+      seed: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}seed'],
+      ),
+      stopSequences: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}stop_sequences'],
+      )!,
+      contextTokens: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}context_tokens'],
+      ),
     );
   }
 
@@ -4807,6 +5197,18 @@ class AiPreset extends DataClass implements Insertable<AiPreset> {
 
   /// [autoRetryOnRefusal]이 true일 때 거부 감지 후 재시도하는 최대 횟수(1~5).
   final int refusalMaxRetries;
+
+  /// 추가 샘플러. 전부 null이면 요청에 포함하지 않는다(지원하지 않는 서버가 거부할 수 있다).
+  final double? minP;
+  final double? repetitionPenalty;
+  final int? seed;
+
+  /// 생성을 멈출 문자열. 한 줄에 하나씩 저장하고, 줄바꿈 자체는 `\n`으로 적는다.
+  final String stopSequences;
+
+  /// 답변까지 포함한 전체 컨텍스트의 추정 토큰 상한. null이면 토큰 기준으로는 자르지 않는다.
+  /// 메시지 개수 기준인 [contextLength]와 함께 쓰면 둘 중 더 많이 자르는 쪽이 적용된다.
+  final int? contextTokens;
   const AiPreset({
     required this.id,
     required this.name,
@@ -4838,6 +5240,11 @@ class AiPreset extends DataClass implements Insertable<AiPreset> {
     required this.reasoningPrefillText,
     required this.autoRetryOnRefusal,
     required this.refusalMaxRetries,
+    this.minP,
+    this.repetitionPenalty,
+    this.seed,
+    required this.stopSequences,
+    this.contextTokens,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -4898,6 +5305,19 @@ class AiPreset extends DataClass implements Insertable<AiPreset> {
     map['reasoning_prefill_text'] = Variable<String>(reasoningPrefillText);
     map['auto_retry_on_refusal'] = Variable<bool>(autoRetryOnRefusal);
     map['refusal_max_retries'] = Variable<int>(refusalMaxRetries);
+    if (!nullToAbsent || minP != null) {
+      map['min_p'] = Variable<double>(minP);
+    }
+    if (!nullToAbsent || repetitionPenalty != null) {
+      map['repetition_penalty'] = Variable<double>(repetitionPenalty);
+    }
+    if (!nullToAbsent || seed != null) {
+      map['seed'] = Variable<int>(seed);
+    }
+    map['stop_sequences'] = Variable<String>(stopSequences);
+    if (!nullToAbsent || contextTokens != null) {
+      map['context_tokens'] = Variable<int>(contextTokens);
+    }
     return map;
   }
 
@@ -4949,6 +5369,15 @@ class AiPreset extends DataClass implements Insertable<AiPreset> {
       reasoningPrefillText: Value(reasoningPrefillText),
       autoRetryOnRefusal: Value(autoRetryOnRefusal),
       refusalMaxRetries: Value(refusalMaxRetries),
+      minP: minP == null && nullToAbsent ? const Value.absent() : Value(minP),
+      repetitionPenalty: repetitionPenalty == null && nullToAbsent
+          ? const Value.absent()
+          : Value(repetitionPenalty),
+      seed: seed == null && nullToAbsent ? const Value.absent() : Value(seed),
+      stopSequences: Value(stopSequences),
+      contextTokens: contextTokens == null && nullToAbsent
+          ? const Value.absent()
+          : Value(contextTokens),
     );
   }
 
@@ -5000,6 +5429,13 @@ class AiPreset extends DataClass implements Insertable<AiPreset> {
       ),
       autoRetryOnRefusal: serializer.fromJson<bool>(json['autoRetryOnRefusal']),
       refusalMaxRetries: serializer.fromJson<int>(json['refusalMaxRetries']),
+      minP: serializer.fromJson<double?>(json['minP']),
+      repetitionPenalty: serializer.fromJson<double?>(
+        json['repetitionPenalty'],
+      ),
+      seed: serializer.fromJson<int?>(json['seed']),
+      stopSequences: serializer.fromJson<String>(json['stopSequences']),
+      contextTokens: serializer.fromJson<int?>(json['contextTokens']),
     );
   }
   @override
@@ -5046,6 +5482,11 @@ class AiPreset extends DataClass implements Insertable<AiPreset> {
       'reasoningPrefillText': serializer.toJson<String>(reasoningPrefillText),
       'autoRetryOnRefusal': serializer.toJson<bool>(autoRetryOnRefusal),
       'refusalMaxRetries': serializer.toJson<int>(refusalMaxRetries),
+      'minP': serializer.toJson<double?>(minP),
+      'repetitionPenalty': serializer.toJson<double?>(repetitionPenalty),
+      'seed': serializer.toJson<int?>(seed),
+      'stopSequences': serializer.toJson<String>(stopSequences),
+      'contextTokens': serializer.toJson<int?>(contextTokens),
     };
   }
 
@@ -5080,6 +5521,11 @@ class AiPreset extends DataClass implements Insertable<AiPreset> {
     String? reasoningPrefillText,
     bool? autoRetryOnRefusal,
     int? refusalMaxRetries,
+    Value<double?> minP = const Value.absent(),
+    Value<double?> repetitionPenalty = const Value.absent(),
+    Value<int?> seed = const Value.absent(),
+    String? stopSequences,
+    Value<int?> contextTokens = const Value.absent(),
   }) => AiPreset(
     id: id ?? this.id,
     name: name ?? this.name,
@@ -5126,6 +5572,15 @@ class AiPreset extends DataClass implements Insertable<AiPreset> {
     reasoningPrefillText: reasoningPrefillText ?? this.reasoningPrefillText,
     autoRetryOnRefusal: autoRetryOnRefusal ?? this.autoRetryOnRefusal,
     refusalMaxRetries: refusalMaxRetries ?? this.refusalMaxRetries,
+    minP: minP.present ? minP.value : this.minP,
+    repetitionPenalty: repetitionPenalty.present
+        ? repetitionPenalty.value
+        : this.repetitionPenalty,
+    seed: seed.present ? seed.value : this.seed,
+    stopSequences: stopSequences ?? this.stopSequences,
+    contextTokens: contextTokens.present
+        ? contextTokens.value
+        : this.contextTokens,
   );
   AiPreset copyWithCompanion(AiPresetsCompanion data) {
     return AiPreset(
@@ -5197,6 +5652,17 @@ class AiPreset extends DataClass implements Insertable<AiPreset> {
       refusalMaxRetries: data.refusalMaxRetries.present
           ? data.refusalMaxRetries.value
           : this.refusalMaxRetries,
+      minP: data.minP.present ? data.minP.value : this.minP,
+      repetitionPenalty: data.repetitionPenalty.present
+          ? data.repetitionPenalty.value
+          : this.repetitionPenalty,
+      seed: data.seed.present ? data.seed.value : this.seed,
+      stopSequences: data.stopSequences.present
+          ? data.stopSequences.value
+          : this.stopSequences,
+      contextTokens: data.contextTokens.present
+          ? data.contextTokens.value
+          : this.contextTokens,
     );
   }
 
@@ -5236,7 +5702,12 @@ class AiPreset extends DataClass implements Insertable<AiPreset> {
           ..write('reasoningPrefillEnabled: $reasoningPrefillEnabled, ')
           ..write('reasoningPrefillText: $reasoningPrefillText, ')
           ..write('autoRetryOnRefusal: $autoRetryOnRefusal, ')
-          ..write('refusalMaxRetries: $refusalMaxRetries')
+          ..write('refusalMaxRetries: $refusalMaxRetries, ')
+          ..write('minP: $minP, ')
+          ..write('repetitionPenalty: $repetitionPenalty, ')
+          ..write('seed: $seed, ')
+          ..write('stopSequences: $stopSequences, ')
+          ..write('contextTokens: $contextTokens')
           ..write(')'))
         .toString();
   }
@@ -5273,6 +5744,11 @@ class AiPreset extends DataClass implements Insertable<AiPreset> {
     reasoningPrefillText,
     autoRetryOnRefusal,
     refusalMaxRetries,
+    minP,
+    repetitionPenalty,
+    seed,
+    stopSequences,
+    contextTokens,
   ]);
   @override
   bool operator ==(Object other) =>
@@ -5309,7 +5785,12 @@ class AiPreset extends DataClass implements Insertable<AiPreset> {
           other.reasoningPrefillEnabled == this.reasoningPrefillEnabled &&
           other.reasoningPrefillText == this.reasoningPrefillText &&
           other.autoRetryOnRefusal == this.autoRetryOnRefusal &&
-          other.refusalMaxRetries == this.refusalMaxRetries);
+          other.refusalMaxRetries == this.refusalMaxRetries &&
+          other.minP == this.minP &&
+          other.repetitionPenalty == this.repetitionPenalty &&
+          other.seed == this.seed &&
+          other.stopSequences == this.stopSequences &&
+          other.contextTokens == this.contextTokens);
 }
 
 class AiPresetsCompanion extends UpdateCompanion<AiPreset> {
@@ -5343,6 +5824,11 @@ class AiPresetsCompanion extends UpdateCompanion<AiPreset> {
   final Value<String> reasoningPrefillText;
   final Value<bool> autoRetryOnRefusal;
   final Value<int> refusalMaxRetries;
+  final Value<double?> minP;
+  final Value<double?> repetitionPenalty;
+  final Value<int?> seed;
+  final Value<String> stopSequences;
+  final Value<int?> contextTokens;
   const AiPresetsCompanion({
     this.id = const Value.absent(),
     this.name = const Value.absent(),
@@ -5374,6 +5860,11 @@ class AiPresetsCompanion extends UpdateCompanion<AiPreset> {
     this.reasoningPrefillText = const Value.absent(),
     this.autoRetryOnRefusal = const Value.absent(),
     this.refusalMaxRetries = const Value.absent(),
+    this.minP = const Value.absent(),
+    this.repetitionPenalty = const Value.absent(),
+    this.seed = const Value.absent(),
+    this.stopSequences = const Value.absent(),
+    this.contextTokens = const Value.absent(),
   });
   AiPresetsCompanion.insert({
     this.id = const Value.absent(),
@@ -5406,6 +5897,11 @@ class AiPresetsCompanion extends UpdateCompanion<AiPreset> {
     this.reasoningPrefillText = const Value.absent(),
     this.autoRetryOnRefusal = const Value.absent(),
     this.refusalMaxRetries = const Value.absent(),
+    this.minP = const Value.absent(),
+    this.repetitionPenalty = const Value.absent(),
+    this.seed = const Value.absent(),
+    this.stopSequences = const Value.absent(),
+    this.contextTokens = const Value.absent(),
   }) : name = Value(name),
        baseUrl = Value(baseUrl),
        modelName = Value(modelName);
@@ -5440,6 +5936,11 @@ class AiPresetsCompanion extends UpdateCompanion<AiPreset> {
     Expression<String>? reasoningPrefillText,
     Expression<bool>? autoRetryOnRefusal,
     Expression<int>? refusalMaxRetries,
+    Expression<double>? minP,
+    Expression<double>? repetitionPenalty,
+    Expression<int>? seed,
+    Expression<String>? stopSequences,
+    Expression<int>? contextTokens,
   }) {
     return RawValuesInsertable({
       if (id != null) 'id': id,
@@ -5479,6 +5980,11 @@ class AiPresetsCompanion extends UpdateCompanion<AiPreset> {
       if (autoRetryOnRefusal != null)
         'auto_retry_on_refusal': autoRetryOnRefusal,
       if (refusalMaxRetries != null) 'refusal_max_retries': refusalMaxRetries,
+      if (minP != null) 'min_p': minP,
+      if (repetitionPenalty != null) 'repetition_penalty': repetitionPenalty,
+      if (seed != null) 'seed': seed,
+      if (stopSequences != null) 'stop_sequences': stopSequences,
+      if (contextTokens != null) 'context_tokens': contextTokens,
     });
   }
 
@@ -5513,6 +6019,11 @@ class AiPresetsCompanion extends UpdateCompanion<AiPreset> {
     Value<String>? reasoningPrefillText,
     Value<bool>? autoRetryOnRefusal,
     Value<int>? refusalMaxRetries,
+    Value<double?>? minP,
+    Value<double?>? repetitionPenalty,
+    Value<int?>? seed,
+    Value<String>? stopSequences,
+    Value<int?>? contextTokens,
   }) {
     return AiPresetsCompanion(
       id: id ?? this.id,
@@ -5551,6 +6062,11 @@ class AiPresetsCompanion extends UpdateCompanion<AiPreset> {
       reasoningPrefillText: reasoningPrefillText ?? this.reasoningPrefillText,
       autoRetryOnRefusal: autoRetryOnRefusal ?? this.autoRetryOnRefusal,
       refusalMaxRetries: refusalMaxRetries ?? this.refusalMaxRetries,
+      minP: minP ?? this.minP,
+      repetitionPenalty: repetitionPenalty ?? this.repetitionPenalty,
+      seed: seed ?? this.seed,
+      stopSequences: stopSequences ?? this.stopSequences,
+      contextTokens: contextTokens ?? this.contextTokens,
     );
   }
 
@@ -5659,6 +6175,21 @@ class AiPresetsCompanion extends UpdateCompanion<AiPreset> {
     if (refusalMaxRetries.present) {
       map['refusal_max_retries'] = Variable<int>(refusalMaxRetries.value);
     }
+    if (minP.present) {
+      map['min_p'] = Variable<double>(minP.value);
+    }
+    if (repetitionPenalty.present) {
+      map['repetition_penalty'] = Variable<double>(repetitionPenalty.value);
+    }
+    if (seed.present) {
+      map['seed'] = Variable<int>(seed.value);
+    }
+    if (stopSequences.present) {
+      map['stop_sequences'] = Variable<String>(stopSequences.value);
+    }
+    if (contextTokens.present) {
+      map['context_tokens'] = Variable<int>(contextTokens.value);
+    }
     return map;
   }
 
@@ -5698,7 +6229,12 @@ class AiPresetsCompanion extends UpdateCompanion<AiPreset> {
           ..write('reasoningPrefillEnabled: $reasoningPrefillEnabled, ')
           ..write('reasoningPrefillText: $reasoningPrefillText, ')
           ..write('autoRetryOnRefusal: $autoRetryOnRefusal, ')
-          ..write('refusalMaxRetries: $refusalMaxRetries')
+          ..write('refusalMaxRetries: $refusalMaxRetries, ')
+          ..write('minP: $minP, ')
+          ..write('repetitionPenalty: $repetitionPenalty, ')
+          ..write('seed: $seed, ')
+          ..write('stopSequences: $stopSequences, ')
+          ..write('contextTokens: $contextTokens')
           ..write(')'))
         .toString();
   }
@@ -5837,6 +6373,30 @@ class $ChatSessionsTable extends ChatSessions
     type: DriftSqlType.dateTime,
     requiredDuringInsert: false,
   );
+  static const VerificationMeta _authorNoteMeta = const VerificationMeta(
+    'authorNote',
+  );
+  @override
+  late final GeneratedColumn<String> authorNote = GeneratedColumn<String>(
+    'author_note',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(''),
+  );
+  static const VerificationMeta _authorNoteDepthMeta = const VerificationMeta(
+    'authorNoteDepth',
+  );
+  @override
+  late final GeneratedColumn<int> authorNoteDepth = GeneratedColumn<int>(
+    'author_note_depth',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(4),
+  );
   static const VerificationMeta _vnPlayableCharacterIdMeta =
       const VerificationMeta('vnPlayableCharacterId');
   @override
@@ -5862,6 +6422,8 @@ class $ChatSessionsTable extends ChatSessions
     createdAt,
     updatedAt,
     archivedAt,
+    authorNote,
+    authorNoteDepth,
     vnPlayableCharacterId,
   ];
   @override
@@ -5941,6 +6503,21 @@ class $ChatSessionsTable extends ChatSessions
         archivedAt.isAcceptableOrUnknown(data['archived_at']!, _archivedAtMeta),
       );
     }
+    if (data.containsKey('author_note')) {
+      context.handle(
+        _authorNoteMeta,
+        authorNote.isAcceptableOrUnknown(data['author_note']!, _authorNoteMeta),
+      );
+    }
+    if (data.containsKey('author_note_depth')) {
+      context.handle(
+        _authorNoteDepthMeta,
+        authorNoteDepth.isAcceptableOrUnknown(
+          data['author_note_depth']!,
+          _authorNoteDepthMeta,
+        ),
+      );
+    }
     if (data.containsKey('vn_playable_character_id')) {
       context.handle(
         _vnPlayableCharacterIdMeta,
@@ -5999,6 +6576,14 @@ class $ChatSessionsTable extends ChatSessions
         DriftSqlType.dateTime,
         data['${effectivePrefix}archived_at'],
       ),
+      authorNote: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}author_note'],
+      )!,
+      authorNoteDepth: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}author_note_depth'],
+      )!,
       vnPlayableCharacterId: attachedDatabase.typeMapping.read(
         DriftSqlType.int,
         data['${effectivePrefix}vn_playable_character_id'],
@@ -6029,6 +6614,10 @@ class ChatSession extends DataClass implements Insertable<ChatSession> {
   /// 목록에만 노출되는 보관된 대화이며, 값은 저장된 시각이다.
   final DateTime? archivedAt;
 
+  /// 작가 노트. 이 대화방에서만 쓰는 지침으로, 최근 메시지 [authorNoteDepth]개 앞에 끼워 넣는다.
+  final String authorNote;
+  final int authorNoteDepth;
+
   /// 비주얼 노벨 플롯에서만 쓰인다. 플레이어가 시작할 때 고른 플레이어블 캐릭터
   /// (Characters.isPlayable = true인 행). null이면 아직 안 골랐거나 스토리챗 플롯이다.
   final int? vnPlayableCharacterId;
@@ -6043,6 +6632,8 @@ class ChatSession extends DataClass implements Insertable<ChatSession> {
     required this.createdAt,
     required this.updatedAt,
     this.archivedAt,
+    required this.authorNote,
+    required this.authorNoteDepth,
     this.vnPlayableCharacterId,
   });
   @override
@@ -6068,6 +6659,8 @@ class ChatSession extends DataClass implements Insertable<ChatSession> {
     if (!nullToAbsent || archivedAt != null) {
       map['archived_at'] = Variable<DateTime>(archivedAt);
     }
+    map['author_note'] = Variable<String>(authorNote);
+    map['author_note_depth'] = Variable<int>(authorNoteDepth);
     if (!nullToAbsent || vnPlayableCharacterId != null) {
       map['vn_playable_character_id'] = Variable<int>(vnPlayableCharacterId);
     }
@@ -6095,6 +6688,8 @@ class ChatSession extends DataClass implements Insertable<ChatSession> {
       archivedAt: archivedAt == null && nullToAbsent
           ? const Value.absent()
           : Value(archivedAt),
+      authorNote: Value(authorNote),
+      authorNoteDepth: Value(authorNoteDepth),
       vnPlayableCharacterId: vnPlayableCharacterId == null && nullToAbsent
           ? const Value.absent()
           : Value(vnPlayableCharacterId),
@@ -6121,6 +6716,8 @@ class ChatSession extends DataClass implements Insertable<ChatSession> {
       createdAt: serializer.fromJson<DateTime>(json['createdAt']),
       updatedAt: serializer.fromJson<DateTime>(json['updatedAt']),
       archivedAt: serializer.fromJson<DateTime?>(json['archivedAt']),
+      authorNote: serializer.fromJson<String>(json['authorNote']),
+      authorNoteDepth: serializer.fromJson<int>(json['authorNoteDepth']),
       vnPlayableCharacterId: serializer.fromJson<int?>(
         json['vnPlayableCharacterId'],
       ),
@@ -6142,6 +6739,8 @@ class ChatSession extends DataClass implements Insertable<ChatSession> {
       'createdAt': serializer.toJson<DateTime>(createdAt),
       'updatedAt': serializer.toJson<DateTime>(updatedAt),
       'archivedAt': serializer.toJson<DateTime?>(archivedAt),
+      'authorNote': serializer.toJson<String>(authorNote),
+      'authorNoteDepth': serializer.toJson<int>(authorNoteDepth),
       'vnPlayableCharacterId': serializer.toJson<int?>(vnPlayableCharacterId),
     };
   }
@@ -6157,6 +6756,8 @@ class ChatSession extends DataClass implements Insertable<ChatSession> {
     DateTime? createdAt,
     DateTime? updatedAt,
     Value<DateTime?> archivedAt = const Value.absent(),
+    String? authorNote,
+    int? authorNoteDepth,
     Value<int?> vnPlayableCharacterId = const Value.absent(),
   }) => ChatSession(
     id: id ?? this.id,
@@ -6173,6 +6774,8 @@ class ChatSession extends DataClass implements Insertable<ChatSession> {
     createdAt: createdAt ?? this.createdAt,
     updatedAt: updatedAt ?? this.updatedAt,
     archivedAt: archivedAt.present ? archivedAt.value : this.archivedAt,
+    authorNote: authorNote ?? this.authorNote,
+    authorNoteDepth: authorNoteDepth ?? this.authorNoteDepth,
     vnPlayableCharacterId: vnPlayableCharacterId.present
         ? vnPlayableCharacterId.value
         : this.vnPlayableCharacterId,
@@ -6195,6 +6798,12 @@ class ChatSession extends DataClass implements Insertable<ChatSession> {
       archivedAt: data.archivedAt.present
           ? data.archivedAt.value
           : this.archivedAt,
+      authorNote: data.authorNote.present
+          ? data.authorNote.value
+          : this.authorNote,
+      authorNoteDepth: data.authorNoteDepth.present
+          ? data.authorNoteDepth.value
+          : this.authorNoteDepth,
       vnPlayableCharacterId: data.vnPlayableCharacterId.present
           ? data.vnPlayableCharacterId.value
           : this.vnPlayableCharacterId,
@@ -6214,6 +6823,8 @@ class ChatSession extends DataClass implements Insertable<ChatSession> {
           ..write('createdAt: $createdAt, ')
           ..write('updatedAt: $updatedAt, ')
           ..write('archivedAt: $archivedAt, ')
+          ..write('authorNote: $authorNote, ')
+          ..write('authorNoteDepth: $authorNoteDepth, ')
           ..write('vnPlayableCharacterId: $vnPlayableCharacterId')
           ..write(')'))
         .toString();
@@ -6231,6 +6842,8 @@ class ChatSession extends DataClass implements Insertable<ChatSession> {
     createdAt,
     updatedAt,
     archivedAt,
+    authorNote,
+    authorNoteDepth,
     vnPlayableCharacterId,
   );
   @override
@@ -6247,6 +6860,8 @@ class ChatSession extends DataClass implements Insertable<ChatSession> {
           other.createdAt == this.createdAt &&
           other.updatedAt == this.updatedAt &&
           other.archivedAt == this.archivedAt &&
+          other.authorNote == this.authorNote &&
+          other.authorNoteDepth == this.authorNoteDepth &&
           other.vnPlayableCharacterId == this.vnPlayableCharacterId);
 }
 
@@ -6261,6 +6876,8 @@ class ChatSessionsCompanion extends UpdateCompanion<ChatSession> {
   final Value<DateTime> createdAt;
   final Value<DateTime> updatedAt;
   final Value<DateTime?> archivedAt;
+  final Value<String> authorNote;
+  final Value<int> authorNoteDepth;
   final Value<int?> vnPlayableCharacterId;
   const ChatSessionsCompanion({
     this.id = const Value.absent(),
@@ -6273,6 +6890,8 @@ class ChatSessionsCompanion extends UpdateCompanion<ChatSession> {
     this.createdAt = const Value.absent(),
     this.updatedAt = const Value.absent(),
     this.archivedAt = const Value.absent(),
+    this.authorNote = const Value.absent(),
+    this.authorNoteDepth = const Value.absent(),
     this.vnPlayableCharacterId = const Value.absent(),
   });
   ChatSessionsCompanion.insert({
@@ -6286,6 +6905,8 @@ class ChatSessionsCompanion extends UpdateCompanion<ChatSession> {
     this.createdAt = const Value.absent(),
     this.updatedAt = const Value.absent(),
     this.archivedAt = const Value.absent(),
+    this.authorNote = const Value.absent(),
+    this.authorNoteDepth = const Value.absent(),
     this.vnPlayableCharacterId = const Value.absent(),
   }) : plotId = Value(plotId);
   static Insertable<ChatSession> custom({
@@ -6299,6 +6920,8 @@ class ChatSessionsCompanion extends UpdateCompanion<ChatSession> {
     Expression<DateTime>? createdAt,
     Expression<DateTime>? updatedAt,
     Expression<DateTime>? archivedAt,
+    Expression<String>? authorNote,
+    Expression<int>? authorNoteDepth,
     Expression<int>? vnPlayableCharacterId,
   }) {
     return RawValuesInsertable({
@@ -6314,6 +6937,8 @@ class ChatSessionsCompanion extends UpdateCompanion<ChatSession> {
       if (createdAt != null) 'created_at': createdAt,
       if (updatedAt != null) 'updated_at': updatedAt,
       if (archivedAt != null) 'archived_at': archivedAt,
+      if (authorNote != null) 'author_note': authorNote,
+      if (authorNoteDepth != null) 'author_note_depth': authorNoteDepth,
       if (vnPlayableCharacterId != null)
         'vn_playable_character_id': vnPlayableCharacterId,
     });
@@ -6330,6 +6955,8 @@ class ChatSessionsCompanion extends UpdateCompanion<ChatSession> {
     Value<DateTime>? createdAt,
     Value<DateTime>? updatedAt,
     Value<DateTime?>? archivedAt,
+    Value<String>? authorNote,
+    Value<int>? authorNoteDepth,
     Value<int?>? vnPlayableCharacterId,
   }) {
     return ChatSessionsCompanion(
@@ -6345,6 +6972,8 @@ class ChatSessionsCompanion extends UpdateCompanion<ChatSession> {
       createdAt: createdAt ?? this.createdAt,
       updatedAt: updatedAt ?? this.updatedAt,
       archivedAt: archivedAt ?? this.archivedAt,
+      authorNote: authorNote ?? this.authorNote,
+      authorNoteDepth: authorNoteDepth ?? this.authorNoteDepth,
       vnPlayableCharacterId:
           vnPlayableCharacterId ?? this.vnPlayableCharacterId,
     );
@@ -6387,6 +7016,12 @@ class ChatSessionsCompanion extends UpdateCompanion<ChatSession> {
     if (archivedAt.present) {
       map['archived_at'] = Variable<DateTime>(archivedAt.value);
     }
+    if (authorNote.present) {
+      map['author_note'] = Variable<String>(authorNote.value);
+    }
+    if (authorNoteDepth.present) {
+      map['author_note_depth'] = Variable<int>(authorNoteDepth.value);
+    }
     if (vnPlayableCharacterId.present) {
       map['vn_playable_character_id'] = Variable<int>(
         vnPlayableCharacterId.value,
@@ -6408,6 +7043,8 @@ class ChatSessionsCompanion extends UpdateCompanion<ChatSession> {
           ..write('createdAt: $createdAt, ')
           ..write('updatedAt: $updatedAt, ')
           ..write('archivedAt: $archivedAt, ')
+          ..write('authorNote: $authorNote, ')
+          ..write('authorNoteDepth: $authorNoteDepth, ')
           ..write('vnPlayableCharacterId: $vnPlayableCharacterId')
           ..write(')'))
         .toString();
@@ -7541,6 +8178,27 @@ class $ChatMemorySummariesTable extends ChatMemorySummaries
     type: DriftSqlType.string,
     requiredDuringInsert: true,
   );
+  static const VerificationMeta _pinnedTextMeta = const VerificationMeta(
+    'pinnedText',
+  );
+  @override
+  late final GeneratedColumn<String> pinnedText = GeneratedColumn<String>(
+    'pinned_text',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _pinnedUpToMessageIdMeta =
+      const VerificationMeta('pinnedUpToMessageId');
+  @override
+  late final GeneratedColumn<int> pinnedUpToMessageId = GeneratedColumn<int>(
+    'pinned_up_to_message_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
   static const VerificationMeta _updatedAtMeta = const VerificationMeta(
     'updatedAt',
   );
@@ -7559,6 +8217,8 @@ class $ChatMemorySummariesTable extends ChatMemorySummaries
     sessionId,
     coveredUpToMessageId,
     summaryText,
+    pinnedText,
+    pinnedUpToMessageId,
     updatedAt,
   ];
   @override
@@ -7606,6 +8266,21 @@ class $ChatMemorySummariesTable extends ChatMemorySummaries
     } else if (isInserting) {
       context.missing(_summaryTextMeta);
     }
+    if (data.containsKey('pinned_text')) {
+      context.handle(
+        _pinnedTextMeta,
+        pinnedText.isAcceptableOrUnknown(data['pinned_text']!, _pinnedTextMeta),
+      );
+    }
+    if (data.containsKey('pinned_up_to_message_id')) {
+      context.handle(
+        _pinnedUpToMessageIdMeta,
+        pinnedUpToMessageId.isAcceptableOrUnknown(
+          data['pinned_up_to_message_id']!,
+          _pinnedUpToMessageIdMeta,
+        ),
+      );
+    }
     if (data.containsKey('updated_at')) {
       context.handle(
         _updatedAtMeta,
@@ -7637,6 +8312,14 @@ class $ChatMemorySummariesTable extends ChatMemorySummaries
         DriftSqlType.string,
         data['${effectivePrefix}summary_text'],
       )!,
+      pinnedText: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}pinned_text'],
+      ),
+      pinnedUpToMessageId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}pinned_up_to_message_id'],
+      ),
       updatedAt: attachedDatabase.typeMapping.read(
         DriftSqlType.dateTime,
         data['${effectivePrefix}updated_at'],
@@ -7656,12 +8339,19 @@ class ChatMemorySummary extends DataClass
   final int sessionId;
   final int coveredUpToMessageId;
   final String summaryText;
+
+  /// 사용자가 직접 고친 기억. 값이 있으면 자동 요약이 이 부분을 다시 쓰지 않고,
+  /// [pinnedUpToMessageId] 이후에 잘려나간 대화만 요약해서 뒤에 이어 붙인다.
+  final String? pinnedText;
+  final int? pinnedUpToMessageId;
   final DateTime updatedAt;
   const ChatMemorySummary({
     required this.id,
     required this.sessionId,
     required this.coveredUpToMessageId,
     required this.summaryText,
+    this.pinnedText,
+    this.pinnedUpToMessageId,
     required this.updatedAt,
   });
   @override
@@ -7671,6 +8361,12 @@ class ChatMemorySummary extends DataClass
     map['session_id'] = Variable<int>(sessionId);
     map['covered_up_to_message_id'] = Variable<int>(coveredUpToMessageId);
     map['summary_text'] = Variable<String>(summaryText);
+    if (!nullToAbsent || pinnedText != null) {
+      map['pinned_text'] = Variable<String>(pinnedText);
+    }
+    if (!nullToAbsent || pinnedUpToMessageId != null) {
+      map['pinned_up_to_message_id'] = Variable<int>(pinnedUpToMessageId);
+    }
     map['updated_at'] = Variable<DateTime>(updatedAt);
     return map;
   }
@@ -7681,6 +8377,12 @@ class ChatMemorySummary extends DataClass
       sessionId: Value(sessionId),
       coveredUpToMessageId: Value(coveredUpToMessageId),
       summaryText: Value(summaryText),
+      pinnedText: pinnedText == null && nullToAbsent
+          ? const Value.absent()
+          : Value(pinnedText),
+      pinnedUpToMessageId: pinnedUpToMessageId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(pinnedUpToMessageId),
       updatedAt: Value(updatedAt),
     );
   }
@@ -7697,6 +8399,10 @@ class ChatMemorySummary extends DataClass
         json['coveredUpToMessageId'],
       ),
       summaryText: serializer.fromJson<String>(json['summaryText']),
+      pinnedText: serializer.fromJson<String?>(json['pinnedText']),
+      pinnedUpToMessageId: serializer.fromJson<int?>(
+        json['pinnedUpToMessageId'],
+      ),
       updatedAt: serializer.fromJson<DateTime>(json['updatedAt']),
     );
   }
@@ -7708,6 +8414,8 @@ class ChatMemorySummary extends DataClass
       'sessionId': serializer.toJson<int>(sessionId),
       'coveredUpToMessageId': serializer.toJson<int>(coveredUpToMessageId),
       'summaryText': serializer.toJson<String>(summaryText),
+      'pinnedText': serializer.toJson<String?>(pinnedText),
+      'pinnedUpToMessageId': serializer.toJson<int?>(pinnedUpToMessageId),
       'updatedAt': serializer.toJson<DateTime>(updatedAt),
     };
   }
@@ -7717,12 +8425,18 @@ class ChatMemorySummary extends DataClass
     int? sessionId,
     int? coveredUpToMessageId,
     String? summaryText,
+    Value<String?> pinnedText = const Value.absent(),
+    Value<int?> pinnedUpToMessageId = const Value.absent(),
     DateTime? updatedAt,
   }) => ChatMemorySummary(
     id: id ?? this.id,
     sessionId: sessionId ?? this.sessionId,
     coveredUpToMessageId: coveredUpToMessageId ?? this.coveredUpToMessageId,
     summaryText: summaryText ?? this.summaryText,
+    pinnedText: pinnedText.present ? pinnedText.value : this.pinnedText,
+    pinnedUpToMessageId: pinnedUpToMessageId.present
+        ? pinnedUpToMessageId.value
+        : this.pinnedUpToMessageId,
     updatedAt: updatedAt ?? this.updatedAt,
   );
   ChatMemorySummary copyWithCompanion(ChatMemorySummariesCompanion data) {
@@ -7735,6 +8449,12 @@ class ChatMemorySummary extends DataClass
       summaryText: data.summaryText.present
           ? data.summaryText.value
           : this.summaryText,
+      pinnedText: data.pinnedText.present
+          ? data.pinnedText.value
+          : this.pinnedText,
+      pinnedUpToMessageId: data.pinnedUpToMessageId.present
+          ? data.pinnedUpToMessageId.value
+          : this.pinnedUpToMessageId,
       updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
     );
   }
@@ -7746,14 +8466,23 @@ class ChatMemorySummary extends DataClass
           ..write('sessionId: $sessionId, ')
           ..write('coveredUpToMessageId: $coveredUpToMessageId, ')
           ..write('summaryText: $summaryText, ')
+          ..write('pinnedText: $pinnedText, ')
+          ..write('pinnedUpToMessageId: $pinnedUpToMessageId, ')
           ..write('updatedAt: $updatedAt')
           ..write(')'))
         .toString();
   }
 
   @override
-  int get hashCode =>
-      Object.hash(id, sessionId, coveredUpToMessageId, summaryText, updatedAt);
+  int get hashCode => Object.hash(
+    id,
+    sessionId,
+    coveredUpToMessageId,
+    summaryText,
+    pinnedText,
+    pinnedUpToMessageId,
+    updatedAt,
+  );
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -7762,6 +8491,8 @@ class ChatMemorySummary extends DataClass
           other.sessionId == this.sessionId &&
           other.coveredUpToMessageId == this.coveredUpToMessageId &&
           other.summaryText == this.summaryText &&
+          other.pinnedText == this.pinnedText &&
+          other.pinnedUpToMessageId == this.pinnedUpToMessageId &&
           other.updatedAt == this.updatedAt);
 }
 
@@ -7770,12 +8501,16 @@ class ChatMemorySummariesCompanion extends UpdateCompanion<ChatMemorySummary> {
   final Value<int> sessionId;
   final Value<int> coveredUpToMessageId;
   final Value<String> summaryText;
+  final Value<String?> pinnedText;
+  final Value<int?> pinnedUpToMessageId;
   final Value<DateTime> updatedAt;
   const ChatMemorySummariesCompanion({
     this.id = const Value.absent(),
     this.sessionId = const Value.absent(),
     this.coveredUpToMessageId = const Value.absent(),
     this.summaryText = const Value.absent(),
+    this.pinnedText = const Value.absent(),
+    this.pinnedUpToMessageId = const Value.absent(),
     this.updatedAt = const Value.absent(),
   });
   ChatMemorySummariesCompanion.insert({
@@ -7783,6 +8518,8 @@ class ChatMemorySummariesCompanion extends UpdateCompanion<ChatMemorySummary> {
     required int sessionId,
     required int coveredUpToMessageId,
     required String summaryText,
+    this.pinnedText = const Value.absent(),
+    this.pinnedUpToMessageId = const Value.absent(),
     this.updatedAt = const Value.absent(),
   }) : sessionId = Value(sessionId),
        coveredUpToMessageId = Value(coveredUpToMessageId),
@@ -7792,6 +8529,8 @@ class ChatMemorySummariesCompanion extends UpdateCompanion<ChatMemorySummary> {
     Expression<int>? sessionId,
     Expression<int>? coveredUpToMessageId,
     Expression<String>? summaryText,
+    Expression<String>? pinnedText,
+    Expression<int>? pinnedUpToMessageId,
     Expression<DateTime>? updatedAt,
   }) {
     return RawValuesInsertable({
@@ -7800,6 +8539,9 @@ class ChatMemorySummariesCompanion extends UpdateCompanion<ChatMemorySummary> {
       if (coveredUpToMessageId != null)
         'covered_up_to_message_id': coveredUpToMessageId,
       if (summaryText != null) 'summary_text': summaryText,
+      if (pinnedText != null) 'pinned_text': pinnedText,
+      if (pinnedUpToMessageId != null)
+        'pinned_up_to_message_id': pinnedUpToMessageId,
       if (updatedAt != null) 'updated_at': updatedAt,
     });
   }
@@ -7809,6 +8551,8 @@ class ChatMemorySummariesCompanion extends UpdateCompanion<ChatMemorySummary> {
     Value<int>? sessionId,
     Value<int>? coveredUpToMessageId,
     Value<String>? summaryText,
+    Value<String?>? pinnedText,
+    Value<int?>? pinnedUpToMessageId,
     Value<DateTime>? updatedAt,
   }) {
     return ChatMemorySummariesCompanion(
@@ -7816,6 +8560,8 @@ class ChatMemorySummariesCompanion extends UpdateCompanion<ChatMemorySummary> {
       sessionId: sessionId ?? this.sessionId,
       coveredUpToMessageId: coveredUpToMessageId ?? this.coveredUpToMessageId,
       summaryText: summaryText ?? this.summaryText,
+      pinnedText: pinnedText ?? this.pinnedText,
+      pinnedUpToMessageId: pinnedUpToMessageId ?? this.pinnedUpToMessageId,
       updatedAt: updatedAt ?? this.updatedAt,
     );
   }
@@ -7837,6 +8583,12 @@ class ChatMemorySummariesCompanion extends UpdateCompanion<ChatMemorySummary> {
     if (summaryText.present) {
       map['summary_text'] = Variable<String>(summaryText.value);
     }
+    if (pinnedText.present) {
+      map['pinned_text'] = Variable<String>(pinnedText.value);
+    }
+    if (pinnedUpToMessageId.present) {
+      map['pinned_up_to_message_id'] = Variable<int>(pinnedUpToMessageId.value);
+    }
     if (updatedAt.present) {
       map['updated_at'] = Variable<DateTime>(updatedAt.value);
     }
@@ -7850,6 +8602,8 @@ class ChatMemorySummariesCompanion extends UpdateCompanion<ChatMemorySummary> {
           ..write('sessionId: $sessionId, ')
           ..write('coveredUpToMessageId: $coveredUpToMessageId, ')
           ..write('summaryText: $summaryText, ')
+          ..write('pinnedText: $pinnedText, ')
+          ..write('pinnedUpToMessageId: $pinnedUpToMessageId, ')
           ..write('updatedAt: $updatedAt')
           ..write(')'))
         .toString();
@@ -8944,6 +9698,1253 @@ class TalkMessagesCompanion extends UpdateCompanion<TalkMessage> {
   }
 }
 
+class $BasicSessionsTable extends BasicSessions
+    with TableInfo<$BasicSessionsTable, BasicSession> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $BasicSessionsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<int> id = GeneratedColumn<int>(
+    'id',
+    aliasedName,
+    false,
+    hasAutoIncrement: true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'PRIMARY KEY AUTOINCREMENT',
+    ),
+  );
+  static const VerificationMeta _titleMeta = const VerificationMeta('title');
+  @override
+  late final GeneratedColumn<String> title = GeneratedColumn<String>(
+    'title',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant('새 대화'),
+  );
+  static const VerificationMeta _presetIdMeta = const VerificationMeta(
+    'presetId',
+  );
+  @override
+  late final GeneratedColumn<int> presetId = GeneratedColumn<int>(
+    'preset_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES ai_presets (id) ON DELETE SET NULL',
+    ),
+  );
+  static const VerificationMeta _instructionsMeta = const VerificationMeta(
+    'instructions',
+  );
+  @override
+  late final GeneratedColumn<String> instructions = GeneratedColumn<String>(
+    'instructions',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(''),
+  );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta(
+    'createdAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> createdAt = GeneratedColumn<DateTime>(
+    'created_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+    defaultValue: currentDateAndTime,
+  );
+  static const VerificationMeta _updatedAtMeta = const VerificationMeta(
+    'updatedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> updatedAt = GeneratedColumn<DateTime>(
+    'updated_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+    defaultValue: currentDateAndTime,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    title,
+    presetId,
+    instructions,
+    createdAt,
+    updatedAt,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'basic_sessions';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<BasicSession> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    }
+    if (data.containsKey('title')) {
+      context.handle(
+        _titleMeta,
+        title.isAcceptableOrUnknown(data['title']!, _titleMeta),
+      );
+    }
+    if (data.containsKey('preset_id')) {
+      context.handle(
+        _presetIdMeta,
+        presetId.isAcceptableOrUnknown(data['preset_id']!, _presetIdMeta),
+      );
+    }
+    if (data.containsKey('instructions')) {
+      context.handle(
+        _instructionsMeta,
+        instructions.isAcceptableOrUnknown(
+          data['instructions']!,
+          _instructionsMeta,
+        ),
+      );
+    }
+    if (data.containsKey('created_at')) {
+      context.handle(
+        _createdAtMeta,
+        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
+      );
+    }
+    if (data.containsKey('updated_at')) {
+      context.handle(
+        _updatedAtMeta,
+        updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  BasicSession map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return BasicSession(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}id'],
+      )!,
+      title: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}title'],
+      )!,
+      presetId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}preset_id'],
+      ),
+      instructions: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}instructions'],
+      )!,
+      createdAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}created_at'],
+      )!,
+      updatedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}updated_at'],
+      )!,
+    );
+  }
+
+  @override
+  $BasicSessionsTable createAlias(String alias) {
+    return $BasicSessionsTable(attachedDatabase, alias);
+  }
+}
+
+class BasicSession extends DataClass implements Insertable<BasicSession> {
+  final int id;
+  final String title;
+  final int? presetId;
+  final String instructions;
+  final DateTime createdAt;
+  final DateTime updatedAt;
+  const BasicSession({
+    required this.id,
+    required this.title,
+    this.presetId,
+    required this.instructions,
+    required this.createdAt,
+    required this.updatedAt,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<int>(id);
+    map['title'] = Variable<String>(title);
+    if (!nullToAbsent || presetId != null) {
+      map['preset_id'] = Variable<int>(presetId);
+    }
+    map['instructions'] = Variable<String>(instructions);
+    map['created_at'] = Variable<DateTime>(createdAt);
+    map['updated_at'] = Variable<DateTime>(updatedAt);
+    return map;
+  }
+
+  BasicSessionsCompanion toCompanion(bool nullToAbsent) {
+    return BasicSessionsCompanion(
+      id: Value(id),
+      title: Value(title),
+      presetId: presetId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(presetId),
+      instructions: Value(instructions),
+      createdAt: Value(createdAt),
+      updatedAt: Value(updatedAt),
+    );
+  }
+
+  factory BasicSession.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return BasicSession(
+      id: serializer.fromJson<int>(json['id']),
+      title: serializer.fromJson<String>(json['title']),
+      presetId: serializer.fromJson<int?>(json['presetId']),
+      instructions: serializer.fromJson<String>(json['instructions']),
+      createdAt: serializer.fromJson<DateTime>(json['createdAt']),
+      updatedAt: serializer.fromJson<DateTime>(json['updatedAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<int>(id),
+      'title': serializer.toJson<String>(title),
+      'presetId': serializer.toJson<int?>(presetId),
+      'instructions': serializer.toJson<String>(instructions),
+      'createdAt': serializer.toJson<DateTime>(createdAt),
+      'updatedAt': serializer.toJson<DateTime>(updatedAt),
+    };
+  }
+
+  BasicSession copyWith({
+    int? id,
+    String? title,
+    Value<int?> presetId = const Value.absent(),
+    String? instructions,
+    DateTime? createdAt,
+    DateTime? updatedAt,
+  }) => BasicSession(
+    id: id ?? this.id,
+    title: title ?? this.title,
+    presetId: presetId.present ? presetId.value : this.presetId,
+    instructions: instructions ?? this.instructions,
+    createdAt: createdAt ?? this.createdAt,
+    updatedAt: updatedAt ?? this.updatedAt,
+  );
+  BasicSession copyWithCompanion(BasicSessionsCompanion data) {
+    return BasicSession(
+      id: data.id.present ? data.id.value : this.id,
+      title: data.title.present ? data.title.value : this.title,
+      presetId: data.presetId.present ? data.presetId.value : this.presetId,
+      instructions: data.instructions.present
+          ? data.instructions.value
+          : this.instructions,
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+      updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('BasicSession(')
+          ..write('id: $id, ')
+          ..write('title: $title, ')
+          ..write('presetId: $presetId, ')
+          ..write('instructions: $instructions, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode =>
+      Object.hash(id, title, presetId, instructions, createdAt, updatedAt);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is BasicSession &&
+          other.id == this.id &&
+          other.title == this.title &&
+          other.presetId == this.presetId &&
+          other.instructions == this.instructions &&
+          other.createdAt == this.createdAt &&
+          other.updatedAt == this.updatedAt);
+}
+
+class BasicSessionsCompanion extends UpdateCompanion<BasicSession> {
+  final Value<int> id;
+  final Value<String> title;
+  final Value<int?> presetId;
+  final Value<String> instructions;
+  final Value<DateTime> createdAt;
+  final Value<DateTime> updatedAt;
+  const BasicSessionsCompanion({
+    this.id = const Value.absent(),
+    this.title = const Value.absent(),
+    this.presetId = const Value.absent(),
+    this.instructions = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+  });
+  BasicSessionsCompanion.insert({
+    this.id = const Value.absent(),
+    this.title = const Value.absent(),
+    this.presetId = const Value.absent(),
+    this.instructions = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+  });
+  static Insertable<BasicSession> custom({
+    Expression<int>? id,
+    Expression<String>? title,
+    Expression<int>? presetId,
+    Expression<String>? instructions,
+    Expression<DateTime>? createdAt,
+    Expression<DateTime>? updatedAt,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (title != null) 'title': title,
+      if (presetId != null) 'preset_id': presetId,
+      if (instructions != null) 'instructions': instructions,
+      if (createdAt != null) 'created_at': createdAt,
+      if (updatedAt != null) 'updated_at': updatedAt,
+    });
+  }
+
+  BasicSessionsCompanion copyWith({
+    Value<int>? id,
+    Value<String>? title,
+    Value<int?>? presetId,
+    Value<String>? instructions,
+    Value<DateTime>? createdAt,
+    Value<DateTime>? updatedAt,
+  }) {
+    return BasicSessionsCompanion(
+      id: id ?? this.id,
+      title: title ?? this.title,
+      presetId: presetId ?? this.presetId,
+      instructions: instructions ?? this.instructions,
+      createdAt: createdAt ?? this.createdAt,
+      updatedAt: updatedAt ?? this.updatedAt,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<int>(id.value);
+    }
+    if (title.present) {
+      map['title'] = Variable<String>(title.value);
+    }
+    if (presetId.present) {
+      map['preset_id'] = Variable<int>(presetId.value);
+    }
+    if (instructions.present) {
+      map['instructions'] = Variable<String>(instructions.value);
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<DateTime>(createdAt.value);
+    }
+    if (updatedAt.present) {
+      map['updated_at'] = Variable<DateTime>(updatedAt.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('BasicSessionsCompanion(')
+          ..write('id: $id, ')
+          ..write('title: $title, ')
+          ..write('presetId: $presetId, ')
+          ..write('instructions: $instructions, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $BasicMessagesTable extends BasicMessages
+    with TableInfo<$BasicMessagesTable, BasicMessage> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $BasicMessagesTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<int> id = GeneratedColumn<int>(
+    'id',
+    aliasedName,
+    false,
+    hasAutoIncrement: true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'PRIMARY KEY AUTOINCREMENT',
+    ),
+  );
+  static const VerificationMeta _sessionIdMeta = const VerificationMeta(
+    'sessionId',
+  );
+  @override
+  late final GeneratedColumn<int> sessionId = GeneratedColumn<int>(
+    'session_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES basic_sessions (id) ON DELETE CASCADE',
+    ),
+  );
+  @override
+  late final GeneratedColumnWithTypeConverter<BasicMessageSender, int> sender =
+      GeneratedColumn<int>(
+        'sender',
+        aliasedName,
+        false,
+        type: DriftSqlType.int,
+        requiredDuringInsert: true,
+      ).withConverter<BasicMessageSender>($BasicMessagesTable.$convertersender);
+  static const VerificationMeta _contentMeta = const VerificationMeta(
+    'content',
+  );
+  @override
+  late final GeneratedColumn<String> content = GeneratedColumn<String>(
+    'content',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(''),
+  );
+  static const VerificationMeta _attachmentPathMeta = const VerificationMeta(
+    'attachmentPath',
+  );
+  @override
+  late final GeneratedColumn<String> attachmentPath = GeneratedColumn<String>(
+    'attachment_path',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  @override
+  late final GeneratedColumnWithTypeConverter<TalkAttachmentType?, int>
+  attachmentType =
+      GeneratedColumn<int>(
+        'attachment_type',
+        aliasedName,
+        true,
+        type: DriftSqlType.int,
+        requiredDuringInsert: false,
+      ).withConverter<TalkAttachmentType?>(
+        $BasicMessagesTable.$converterattachmentTypen,
+      );
+  static const VerificationMeta _attachmentTextMeta = const VerificationMeta(
+    'attachmentText',
+  );
+  @override
+  late final GeneratedColumn<String> attachmentText = GeneratedColumn<String>(
+    'attachment_text',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta(
+    'createdAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> createdAt = GeneratedColumn<DateTime>(
+    'created_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+    defaultValue: currentDateAndTime,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    sessionId,
+    sender,
+    content,
+    attachmentPath,
+    attachmentType,
+    attachmentText,
+    createdAt,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'basic_messages';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<BasicMessage> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    }
+    if (data.containsKey('session_id')) {
+      context.handle(
+        _sessionIdMeta,
+        sessionId.isAcceptableOrUnknown(data['session_id']!, _sessionIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_sessionIdMeta);
+    }
+    if (data.containsKey('content')) {
+      context.handle(
+        _contentMeta,
+        content.isAcceptableOrUnknown(data['content']!, _contentMeta),
+      );
+    }
+    if (data.containsKey('attachment_path')) {
+      context.handle(
+        _attachmentPathMeta,
+        attachmentPath.isAcceptableOrUnknown(
+          data['attachment_path']!,
+          _attachmentPathMeta,
+        ),
+      );
+    }
+    if (data.containsKey('attachment_text')) {
+      context.handle(
+        _attachmentTextMeta,
+        attachmentText.isAcceptableOrUnknown(
+          data['attachment_text']!,
+          _attachmentTextMeta,
+        ),
+      );
+    }
+    if (data.containsKey('created_at')) {
+      context.handle(
+        _createdAtMeta,
+        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  BasicMessage map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return BasicMessage(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}id'],
+      )!,
+      sessionId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}session_id'],
+      )!,
+      sender: $BasicMessagesTable.$convertersender.fromSql(
+        attachedDatabase.typeMapping.read(
+          DriftSqlType.int,
+          data['${effectivePrefix}sender'],
+        )!,
+      ),
+      content: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}content'],
+      )!,
+      attachmentPath: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}attachment_path'],
+      ),
+      attachmentType: $BasicMessagesTable.$converterattachmentTypen.fromSql(
+        attachedDatabase.typeMapping.read(
+          DriftSqlType.int,
+          data['${effectivePrefix}attachment_type'],
+        ),
+      ),
+      attachmentText: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}attachment_text'],
+      ),
+      createdAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}created_at'],
+      )!,
+    );
+  }
+
+  @override
+  $BasicMessagesTable createAlias(String alias) {
+    return $BasicMessagesTable(attachedDatabase, alias);
+  }
+
+  static JsonTypeConverter2<BasicMessageSender, int, int> $convertersender =
+      const EnumIndexConverter<BasicMessageSender>(BasicMessageSender.values);
+  static JsonTypeConverter2<TalkAttachmentType, int, int>
+  $converterattachmentType = const EnumIndexConverter<TalkAttachmentType>(
+    TalkAttachmentType.values,
+  );
+  static JsonTypeConverter2<TalkAttachmentType?, int?, int?>
+  $converterattachmentTypen = JsonTypeConverter2.asNullable(
+    $converterattachmentType,
+  );
+}
+
+class BasicMessage extends DataClass implements Insertable<BasicMessage> {
+  final int id;
+  final int sessionId;
+  final BasicMessageSender sender;
+  final String content;
+  final String? attachmentPath;
+  final TalkAttachmentType? attachmentType;
+
+  /// 문서 첨부에서 추출한 텍스트. 이미지/영상은 비전으로 보내고, 문서는 이 텍스트를
+  /// 본문에 덧붙여서 AI에게 전달한다.
+  final String? attachmentText;
+  final DateTime createdAt;
+  const BasicMessage({
+    required this.id,
+    required this.sessionId,
+    required this.sender,
+    required this.content,
+    this.attachmentPath,
+    this.attachmentType,
+    this.attachmentText,
+    required this.createdAt,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<int>(id);
+    map['session_id'] = Variable<int>(sessionId);
+    {
+      map['sender'] = Variable<int>(
+        $BasicMessagesTable.$convertersender.toSql(sender),
+      );
+    }
+    map['content'] = Variable<String>(content);
+    if (!nullToAbsent || attachmentPath != null) {
+      map['attachment_path'] = Variable<String>(attachmentPath);
+    }
+    if (!nullToAbsent || attachmentType != null) {
+      map['attachment_type'] = Variable<int>(
+        $BasicMessagesTable.$converterattachmentTypen.toSql(attachmentType),
+      );
+    }
+    if (!nullToAbsent || attachmentText != null) {
+      map['attachment_text'] = Variable<String>(attachmentText);
+    }
+    map['created_at'] = Variable<DateTime>(createdAt);
+    return map;
+  }
+
+  BasicMessagesCompanion toCompanion(bool nullToAbsent) {
+    return BasicMessagesCompanion(
+      id: Value(id),
+      sessionId: Value(sessionId),
+      sender: Value(sender),
+      content: Value(content),
+      attachmentPath: attachmentPath == null && nullToAbsent
+          ? const Value.absent()
+          : Value(attachmentPath),
+      attachmentType: attachmentType == null && nullToAbsent
+          ? const Value.absent()
+          : Value(attachmentType),
+      attachmentText: attachmentText == null && nullToAbsent
+          ? const Value.absent()
+          : Value(attachmentText),
+      createdAt: Value(createdAt),
+    );
+  }
+
+  factory BasicMessage.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return BasicMessage(
+      id: serializer.fromJson<int>(json['id']),
+      sessionId: serializer.fromJson<int>(json['sessionId']),
+      sender: $BasicMessagesTable.$convertersender.fromJson(
+        serializer.fromJson<int>(json['sender']),
+      ),
+      content: serializer.fromJson<String>(json['content']),
+      attachmentPath: serializer.fromJson<String?>(json['attachmentPath']),
+      attachmentType: $BasicMessagesTable.$converterattachmentTypen.fromJson(
+        serializer.fromJson<int?>(json['attachmentType']),
+      ),
+      attachmentText: serializer.fromJson<String?>(json['attachmentText']),
+      createdAt: serializer.fromJson<DateTime>(json['createdAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<int>(id),
+      'sessionId': serializer.toJson<int>(sessionId),
+      'sender': serializer.toJson<int>(
+        $BasicMessagesTable.$convertersender.toJson(sender),
+      ),
+      'content': serializer.toJson<String>(content),
+      'attachmentPath': serializer.toJson<String?>(attachmentPath),
+      'attachmentType': serializer.toJson<int?>(
+        $BasicMessagesTable.$converterattachmentTypen.toJson(attachmentType),
+      ),
+      'attachmentText': serializer.toJson<String?>(attachmentText),
+      'createdAt': serializer.toJson<DateTime>(createdAt),
+    };
+  }
+
+  BasicMessage copyWith({
+    int? id,
+    int? sessionId,
+    BasicMessageSender? sender,
+    String? content,
+    Value<String?> attachmentPath = const Value.absent(),
+    Value<TalkAttachmentType?> attachmentType = const Value.absent(),
+    Value<String?> attachmentText = const Value.absent(),
+    DateTime? createdAt,
+  }) => BasicMessage(
+    id: id ?? this.id,
+    sessionId: sessionId ?? this.sessionId,
+    sender: sender ?? this.sender,
+    content: content ?? this.content,
+    attachmentPath: attachmentPath.present
+        ? attachmentPath.value
+        : this.attachmentPath,
+    attachmentType: attachmentType.present
+        ? attachmentType.value
+        : this.attachmentType,
+    attachmentText: attachmentText.present
+        ? attachmentText.value
+        : this.attachmentText,
+    createdAt: createdAt ?? this.createdAt,
+  );
+  BasicMessage copyWithCompanion(BasicMessagesCompanion data) {
+    return BasicMessage(
+      id: data.id.present ? data.id.value : this.id,
+      sessionId: data.sessionId.present ? data.sessionId.value : this.sessionId,
+      sender: data.sender.present ? data.sender.value : this.sender,
+      content: data.content.present ? data.content.value : this.content,
+      attachmentPath: data.attachmentPath.present
+          ? data.attachmentPath.value
+          : this.attachmentPath,
+      attachmentType: data.attachmentType.present
+          ? data.attachmentType.value
+          : this.attachmentType,
+      attachmentText: data.attachmentText.present
+          ? data.attachmentText.value
+          : this.attachmentText,
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('BasicMessage(')
+          ..write('id: $id, ')
+          ..write('sessionId: $sessionId, ')
+          ..write('sender: $sender, ')
+          ..write('content: $content, ')
+          ..write('attachmentPath: $attachmentPath, ')
+          ..write('attachmentType: $attachmentType, ')
+          ..write('attachmentText: $attachmentText, ')
+          ..write('createdAt: $createdAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    sessionId,
+    sender,
+    content,
+    attachmentPath,
+    attachmentType,
+    attachmentText,
+    createdAt,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is BasicMessage &&
+          other.id == this.id &&
+          other.sessionId == this.sessionId &&
+          other.sender == this.sender &&
+          other.content == this.content &&
+          other.attachmentPath == this.attachmentPath &&
+          other.attachmentType == this.attachmentType &&
+          other.attachmentText == this.attachmentText &&
+          other.createdAt == this.createdAt);
+}
+
+class BasicMessagesCompanion extends UpdateCompanion<BasicMessage> {
+  final Value<int> id;
+  final Value<int> sessionId;
+  final Value<BasicMessageSender> sender;
+  final Value<String> content;
+  final Value<String?> attachmentPath;
+  final Value<TalkAttachmentType?> attachmentType;
+  final Value<String?> attachmentText;
+  final Value<DateTime> createdAt;
+  const BasicMessagesCompanion({
+    this.id = const Value.absent(),
+    this.sessionId = const Value.absent(),
+    this.sender = const Value.absent(),
+    this.content = const Value.absent(),
+    this.attachmentPath = const Value.absent(),
+    this.attachmentType = const Value.absent(),
+    this.attachmentText = const Value.absent(),
+    this.createdAt = const Value.absent(),
+  });
+  BasicMessagesCompanion.insert({
+    this.id = const Value.absent(),
+    required int sessionId,
+    required BasicMessageSender sender,
+    this.content = const Value.absent(),
+    this.attachmentPath = const Value.absent(),
+    this.attachmentType = const Value.absent(),
+    this.attachmentText = const Value.absent(),
+    this.createdAt = const Value.absent(),
+  }) : sessionId = Value(sessionId),
+       sender = Value(sender);
+  static Insertable<BasicMessage> custom({
+    Expression<int>? id,
+    Expression<int>? sessionId,
+    Expression<int>? sender,
+    Expression<String>? content,
+    Expression<String>? attachmentPath,
+    Expression<int>? attachmentType,
+    Expression<String>? attachmentText,
+    Expression<DateTime>? createdAt,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (sessionId != null) 'session_id': sessionId,
+      if (sender != null) 'sender': sender,
+      if (content != null) 'content': content,
+      if (attachmentPath != null) 'attachment_path': attachmentPath,
+      if (attachmentType != null) 'attachment_type': attachmentType,
+      if (attachmentText != null) 'attachment_text': attachmentText,
+      if (createdAt != null) 'created_at': createdAt,
+    });
+  }
+
+  BasicMessagesCompanion copyWith({
+    Value<int>? id,
+    Value<int>? sessionId,
+    Value<BasicMessageSender>? sender,
+    Value<String>? content,
+    Value<String?>? attachmentPath,
+    Value<TalkAttachmentType?>? attachmentType,
+    Value<String?>? attachmentText,
+    Value<DateTime>? createdAt,
+  }) {
+    return BasicMessagesCompanion(
+      id: id ?? this.id,
+      sessionId: sessionId ?? this.sessionId,
+      sender: sender ?? this.sender,
+      content: content ?? this.content,
+      attachmentPath: attachmentPath ?? this.attachmentPath,
+      attachmentType: attachmentType ?? this.attachmentType,
+      attachmentText: attachmentText ?? this.attachmentText,
+      createdAt: createdAt ?? this.createdAt,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<int>(id.value);
+    }
+    if (sessionId.present) {
+      map['session_id'] = Variable<int>(sessionId.value);
+    }
+    if (sender.present) {
+      map['sender'] = Variable<int>(
+        $BasicMessagesTable.$convertersender.toSql(sender.value),
+      );
+    }
+    if (content.present) {
+      map['content'] = Variable<String>(content.value);
+    }
+    if (attachmentPath.present) {
+      map['attachment_path'] = Variable<String>(attachmentPath.value);
+    }
+    if (attachmentType.present) {
+      map['attachment_type'] = Variable<int>(
+        $BasicMessagesTable.$converterattachmentTypen.toSql(
+          attachmentType.value,
+        ),
+      );
+    }
+    if (attachmentText.present) {
+      map['attachment_text'] = Variable<String>(attachmentText.value);
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<DateTime>(createdAt.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('BasicMessagesCompanion(')
+          ..write('id: $id, ')
+          ..write('sessionId: $sessionId, ')
+          ..write('sender: $sender, ')
+          ..write('content: $content, ')
+          ..write('attachmentPath: $attachmentPath, ')
+          ..write('attachmentType: $attachmentType, ')
+          ..write('attachmentText: $attachmentText, ')
+          ..write('createdAt: $createdAt')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $BasicInstructionPresetsTable extends BasicInstructionPresets
+    with TableInfo<$BasicInstructionPresetsTable, BasicInstructionPreset> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $BasicInstructionPresetsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<int> id = GeneratedColumn<int>(
+    'id',
+    aliasedName,
+    false,
+    hasAutoIncrement: true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'PRIMARY KEY AUTOINCREMENT',
+    ),
+  );
+  static const VerificationMeta _nameMeta = const VerificationMeta('name');
+  @override
+  late final GeneratedColumn<String> name = GeneratedColumn<String>(
+    'name',
+    aliasedName,
+    false,
+    additionalChecks: GeneratedColumn.checkTextLength(
+      minTextLength: 1,
+      maxTextLength: 30,
+    ),
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _contentMeta = const VerificationMeta(
+    'content',
+  );
+  @override
+  late final GeneratedColumn<String> content = GeneratedColumn<String>(
+    'content',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(''),
+  );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta(
+    'createdAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> createdAt = GeneratedColumn<DateTime>(
+    'created_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+    defaultValue: currentDateAndTime,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [id, name, content, createdAt];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'basic_instruction_presets';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<BasicInstructionPreset> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    }
+    if (data.containsKey('name')) {
+      context.handle(
+        _nameMeta,
+        name.isAcceptableOrUnknown(data['name']!, _nameMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_nameMeta);
+    }
+    if (data.containsKey('content')) {
+      context.handle(
+        _contentMeta,
+        content.isAcceptableOrUnknown(data['content']!, _contentMeta),
+      );
+    }
+    if (data.containsKey('created_at')) {
+      context.handle(
+        _createdAtMeta,
+        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  BasicInstructionPreset map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return BasicInstructionPreset(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}id'],
+      )!,
+      name: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}name'],
+      )!,
+      content: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}content'],
+      )!,
+      createdAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}created_at'],
+      )!,
+    );
+  }
+
+  @override
+  $BasicInstructionPresetsTable createAlias(String alias) {
+    return $BasicInstructionPresetsTable(attachedDatabase, alias);
+  }
+}
+
+class BasicInstructionPreset extends DataClass
+    implements Insertable<BasicInstructionPreset> {
+  final int id;
+  final String name;
+  final String content;
+  final DateTime createdAt;
+  const BasicInstructionPreset({
+    required this.id,
+    required this.name,
+    required this.content,
+    required this.createdAt,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<int>(id);
+    map['name'] = Variable<String>(name);
+    map['content'] = Variable<String>(content);
+    map['created_at'] = Variable<DateTime>(createdAt);
+    return map;
+  }
+
+  BasicInstructionPresetsCompanion toCompanion(bool nullToAbsent) {
+    return BasicInstructionPresetsCompanion(
+      id: Value(id),
+      name: Value(name),
+      content: Value(content),
+      createdAt: Value(createdAt),
+    );
+  }
+
+  factory BasicInstructionPreset.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return BasicInstructionPreset(
+      id: serializer.fromJson<int>(json['id']),
+      name: serializer.fromJson<String>(json['name']),
+      content: serializer.fromJson<String>(json['content']),
+      createdAt: serializer.fromJson<DateTime>(json['createdAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<int>(id),
+      'name': serializer.toJson<String>(name),
+      'content': serializer.toJson<String>(content),
+      'createdAt': serializer.toJson<DateTime>(createdAt),
+    };
+  }
+
+  BasicInstructionPreset copyWith({
+    int? id,
+    String? name,
+    String? content,
+    DateTime? createdAt,
+  }) => BasicInstructionPreset(
+    id: id ?? this.id,
+    name: name ?? this.name,
+    content: content ?? this.content,
+    createdAt: createdAt ?? this.createdAt,
+  );
+  BasicInstructionPreset copyWithCompanion(
+    BasicInstructionPresetsCompanion data,
+  ) {
+    return BasicInstructionPreset(
+      id: data.id.present ? data.id.value : this.id,
+      name: data.name.present ? data.name.value : this.name,
+      content: data.content.present ? data.content.value : this.content,
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('BasicInstructionPreset(')
+          ..write('id: $id, ')
+          ..write('name: $name, ')
+          ..write('content: $content, ')
+          ..write('createdAt: $createdAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(id, name, content, createdAt);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is BasicInstructionPreset &&
+          other.id == this.id &&
+          other.name == this.name &&
+          other.content == this.content &&
+          other.createdAt == this.createdAt);
+}
+
+class BasicInstructionPresetsCompanion
+    extends UpdateCompanion<BasicInstructionPreset> {
+  final Value<int> id;
+  final Value<String> name;
+  final Value<String> content;
+  final Value<DateTime> createdAt;
+  const BasicInstructionPresetsCompanion({
+    this.id = const Value.absent(),
+    this.name = const Value.absent(),
+    this.content = const Value.absent(),
+    this.createdAt = const Value.absent(),
+  });
+  BasicInstructionPresetsCompanion.insert({
+    this.id = const Value.absent(),
+    required String name,
+    this.content = const Value.absent(),
+    this.createdAt = const Value.absent(),
+  }) : name = Value(name);
+  static Insertable<BasicInstructionPreset> custom({
+    Expression<int>? id,
+    Expression<String>? name,
+    Expression<String>? content,
+    Expression<DateTime>? createdAt,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (name != null) 'name': name,
+      if (content != null) 'content': content,
+      if (createdAt != null) 'created_at': createdAt,
+    });
+  }
+
+  BasicInstructionPresetsCompanion copyWith({
+    Value<int>? id,
+    Value<String>? name,
+    Value<String>? content,
+    Value<DateTime>? createdAt,
+  }) {
+    return BasicInstructionPresetsCompanion(
+      id: id ?? this.id,
+      name: name ?? this.name,
+      content: content ?? this.content,
+      createdAt: createdAt ?? this.createdAt,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<int>(id.value);
+    }
+    if (name.present) {
+      map['name'] = Variable<String>(name.value);
+    }
+    if (content.present) {
+      map['content'] = Variable<String>(content.value);
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<DateTime>(createdAt.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('BasicInstructionPresetsCompanion(')
+          ..write('id: $id, ')
+          ..write('name: $name, ')
+          ..write('content: $content, ')
+          ..write('createdAt: $createdAt')
+          ..write(')'))
+        .toString();
+  }
+}
+
 class $TokenUsageLogsTable extends TokenUsageLogs
     with TableInfo<$TokenUsageLogsTable, TokenUsageLog> {
   @override
@@ -9548,6 +11549,17 @@ class $LorebooksTable extends Lorebooks
     requiredDuringInsert: false,
     defaultValue: const Constant(''),
   );
+  static const VerificationMeta _scanDepthMeta = const VerificationMeta(
+    'scanDepth',
+  );
+  @override
+  late final GeneratedColumn<int> scanDepth = GeneratedColumn<int>(
+    'scan_depth',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
   static const VerificationMeta _createdAtMeta = const VerificationMeta(
     'createdAt',
   );
@@ -9577,6 +11589,7 @@ class $LorebooksTable extends Lorebooks
     id,
     title,
     shortIntro,
+    scanDepth,
     createdAt,
     updatedAt,
   ];
@@ -9607,6 +11620,12 @@ class $LorebooksTable extends Lorebooks
       context.handle(
         _shortIntroMeta,
         shortIntro.isAcceptableOrUnknown(data['short_intro']!, _shortIntroMeta),
+      );
+    }
+    if (data.containsKey('scan_depth')) {
+      context.handle(
+        _scanDepthMeta,
+        scanDepth.isAcceptableOrUnknown(data['scan_depth']!, _scanDepthMeta),
       );
     }
     if (data.containsKey('created_at')) {
@@ -9642,6 +11661,10 @@ class $LorebooksTable extends Lorebooks
         DriftSqlType.string,
         data['${effectivePrefix}short_intro'],
       )!,
+      scanDepth: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}scan_depth'],
+      ),
       createdAt: attachedDatabase.typeMapping.read(
         DriftSqlType.dateTime,
         data['${effectivePrefix}created_at'],
@@ -9663,12 +11686,16 @@ class Lorebook extends DataClass implements Insertable<Lorebook> {
   final int id;
   final String title;
   final String shortIntro;
+
+  /// 이 로어북 항목들이 키워드를 찾을 최근 메시지 개수. null이면 대화 전체를 본다.
+  final int? scanDepth;
   final DateTime createdAt;
   final DateTime updatedAt;
   const Lorebook({
     required this.id,
     required this.title,
     required this.shortIntro,
+    this.scanDepth,
     required this.createdAt,
     required this.updatedAt,
   });
@@ -9678,6 +11705,9 @@ class Lorebook extends DataClass implements Insertable<Lorebook> {
     map['id'] = Variable<int>(id);
     map['title'] = Variable<String>(title);
     map['short_intro'] = Variable<String>(shortIntro);
+    if (!nullToAbsent || scanDepth != null) {
+      map['scan_depth'] = Variable<int>(scanDepth);
+    }
     map['created_at'] = Variable<DateTime>(createdAt);
     map['updated_at'] = Variable<DateTime>(updatedAt);
     return map;
@@ -9688,6 +11718,9 @@ class Lorebook extends DataClass implements Insertable<Lorebook> {
       id: Value(id),
       title: Value(title),
       shortIntro: Value(shortIntro),
+      scanDepth: scanDepth == null && nullToAbsent
+          ? const Value.absent()
+          : Value(scanDepth),
       createdAt: Value(createdAt),
       updatedAt: Value(updatedAt),
     );
@@ -9702,6 +11735,7 @@ class Lorebook extends DataClass implements Insertable<Lorebook> {
       id: serializer.fromJson<int>(json['id']),
       title: serializer.fromJson<String>(json['title']),
       shortIntro: serializer.fromJson<String>(json['shortIntro']),
+      scanDepth: serializer.fromJson<int?>(json['scanDepth']),
       createdAt: serializer.fromJson<DateTime>(json['createdAt']),
       updatedAt: serializer.fromJson<DateTime>(json['updatedAt']),
     );
@@ -9713,6 +11747,7 @@ class Lorebook extends DataClass implements Insertable<Lorebook> {
       'id': serializer.toJson<int>(id),
       'title': serializer.toJson<String>(title),
       'shortIntro': serializer.toJson<String>(shortIntro),
+      'scanDepth': serializer.toJson<int?>(scanDepth),
       'createdAt': serializer.toJson<DateTime>(createdAt),
       'updatedAt': serializer.toJson<DateTime>(updatedAt),
     };
@@ -9722,12 +11757,14 @@ class Lorebook extends DataClass implements Insertable<Lorebook> {
     int? id,
     String? title,
     String? shortIntro,
+    Value<int?> scanDepth = const Value.absent(),
     DateTime? createdAt,
     DateTime? updatedAt,
   }) => Lorebook(
     id: id ?? this.id,
     title: title ?? this.title,
     shortIntro: shortIntro ?? this.shortIntro,
+    scanDepth: scanDepth.present ? scanDepth.value : this.scanDepth,
     createdAt: createdAt ?? this.createdAt,
     updatedAt: updatedAt ?? this.updatedAt,
   );
@@ -9738,6 +11775,7 @@ class Lorebook extends DataClass implements Insertable<Lorebook> {
       shortIntro: data.shortIntro.present
           ? data.shortIntro.value
           : this.shortIntro,
+      scanDepth: data.scanDepth.present ? data.scanDepth.value : this.scanDepth,
       createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
       updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
     );
@@ -9749,6 +11787,7 @@ class Lorebook extends DataClass implements Insertable<Lorebook> {
           ..write('id: $id, ')
           ..write('title: $title, ')
           ..write('shortIntro: $shortIntro, ')
+          ..write('scanDepth: $scanDepth, ')
           ..write('createdAt: $createdAt, ')
           ..write('updatedAt: $updatedAt')
           ..write(')'))
@@ -9756,7 +11795,8 @@ class Lorebook extends DataClass implements Insertable<Lorebook> {
   }
 
   @override
-  int get hashCode => Object.hash(id, title, shortIntro, createdAt, updatedAt);
+  int get hashCode =>
+      Object.hash(id, title, shortIntro, scanDepth, createdAt, updatedAt);
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -9764,6 +11804,7 @@ class Lorebook extends DataClass implements Insertable<Lorebook> {
           other.id == this.id &&
           other.title == this.title &&
           other.shortIntro == this.shortIntro &&
+          other.scanDepth == this.scanDepth &&
           other.createdAt == this.createdAt &&
           other.updatedAt == this.updatedAt);
 }
@@ -9772,12 +11813,14 @@ class LorebooksCompanion extends UpdateCompanion<Lorebook> {
   final Value<int> id;
   final Value<String> title;
   final Value<String> shortIntro;
+  final Value<int?> scanDepth;
   final Value<DateTime> createdAt;
   final Value<DateTime> updatedAt;
   const LorebooksCompanion({
     this.id = const Value.absent(),
     this.title = const Value.absent(),
     this.shortIntro = const Value.absent(),
+    this.scanDepth = const Value.absent(),
     this.createdAt = const Value.absent(),
     this.updatedAt = const Value.absent(),
   });
@@ -9785,6 +11828,7 @@ class LorebooksCompanion extends UpdateCompanion<Lorebook> {
     this.id = const Value.absent(),
     required String title,
     this.shortIntro = const Value.absent(),
+    this.scanDepth = const Value.absent(),
     this.createdAt = const Value.absent(),
     this.updatedAt = const Value.absent(),
   }) : title = Value(title);
@@ -9792,6 +11836,7 @@ class LorebooksCompanion extends UpdateCompanion<Lorebook> {
     Expression<int>? id,
     Expression<String>? title,
     Expression<String>? shortIntro,
+    Expression<int>? scanDepth,
     Expression<DateTime>? createdAt,
     Expression<DateTime>? updatedAt,
   }) {
@@ -9799,6 +11844,7 @@ class LorebooksCompanion extends UpdateCompanion<Lorebook> {
       if (id != null) 'id': id,
       if (title != null) 'title': title,
       if (shortIntro != null) 'short_intro': shortIntro,
+      if (scanDepth != null) 'scan_depth': scanDepth,
       if (createdAt != null) 'created_at': createdAt,
       if (updatedAt != null) 'updated_at': updatedAt,
     });
@@ -9808,6 +11854,7 @@ class LorebooksCompanion extends UpdateCompanion<Lorebook> {
     Value<int>? id,
     Value<String>? title,
     Value<String>? shortIntro,
+    Value<int?>? scanDepth,
     Value<DateTime>? createdAt,
     Value<DateTime>? updatedAt,
   }) {
@@ -9815,6 +11862,7 @@ class LorebooksCompanion extends UpdateCompanion<Lorebook> {
       id: id ?? this.id,
       title: title ?? this.title,
       shortIntro: shortIntro ?? this.shortIntro,
+      scanDepth: scanDepth ?? this.scanDepth,
       createdAt: createdAt ?? this.createdAt,
       updatedAt: updatedAt ?? this.updatedAt,
     );
@@ -9832,6 +11880,9 @@ class LorebooksCompanion extends UpdateCompanion<Lorebook> {
     if (shortIntro.present) {
       map['short_intro'] = Variable<String>(shortIntro.value);
     }
+    if (scanDepth.present) {
+      map['scan_depth'] = Variable<int>(scanDepth.value);
+    }
     if (createdAt.present) {
       map['created_at'] = Variable<DateTime>(createdAt.value);
     }
@@ -9847,6 +11898,7 @@ class LorebooksCompanion extends UpdateCompanion<Lorebook> {
           ..write('id: $id, ')
           ..write('title: $title, ')
           ..write('shortIntro: $shortIntro, ')
+          ..write('scanDepth: $scanDepth, ')
           ..write('createdAt: $createdAt, ')
           ..write('updatedAt: $updatedAt')
           ..write(')'))
@@ -9933,6 +11985,115 @@ class $LorebookEntriesTable extends LorebookEntries
     requiredDuringInsert: false,
     defaultValue: const Constant(0),
   );
+  static const VerificationMeta _enabledMeta = const VerificationMeta(
+    'enabled',
+  );
+  @override
+  late final GeneratedColumn<bool> enabled = GeneratedColumn<bool>(
+    'enabled',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("enabled" IN (0, 1))',
+    ),
+    defaultValue: const Constant(true),
+  );
+  static const VerificationMeta _isConstantMeta = const VerificationMeta(
+    'isConstant',
+  );
+  @override
+  late final GeneratedColumn<bool> isConstant = GeneratedColumn<bool>(
+    'is_constant',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("is_constant" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
+  static const VerificationMeta _secondaryKeywordsMeta = const VerificationMeta(
+    'secondaryKeywords',
+  );
+  @override
+  late final GeneratedColumn<String> secondaryKeywords =
+      GeneratedColumn<String>(
+        'secondary_keywords',
+        aliasedName,
+        false,
+        type: DriftSqlType.string,
+        requiredDuringInsert: false,
+        defaultValue: const Constant(''),
+      );
+  @override
+  late final GeneratedColumnWithTypeConverter<LoreSelectiveLogic, int>
+  selectiveLogic =
+      GeneratedColumn<int>(
+        'selective_logic',
+        aliasedName,
+        false,
+        type: DriftSqlType.int,
+        requiredDuringInsert: false,
+        defaultValue: const Constant(0),
+      ).withConverter<LoreSelectiveLogic>(
+        $LorebookEntriesTable.$converterselectiveLogic,
+      );
+  static const VerificationMeta _caseSensitiveMeta = const VerificationMeta(
+    'caseSensitive',
+  );
+  @override
+  late final GeneratedColumn<bool> caseSensitive = GeneratedColumn<bool>(
+    'case_sensitive',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("case_sensitive" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
+  static const VerificationMeta _matchWholeWordsMeta = const VerificationMeta(
+    'matchWholeWords',
+  );
+  @override
+  late final GeneratedColumn<bool> matchWholeWords = GeneratedColumn<bool>(
+    'match_whole_words',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("match_whole_words" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
+  static const VerificationMeta _scanDepthMeta = const VerificationMeta(
+    'scanDepth',
+  );
+  @override
+  late final GeneratedColumn<int> scanDepth = GeneratedColumn<int>(
+    'scan_depth',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _insertionOrderMeta = const VerificationMeta(
+    'insertionOrder',
+  );
+  @override
+  late final GeneratedColumn<int> insertionOrder = GeneratedColumn<int>(
+    'insertion_order',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(100),
+  );
   @override
   List<GeneratedColumn> get $columns => [
     id,
@@ -9941,6 +12102,14 @@ class $LorebookEntriesTable extends LorebookEntries
     keywords,
     content,
     sortOrder,
+    enabled,
+    isConstant,
+    secondaryKeywords,
+    selectiveLogic,
+    caseSensitive,
+    matchWholeWords,
+    scanDepth,
+    insertionOrder,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -9989,6 +12158,60 @@ class $LorebookEntriesTable extends LorebookEntries
         sortOrder.isAcceptableOrUnknown(data['sort_order']!, _sortOrderMeta),
       );
     }
+    if (data.containsKey('enabled')) {
+      context.handle(
+        _enabledMeta,
+        enabled.isAcceptableOrUnknown(data['enabled']!, _enabledMeta),
+      );
+    }
+    if (data.containsKey('is_constant')) {
+      context.handle(
+        _isConstantMeta,
+        isConstant.isAcceptableOrUnknown(data['is_constant']!, _isConstantMeta),
+      );
+    }
+    if (data.containsKey('secondary_keywords')) {
+      context.handle(
+        _secondaryKeywordsMeta,
+        secondaryKeywords.isAcceptableOrUnknown(
+          data['secondary_keywords']!,
+          _secondaryKeywordsMeta,
+        ),
+      );
+    }
+    if (data.containsKey('case_sensitive')) {
+      context.handle(
+        _caseSensitiveMeta,
+        caseSensitive.isAcceptableOrUnknown(
+          data['case_sensitive']!,
+          _caseSensitiveMeta,
+        ),
+      );
+    }
+    if (data.containsKey('match_whole_words')) {
+      context.handle(
+        _matchWholeWordsMeta,
+        matchWholeWords.isAcceptableOrUnknown(
+          data['match_whole_words']!,
+          _matchWholeWordsMeta,
+        ),
+      );
+    }
+    if (data.containsKey('scan_depth')) {
+      context.handle(
+        _scanDepthMeta,
+        scanDepth.isAcceptableOrUnknown(data['scan_depth']!, _scanDepthMeta),
+      );
+    }
+    if (data.containsKey('insertion_order')) {
+      context.handle(
+        _insertionOrderMeta,
+        insertionOrder.isAcceptableOrUnknown(
+          data['insertion_order']!,
+          _insertionOrderMeta,
+        ),
+      );
+    }
     return context;
   }
 
@@ -10022,6 +12245,40 @@ class $LorebookEntriesTable extends LorebookEntries
         DriftSqlType.int,
         data['${effectivePrefix}sort_order'],
       )!,
+      enabled: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}enabled'],
+      )!,
+      isConstant: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}is_constant'],
+      )!,
+      secondaryKeywords: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}secondary_keywords'],
+      )!,
+      selectiveLogic: $LorebookEntriesTable.$converterselectiveLogic.fromSql(
+        attachedDatabase.typeMapping.read(
+          DriftSqlType.int,
+          data['${effectivePrefix}selective_logic'],
+        )!,
+      ),
+      caseSensitive: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}case_sensitive'],
+      )!,
+      matchWholeWords: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}match_whole_words'],
+      )!,
+      scanDepth: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}scan_depth'],
+      ),
+      insertionOrder: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}insertion_order'],
+      )!,
     );
   }
 
@@ -10029,6 +12286,11 @@ class $LorebookEntriesTable extends LorebookEntries
   $LorebookEntriesTable createAlias(String alias) {
     return $LorebookEntriesTable(attachedDatabase, alias);
   }
+
+  static JsonTypeConverter2<LoreSelectiveLogic, int, int>
+  $converterselectiveLogic = const EnumIndexConverter<LoreSelectiveLogic>(
+    LoreSelectiveLogic.values,
+  );
 }
 
 class LorebookEntry extends DataClass implements Insertable<LorebookEntry> {
@@ -10038,6 +12300,24 @@ class LorebookEntry extends DataClass implements Insertable<LorebookEntry> {
   final String keywords;
   final String content;
   final int sortOrder;
+
+  /// false면 키워드가 나와도 AI에게 전달하지 않는다.
+  final bool enabled;
+
+  /// true면 키워드와 상관없이 항상 전달한다(SillyTavern의 constant).
+  final bool isConstant;
+
+  /// 주 키워드가 맞은 뒤 [selectiveLogic]으로 한 번 더 거르는 보조 키워드(콤마 join).
+  final String secondaryKeywords;
+  final LoreSelectiveLogic selectiveLogic;
+  final bool caseSensitive;
+  final bool matchWholeWords;
+
+  /// 키워드를 찾을 최근 메시지 개수. null이면 로어북의 scanDepth를 따른다.
+  final int? scanDepth;
+
+  /// 삽입 순서. 클수록 로어 블록의 뒤쪽(= AI가 더 강하게 반영하는 쪽)에 들어간다.
+  final int insertionOrder;
   const LorebookEntry({
     required this.id,
     required this.lorebookId,
@@ -10045,6 +12325,14 @@ class LorebookEntry extends DataClass implements Insertable<LorebookEntry> {
     required this.keywords,
     required this.content,
     required this.sortOrder,
+    required this.enabled,
+    required this.isConstant,
+    required this.secondaryKeywords,
+    required this.selectiveLogic,
+    required this.caseSensitive,
+    required this.matchWholeWords,
+    this.scanDepth,
+    required this.insertionOrder,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -10055,6 +12343,20 @@ class LorebookEntry extends DataClass implements Insertable<LorebookEntry> {
     map['keywords'] = Variable<String>(keywords);
     map['content'] = Variable<String>(content);
     map['sort_order'] = Variable<int>(sortOrder);
+    map['enabled'] = Variable<bool>(enabled);
+    map['is_constant'] = Variable<bool>(isConstant);
+    map['secondary_keywords'] = Variable<String>(secondaryKeywords);
+    {
+      map['selective_logic'] = Variable<int>(
+        $LorebookEntriesTable.$converterselectiveLogic.toSql(selectiveLogic),
+      );
+    }
+    map['case_sensitive'] = Variable<bool>(caseSensitive);
+    map['match_whole_words'] = Variable<bool>(matchWholeWords);
+    if (!nullToAbsent || scanDepth != null) {
+      map['scan_depth'] = Variable<int>(scanDepth);
+    }
+    map['insertion_order'] = Variable<int>(insertionOrder);
     return map;
   }
 
@@ -10066,6 +12368,16 @@ class LorebookEntry extends DataClass implements Insertable<LorebookEntry> {
       keywords: Value(keywords),
       content: Value(content),
       sortOrder: Value(sortOrder),
+      enabled: Value(enabled),
+      isConstant: Value(isConstant),
+      secondaryKeywords: Value(secondaryKeywords),
+      selectiveLogic: Value(selectiveLogic),
+      caseSensitive: Value(caseSensitive),
+      matchWholeWords: Value(matchWholeWords),
+      scanDepth: scanDepth == null && nullToAbsent
+          ? const Value.absent()
+          : Value(scanDepth),
+      insertionOrder: Value(insertionOrder),
     );
   }
 
@@ -10081,6 +12393,16 @@ class LorebookEntry extends DataClass implements Insertable<LorebookEntry> {
       keywords: serializer.fromJson<String>(json['keywords']),
       content: serializer.fromJson<String>(json['content']),
       sortOrder: serializer.fromJson<int>(json['sortOrder']),
+      enabled: serializer.fromJson<bool>(json['enabled']),
+      isConstant: serializer.fromJson<bool>(json['isConstant']),
+      secondaryKeywords: serializer.fromJson<String>(json['secondaryKeywords']),
+      selectiveLogic: $LorebookEntriesTable.$converterselectiveLogic.fromJson(
+        serializer.fromJson<int>(json['selectiveLogic']),
+      ),
+      caseSensitive: serializer.fromJson<bool>(json['caseSensitive']),
+      matchWholeWords: serializer.fromJson<bool>(json['matchWholeWords']),
+      scanDepth: serializer.fromJson<int?>(json['scanDepth']),
+      insertionOrder: serializer.fromJson<int>(json['insertionOrder']),
     );
   }
   @override
@@ -10093,6 +12415,16 @@ class LorebookEntry extends DataClass implements Insertable<LorebookEntry> {
       'keywords': serializer.toJson<String>(keywords),
       'content': serializer.toJson<String>(content),
       'sortOrder': serializer.toJson<int>(sortOrder),
+      'enabled': serializer.toJson<bool>(enabled),
+      'isConstant': serializer.toJson<bool>(isConstant),
+      'secondaryKeywords': serializer.toJson<String>(secondaryKeywords),
+      'selectiveLogic': serializer.toJson<int>(
+        $LorebookEntriesTable.$converterselectiveLogic.toJson(selectiveLogic),
+      ),
+      'caseSensitive': serializer.toJson<bool>(caseSensitive),
+      'matchWholeWords': serializer.toJson<bool>(matchWholeWords),
+      'scanDepth': serializer.toJson<int?>(scanDepth),
+      'insertionOrder': serializer.toJson<int>(insertionOrder),
     };
   }
 
@@ -10103,6 +12435,14 @@ class LorebookEntry extends DataClass implements Insertable<LorebookEntry> {
     String? keywords,
     String? content,
     int? sortOrder,
+    bool? enabled,
+    bool? isConstant,
+    String? secondaryKeywords,
+    LoreSelectiveLogic? selectiveLogic,
+    bool? caseSensitive,
+    bool? matchWholeWords,
+    Value<int?> scanDepth = const Value.absent(),
+    int? insertionOrder,
   }) => LorebookEntry(
     id: id ?? this.id,
     lorebookId: lorebookId ?? this.lorebookId,
@@ -10110,6 +12450,14 @@ class LorebookEntry extends DataClass implements Insertable<LorebookEntry> {
     keywords: keywords ?? this.keywords,
     content: content ?? this.content,
     sortOrder: sortOrder ?? this.sortOrder,
+    enabled: enabled ?? this.enabled,
+    isConstant: isConstant ?? this.isConstant,
+    secondaryKeywords: secondaryKeywords ?? this.secondaryKeywords,
+    selectiveLogic: selectiveLogic ?? this.selectiveLogic,
+    caseSensitive: caseSensitive ?? this.caseSensitive,
+    matchWholeWords: matchWholeWords ?? this.matchWholeWords,
+    scanDepth: scanDepth.present ? scanDepth.value : this.scanDepth,
+    insertionOrder: insertionOrder ?? this.insertionOrder,
   );
   LorebookEntry copyWithCompanion(LorebookEntriesCompanion data) {
     return LorebookEntry(
@@ -10121,6 +12469,26 @@ class LorebookEntry extends DataClass implements Insertable<LorebookEntry> {
       keywords: data.keywords.present ? data.keywords.value : this.keywords,
       content: data.content.present ? data.content.value : this.content,
       sortOrder: data.sortOrder.present ? data.sortOrder.value : this.sortOrder,
+      enabled: data.enabled.present ? data.enabled.value : this.enabled,
+      isConstant: data.isConstant.present
+          ? data.isConstant.value
+          : this.isConstant,
+      secondaryKeywords: data.secondaryKeywords.present
+          ? data.secondaryKeywords.value
+          : this.secondaryKeywords,
+      selectiveLogic: data.selectiveLogic.present
+          ? data.selectiveLogic.value
+          : this.selectiveLogic,
+      caseSensitive: data.caseSensitive.present
+          ? data.caseSensitive.value
+          : this.caseSensitive,
+      matchWholeWords: data.matchWholeWords.present
+          ? data.matchWholeWords.value
+          : this.matchWholeWords,
+      scanDepth: data.scanDepth.present ? data.scanDepth.value : this.scanDepth,
+      insertionOrder: data.insertionOrder.present
+          ? data.insertionOrder.value
+          : this.insertionOrder,
     );
   }
 
@@ -10132,14 +12500,36 @@ class LorebookEntry extends DataClass implements Insertable<LorebookEntry> {
           ..write('title: $title, ')
           ..write('keywords: $keywords, ')
           ..write('content: $content, ')
-          ..write('sortOrder: $sortOrder')
+          ..write('sortOrder: $sortOrder, ')
+          ..write('enabled: $enabled, ')
+          ..write('isConstant: $isConstant, ')
+          ..write('secondaryKeywords: $secondaryKeywords, ')
+          ..write('selectiveLogic: $selectiveLogic, ')
+          ..write('caseSensitive: $caseSensitive, ')
+          ..write('matchWholeWords: $matchWholeWords, ')
+          ..write('scanDepth: $scanDepth, ')
+          ..write('insertionOrder: $insertionOrder')
           ..write(')'))
         .toString();
   }
 
   @override
-  int get hashCode =>
-      Object.hash(id, lorebookId, title, keywords, content, sortOrder);
+  int get hashCode => Object.hash(
+    id,
+    lorebookId,
+    title,
+    keywords,
+    content,
+    sortOrder,
+    enabled,
+    isConstant,
+    secondaryKeywords,
+    selectiveLogic,
+    caseSensitive,
+    matchWholeWords,
+    scanDepth,
+    insertionOrder,
+  );
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -10149,7 +12539,15 @@ class LorebookEntry extends DataClass implements Insertable<LorebookEntry> {
           other.title == this.title &&
           other.keywords == this.keywords &&
           other.content == this.content &&
-          other.sortOrder == this.sortOrder);
+          other.sortOrder == this.sortOrder &&
+          other.enabled == this.enabled &&
+          other.isConstant == this.isConstant &&
+          other.secondaryKeywords == this.secondaryKeywords &&
+          other.selectiveLogic == this.selectiveLogic &&
+          other.caseSensitive == this.caseSensitive &&
+          other.matchWholeWords == this.matchWholeWords &&
+          other.scanDepth == this.scanDepth &&
+          other.insertionOrder == this.insertionOrder);
 }
 
 class LorebookEntriesCompanion extends UpdateCompanion<LorebookEntry> {
@@ -10159,6 +12557,14 @@ class LorebookEntriesCompanion extends UpdateCompanion<LorebookEntry> {
   final Value<String> keywords;
   final Value<String> content;
   final Value<int> sortOrder;
+  final Value<bool> enabled;
+  final Value<bool> isConstant;
+  final Value<String> secondaryKeywords;
+  final Value<LoreSelectiveLogic> selectiveLogic;
+  final Value<bool> caseSensitive;
+  final Value<bool> matchWholeWords;
+  final Value<int?> scanDepth;
+  final Value<int> insertionOrder;
   const LorebookEntriesCompanion({
     this.id = const Value.absent(),
     this.lorebookId = const Value.absent(),
@@ -10166,6 +12572,14 @@ class LorebookEntriesCompanion extends UpdateCompanion<LorebookEntry> {
     this.keywords = const Value.absent(),
     this.content = const Value.absent(),
     this.sortOrder = const Value.absent(),
+    this.enabled = const Value.absent(),
+    this.isConstant = const Value.absent(),
+    this.secondaryKeywords = const Value.absent(),
+    this.selectiveLogic = const Value.absent(),
+    this.caseSensitive = const Value.absent(),
+    this.matchWholeWords = const Value.absent(),
+    this.scanDepth = const Value.absent(),
+    this.insertionOrder = const Value.absent(),
   });
   LorebookEntriesCompanion.insert({
     this.id = const Value.absent(),
@@ -10174,6 +12588,14 @@ class LorebookEntriesCompanion extends UpdateCompanion<LorebookEntry> {
     this.keywords = const Value.absent(),
     this.content = const Value.absent(),
     this.sortOrder = const Value.absent(),
+    this.enabled = const Value.absent(),
+    this.isConstant = const Value.absent(),
+    this.secondaryKeywords = const Value.absent(),
+    this.selectiveLogic = const Value.absent(),
+    this.caseSensitive = const Value.absent(),
+    this.matchWholeWords = const Value.absent(),
+    this.scanDepth = const Value.absent(),
+    this.insertionOrder = const Value.absent(),
   }) : lorebookId = Value(lorebookId);
   static Insertable<LorebookEntry> custom({
     Expression<int>? id,
@@ -10182,6 +12604,14 @@ class LorebookEntriesCompanion extends UpdateCompanion<LorebookEntry> {
     Expression<String>? keywords,
     Expression<String>? content,
     Expression<int>? sortOrder,
+    Expression<bool>? enabled,
+    Expression<bool>? isConstant,
+    Expression<String>? secondaryKeywords,
+    Expression<int>? selectiveLogic,
+    Expression<bool>? caseSensitive,
+    Expression<bool>? matchWholeWords,
+    Expression<int>? scanDepth,
+    Expression<int>? insertionOrder,
   }) {
     return RawValuesInsertable({
       if (id != null) 'id': id,
@@ -10190,6 +12620,14 @@ class LorebookEntriesCompanion extends UpdateCompanion<LorebookEntry> {
       if (keywords != null) 'keywords': keywords,
       if (content != null) 'content': content,
       if (sortOrder != null) 'sort_order': sortOrder,
+      if (enabled != null) 'enabled': enabled,
+      if (isConstant != null) 'is_constant': isConstant,
+      if (secondaryKeywords != null) 'secondary_keywords': secondaryKeywords,
+      if (selectiveLogic != null) 'selective_logic': selectiveLogic,
+      if (caseSensitive != null) 'case_sensitive': caseSensitive,
+      if (matchWholeWords != null) 'match_whole_words': matchWholeWords,
+      if (scanDepth != null) 'scan_depth': scanDepth,
+      if (insertionOrder != null) 'insertion_order': insertionOrder,
     });
   }
 
@@ -10200,6 +12638,14 @@ class LorebookEntriesCompanion extends UpdateCompanion<LorebookEntry> {
     Value<String>? keywords,
     Value<String>? content,
     Value<int>? sortOrder,
+    Value<bool>? enabled,
+    Value<bool>? isConstant,
+    Value<String>? secondaryKeywords,
+    Value<LoreSelectiveLogic>? selectiveLogic,
+    Value<bool>? caseSensitive,
+    Value<bool>? matchWholeWords,
+    Value<int?>? scanDepth,
+    Value<int>? insertionOrder,
   }) {
     return LorebookEntriesCompanion(
       id: id ?? this.id,
@@ -10208,6 +12654,14 @@ class LorebookEntriesCompanion extends UpdateCompanion<LorebookEntry> {
       keywords: keywords ?? this.keywords,
       content: content ?? this.content,
       sortOrder: sortOrder ?? this.sortOrder,
+      enabled: enabled ?? this.enabled,
+      isConstant: isConstant ?? this.isConstant,
+      secondaryKeywords: secondaryKeywords ?? this.secondaryKeywords,
+      selectiveLogic: selectiveLogic ?? this.selectiveLogic,
+      caseSensitive: caseSensitive ?? this.caseSensitive,
+      matchWholeWords: matchWholeWords ?? this.matchWholeWords,
+      scanDepth: scanDepth ?? this.scanDepth,
+      insertionOrder: insertionOrder ?? this.insertionOrder,
     );
   }
 
@@ -10232,6 +12686,34 @@ class LorebookEntriesCompanion extends UpdateCompanion<LorebookEntry> {
     if (sortOrder.present) {
       map['sort_order'] = Variable<int>(sortOrder.value);
     }
+    if (enabled.present) {
+      map['enabled'] = Variable<bool>(enabled.value);
+    }
+    if (isConstant.present) {
+      map['is_constant'] = Variable<bool>(isConstant.value);
+    }
+    if (secondaryKeywords.present) {
+      map['secondary_keywords'] = Variable<String>(secondaryKeywords.value);
+    }
+    if (selectiveLogic.present) {
+      map['selective_logic'] = Variable<int>(
+        $LorebookEntriesTable.$converterselectiveLogic.toSql(
+          selectiveLogic.value,
+        ),
+      );
+    }
+    if (caseSensitive.present) {
+      map['case_sensitive'] = Variable<bool>(caseSensitive.value);
+    }
+    if (matchWholeWords.present) {
+      map['match_whole_words'] = Variable<bool>(matchWholeWords.value);
+    }
+    if (scanDepth.present) {
+      map['scan_depth'] = Variable<int>(scanDepth.value);
+    }
+    if (insertionOrder.present) {
+      map['insertion_order'] = Variable<int>(insertionOrder.value);
+    }
     return map;
   }
 
@@ -10243,7 +12725,15 @@ class LorebookEntriesCompanion extends UpdateCompanion<LorebookEntry> {
           ..write('title: $title, ')
           ..write('keywords: $keywords, ')
           ..write('content: $content, ')
-          ..write('sortOrder: $sortOrder')
+          ..write('sortOrder: $sortOrder, ')
+          ..write('enabled: $enabled, ')
+          ..write('isConstant: $isConstant, ')
+          ..write('secondaryKeywords: $secondaryKeywords, ')
+          ..write('selectiveLogic: $selectiveLogic, ')
+          ..write('caseSensitive: $caseSensitive, ')
+          ..write('matchWholeWords: $matchWholeWords, ')
+          ..write('scanDepth: $scanDepth, ')
+          ..write('insertionOrder: $insertionOrder')
           ..write(')'))
         .toString();
   }
@@ -11702,6 +14192,10 @@ abstract class _$AppDatabase extends GeneratedDatabase {
       $ChatMemorySummariesTable(this);
   late final $TalkSessionsTable talkSessions = $TalkSessionsTable(this);
   late final $TalkMessagesTable talkMessages = $TalkMessagesTable(this);
+  late final $BasicSessionsTable basicSessions = $BasicSessionsTable(this);
+  late final $BasicMessagesTable basicMessages = $BasicMessagesTable(this);
+  late final $BasicInstructionPresetsTable basicInstructionPresets =
+      $BasicInstructionPresetsTable(this);
   late final $TokenUsageLogsTable tokenUsageLogs = $TokenUsageLogsTable(this);
   late final $LorebooksTable lorebooks = $LorebooksTable(this);
   late final $LorebookEntriesTable lorebookEntries = $LorebookEntriesTable(
@@ -11732,6 +14226,9 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     chatMemorySummaries,
     talkSessions,
     talkMessages,
+    basicSessions,
+    basicMessages,
+    basicInstructionPresets,
     tokenUsageLogs,
     lorebooks,
     lorebookEntries,
@@ -11921,6 +14418,20 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     ),
     WritePropagation(
       on: TableUpdateQuery.onTableName(
+        'ai_presets',
+        limitUpdateKind: UpdateKind.delete,
+      ),
+      result: [TableUpdate('basic_sessions', kind: UpdateKind.update)],
+    ),
+    WritePropagation(
+      on: TableUpdateQuery.onTableName(
+        'basic_sessions',
+        limitUpdateKind: UpdateKind.delete,
+      ),
+      result: [TableUpdate('basic_messages', kind: UpdateKind.delete)],
+    ),
+    WritePropagation(
+      on: TableUpdateQuery.onTableName(
         'lorebooks',
         limitUpdateKind: UpdateKind.delete,
       ),
@@ -11981,6 +14492,11 @@ typedef $$PlotsTableCreateCompanionBuilder =
       Value<VnInputMode> vnInputMode,
       Value<bool> vnAiInputAssist,
       Value<bool> vnDiceEnabled,
+      Value<String> systemPrompt,
+      Value<String> postHistoryInstructions,
+      Value<String> depthPrompt,
+      Value<int> depthPromptDepth,
+      Value<String> depthPromptRole,
     });
 typedef $$PlotsTableUpdateCompanionBuilder =
     PlotsCompanion Function({
@@ -11997,6 +14513,11 @@ typedef $$PlotsTableUpdateCompanionBuilder =
       Value<VnInputMode> vnInputMode,
       Value<bool> vnAiInputAssist,
       Value<bool> vnDiceEnabled,
+      Value<String> systemPrompt,
+      Value<String> postHistoryInstructions,
+      Value<String> depthPrompt,
+      Value<int> depthPromptDepth,
+      Value<String> depthPromptRole,
     });
 
 final class $$PlotsTableReferences
@@ -12231,6 +14752,31 @@ class $$PlotsTableFilterComposer extends Composer<_$AppDatabase, $PlotsTable> {
 
   ColumnFilters<bool> get vnDiceEnabled => $composableBuilder(
     column: $table.vnDiceEnabled,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get systemPrompt => $composableBuilder(
+    column: $table.systemPrompt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get postHistoryInstructions => $composableBuilder(
+    column: $table.postHistoryInstructions,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get depthPrompt => $composableBuilder(
+    column: $table.depthPrompt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get depthPromptDepth => $composableBuilder(
+    column: $table.depthPromptDepth,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get depthPromptRole => $composableBuilder(
+    column: $table.depthPromptRole,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -12510,6 +15056,31 @@ class $$PlotsTableOrderingComposer
     column: $table.vnDiceEnabled,
     builder: (column) => ColumnOrderings(column),
   );
+
+  ColumnOrderings<String> get systemPrompt => $composableBuilder(
+    column: $table.systemPrompt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get postHistoryInstructions => $composableBuilder(
+    column: $table.postHistoryInstructions,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get depthPrompt => $composableBuilder(
+    column: $table.depthPrompt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get depthPromptDepth => $composableBuilder(
+    column: $table.depthPromptDepth,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get depthPromptRole => $composableBuilder(
+    column: $table.depthPromptRole,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $$PlotsTableAnnotationComposer
@@ -12573,6 +15144,31 @@ class $$PlotsTableAnnotationComposer
 
   GeneratedColumn<bool> get vnDiceEnabled => $composableBuilder(
     column: $table.vnDiceEnabled,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get systemPrompt => $composableBuilder(
+    column: $table.systemPrompt,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get postHistoryInstructions => $composableBuilder(
+    column: $table.postHistoryInstructions,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get depthPrompt => $composableBuilder(
+    column: $table.depthPrompt,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get depthPromptDepth => $composableBuilder(
+    column: $table.depthPromptDepth,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get depthPromptRole => $composableBuilder(
+    column: $table.depthPromptRole,
     builder: (column) => column,
   );
 
@@ -12830,6 +15426,11 @@ class $$PlotsTableTableManager
                 Value<VnInputMode> vnInputMode = const Value.absent(),
                 Value<bool> vnAiInputAssist = const Value.absent(),
                 Value<bool> vnDiceEnabled = const Value.absent(),
+                Value<String> systemPrompt = const Value.absent(),
+                Value<String> postHistoryInstructions = const Value.absent(),
+                Value<String> depthPrompt = const Value.absent(),
+                Value<int> depthPromptDepth = const Value.absent(),
+                Value<String> depthPromptRole = const Value.absent(),
               }) => PlotsCompanion(
                 id: id,
                 title: title,
@@ -12844,6 +15445,11 @@ class $$PlotsTableTableManager
                 vnInputMode: vnInputMode,
                 vnAiInputAssist: vnAiInputAssist,
                 vnDiceEnabled: vnDiceEnabled,
+                systemPrompt: systemPrompt,
+                postHistoryInstructions: postHistoryInstructions,
+                depthPrompt: depthPrompt,
+                depthPromptDepth: depthPromptDepth,
+                depthPromptRole: depthPromptRole,
               ),
           createCompanionCallback:
               ({
@@ -12860,6 +15466,11 @@ class $$PlotsTableTableManager
                 Value<VnInputMode> vnInputMode = const Value.absent(),
                 Value<bool> vnAiInputAssist = const Value.absent(),
                 Value<bool> vnDiceEnabled = const Value.absent(),
+                Value<String> systemPrompt = const Value.absent(),
+                Value<String> postHistoryInstructions = const Value.absent(),
+                Value<String> depthPrompt = const Value.absent(),
+                Value<int> depthPromptDepth = const Value.absent(),
+                Value<String> depthPromptRole = const Value.absent(),
               }) => PlotsCompanion.insert(
                 id: id,
                 title: title,
@@ -12874,6 +15485,11 @@ class $$PlotsTableTableManager
                 vnInputMode: vnInputMode,
                 vnAiInputAssist: vnAiInputAssist,
                 vnDiceEnabled: vnDiceEnabled,
+                systemPrompt: systemPrompt,
+                postHistoryInstructions: postHistoryInstructions,
+                depthPrompt: depthPrompt,
+                depthPromptDepth: depthPromptDepth,
+                depthPromptRole: depthPromptRole,
               ),
           withReferenceMapper: (p0) => p0
               .map(
@@ -16970,6 +19586,11 @@ typedef $$AiPresetsTableCreateCompanionBuilder =
       Value<String> reasoningPrefillText,
       Value<bool> autoRetryOnRefusal,
       Value<int> refusalMaxRetries,
+      Value<double?> minP,
+      Value<double?> repetitionPenalty,
+      Value<int?> seed,
+      Value<String> stopSequences,
+      Value<int?> contextTokens,
     });
 typedef $$AiPresetsTableUpdateCompanionBuilder =
     AiPresetsCompanion Function({
@@ -17003,6 +19624,11 @@ typedef $$AiPresetsTableUpdateCompanionBuilder =
       Value<String> reasoningPrefillText,
       Value<bool> autoRetryOnRefusal,
       Value<int> refusalMaxRetries,
+      Value<double?> minP,
+      Value<double?> repetitionPenalty,
+      Value<int?> seed,
+      Value<String> stopSequences,
+      Value<int?> contextTokens,
     });
 
 final class $$AiPresetsTableReferences
@@ -17040,6 +19666,24 @@ final class $$AiPresetsTableReferences
     ).filter((f) => f.presetId.id.sqlEquals($_itemColumn<int>('id')!));
 
     final cache = $_typedResult.readTableOrNull(_talkSessionsRefsTable($_db));
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
+
+  static MultiTypedResultKey<$BasicSessionsTable, List<BasicSession>>
+  _basicSessionsRefsTable(_$AppDatabase db) => MultiTypedResultKey.fromTable(
+    db.basicSessions,
+    aliasName: 'ai_presets__id__basic_sessions__preset_id',
+  );
+
+  $$BasicSessionsTableProcessedTableManager get basicSessionsRefs {
+    final manager = $$BasicSessionsTableTableManager(
+      $_db,
+      $_db.basicSessions,
+    ).filter((f) => f.presetId.id.sqlEquals($_itemColumn<int>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(_basicSessionsRefsTable($_db));
     return ProcessedTableManager(
       manager.$state.copyWith(prefetchedData: cache),
     );
@@ -17207,6 +19851,31 @@ class $$AiPresetsTableFilterComposer
     builder: (column) => ColumnFilters(column),
   );
 
+  ColumnFilters<double> get minP => $composableBuilder(
+    column: $table.minP,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get repetitionPenalty => $composableBuilder(
+    column: $table.repetitionPenalty,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get seed => $composableBuilder(
+    column: $table.seed,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get stopSequences => $composableBuilder(
+    column: $table.stopSequences,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get contextTokens => $composableBuilder(
+    column: $table.contextTokens,
+    builder: (column) => ColumnFilters(column),
+  );
+
   Expression<bool> chatSessionsRefs(
     Expression<bool> Function($$ChatSessionsTableFilterComposer f) f,
   ) {
@@ -17248,6 +19917,31 @@ class $$AiPresetsTableFilterComposer
           }) => $$TalkSessionsTableFilterComposer(
             $db: $db,
             $table: $db.talkSessions,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<bool> basicSessionsRefs(
+    Expression<bool> Function($$BasicSessionsTableFilterComposer f) f,
+  ) {
+    final $$BasicSessionsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.basicSessions,
+      getReferencedColumn: (t) => t.presetId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$BasicSessionsTableFilterComposer(
+            $db: $db,
+            $table: $db.basicSessions,
             $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
             joinBuilder: joinBuilder,
             $removeJoinBuilderFromRootComposer:
@@ -17418,6 +20112,31 @@ class $$AiPresetsTableOrderingComposer
     column: $table.refusalMaxRetries,
     builder: (column) => ColumnOrderings(column),
   );
+
+  ColumnOrderings<double> get minP => $composableBuilder(
+    column: $table.minP,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<double> get repetitionPenalty => $composableBuilder(
+    column: $table.repetitionPenalty,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get seed => $composableBuilder(
+    column: $table.seed,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get stopSequences => $composableBuilder(
+    column: $table.stopSequences,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get contextTokens => $composableBuilder(
+    column: $table.contextTokens,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $$AiPresetsTableAnnotationComposer
@@ -17558,6 +20277,27 @@ class $$AiPresetsTableAnnotationComposer
     builder: (column) => column,
   );
 
+  GeneratedColumn<double> get minP =>
+      $composableBuilder(column: $table.minP, builder: (column) => column);
+
+  GeneratedColumn<double> get repetitionPenalty => $composableBuilder(
+    column: $table.repetitionPenalty,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get seed =>
+      $composableBuilder(column: $table.seed, builder: (column) => column);
+
+  GeneratedColumn<String> get stopSequences => $composableBuilder(
+    column: $table.stopSequences,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get contextTokens => $composableBuilder(
+    column: $table.contextTokens,
+    builder: (column) => column,
+  );
+
   Expression<T> chatSessionsRefs<T extends Object>(
     Expression<T> Function($$ChatSessionsTableAnnotationComposer a) f,
   ) {
@@ -17607,6 +20347,31 @@ class $$AiPresetsTableAnnotationComposer
     );
     return f(composer);
   }
+
+  Expression<T> basicSessionsRefs<T extends Object>(
+    Expression<T> Function($$BasicSessionsTableAnnotationComposer a) f,
+  ) {
+    final $$BasicSessionsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.basicSessions,
+      getReferencedColumn: (t) => t.presetId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$BasicSessionsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.basicSessions,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
 }
 
 class $$AiPresetsTableTableManager
@@ -17622,7 +20387,11 @@ class $$AiPresetsTableTableManager
           $$AiPresetsTableUpdateCompanionBuilder,
           (AiPreset, $$AiPresetsTableReferences),
           AiPreset,
-          PrefetchHooks Function({bool chatSessionsRefs, bool talkSessionsRefs})
+          PrefetchHooks Function({
+            bool chatSessionsRefs,
+            bool talkSessionsRefs,
+            bool basicSessionsRefs,
+          })
         > {
   $$AiPresetsTableTableManager(_$AppDatabase db, $AiPresetsTable table)
     : super(
@@ -17669,6 +20438,11 @@ class $$AiPresetsTableTableManager
                 Value<String> reasoningPrefillText = const Value.absent(),
                 Value<bool> autoRetryOnRefusal = const Value.absent(),
                 Value<int> refusalMaxRetries = const Value.absent(),
+                Value<double?> minP = const Value.absent(),
+                Value<double?> repetitionPenalty = const Value.absent(),
+                Value<int?> seed = const Value.absent(),
+                Value<String> stopSequences = const Value.absent(),
+                Value<int?> contextTokens = const Value.absent(),
               }) => AiPresetsCompanion(
                 id: id,
                 name: name,
@@ -17702,6 +20476,11 @@ class $$AiPresetsTableTableManager
                 reasoningPrefillText: reasoningPrefillText,
                 autoRetryOnRefusal: autoRetryOnRefusal,
                 refusalMaxRetries: refusalMaxRetries,
+                minP: minP,
+                repetitionPenalty: repetitionPenalty,
+                seed: seed,
+                stopSequences: stopSequences,
+                contextTokens: contextTokens,
               ),
           createCompanionCallback:
               ({
@@ -17737,6 +20516,11 @@ class $$AiPresetsTableTableManager
                 Value<String> reasoningPrefillText = const Value.absent(),
                 Value<bool> autoRetryOnRefusal = const Value.absent(),
                 Value<int> refusalMaxRetries = const Value.absent(),
+                Value<double?> minP = const Value.absent(),
+                Value<double?> repetitionPenalty = const Value.absent(),
+                Value<int?> seed = const Value.absent(),
+                Value<String> stopSequences = const Value.absent(),
+                Value<int?> contextTokens = const Value.absent(),
               }) => AiPresetsCompanion.insert(
                 id: id,
                 name: name,
@@ -17770,6 +20554,11 @@ class $$AiPresetsTableTableManager
                 reasoningPrefillText: reasoningPrefillText,
                 autoRetryOnRefusal: autoRetryOnRefusal,
                 refusalMaxRetries: refusalMaxRetries,
+                minP: minP,
+                repetitionPenalty: repetitionPenalty,
+                seed: seed,
+                stopSequences: stopSequences,
+                contextTokens: contextTokens,
               ),
           withReferenceMapper: (p0) => p0
               .map(
@@ -17780,12 +20569,17 @@ class $$AiPresetsTableTableManager
               )
               .toList(),
           prefetchHooksCallback:
-              ({chatSessionsRefs = false, talkSessionsRefs = false}) {
+              ({
+                chatSessionsRefs = false,
+                talkSessionsRefs = false,
+                basicSessionsRefs = false,
+              }) {
                 return PrefetchHooks(
                   db: db,
                   explicitlyWatchedTables: [
                     if (chatSessionsRefs) db.chatSessions,
                     if (talkSessionsRefs) db.talkSessions,
+                    if (basicSessionsRefs) db.basicSessions,
                   ],
                   addJoins: null,
                   getPrefetchedDataCallback: (items) async {
@@ -17832,6 +20626,27 @@ class $$AiPresetsTableTableManager
                               ),
                           typedResults: items,
                         ),
+                      if (basicSessionsRefs)
+                        await $_getPrefetchedData<
+                          AiPreset,
+                          $AiPresetsTable,
+                          BasicSession
+                        >(
+                          currentTable: table,
+                          referencedTable: $$AiPresetsTableReferences
+                              ._basicSessionsRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$AiPresetsTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).basicSessionsRefs,
+                          referencedItemsForCurrentItem:
+                              (item, referencedItems) => referencedItems.where(
+                                (e) => e.presetId == item.id,
+                              ),
+                          typedResults: items,
+                        ),
                     ];
                   },
                 );
@@ -17852,7 +20667,11 @@ typedef $$AiPresetsTableProcessedTableManager =
       $$AiPresetsTableUpdateCompanionBuilder,
       (AiPreset, $$AiPresetsTableReferences),
       AiPreset,
-      PrefetchHooks Function({bool chatSessionsRefs, bool talkSessionsRefs})
+      PrefetchHooks Function({
+        bool chatSessionsRefs,
+        bool talkSessionsRefs,
+        bool basicSessionsRefs,
+      })
     >;
 typedef $$ChatSessionsTableCreateCompanionBuilder =
     ChatSessionsCompanion Function({
@@ -17866,6 +20685,8 @@ typedef $$ChatSessionsTableCreateCompanionBuilder =
       Value<DateTime> createdAt,
       Value<DateTime> updatedAt,
       Value<DateTime?> archivedAt,
+      Value<String> authorNote,
+      Value<int> authorNoteDepth,
       Value<int?> vnPlayableCharacterId,
     });
 typedef $$ChatSessionsTableUpdateCompanionBuilder =
@@ -17880,6 +20701,8 @@ typedef $$ChatSessionsTableUpdateCompanionBuilder =
       Value<DateTime> createdAt,
       Value<DateTime> updatedAt,
       Value<DateTime?> archivedAt,
+      Value<String> authorNote,
+      Value<int> authorNoteDepth,
       Value<int?> vnPlayableCharacterId,
     });
 
@@ -18080,6 +20903,16 @@ class $$ChatSessionsTableFilterComposer
 
   ColumnFilters<DateTime> get archivedAt => $composableBuilder(
     column: $table.archivedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get authorNote => $composableBuilder(
+    column: $table.authorNote,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get authorNoteDepth => $composableBuilder(
+    column: $table.authorNoteDepth,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -18314,6 +21147,16 @@ class $$ChatSessionsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<String> get authorNote => $composableBuilder(
+    column: $table.authorNote,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get authorNoteDepth => $composableBuilder(
+    column: $table.authorNoteDepth,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   $$PlotsTableOrderingComposer get plotId {
     final $$PlotsTableOrderingComposer composer = $composerBuilder(
       composer: this,
@@ -18459,6 +21302,16 @@ class $$ChatSessionsTableAnnotationComposer
 
   GeneratedColumn<DateTime> get archivedAt => $composableBuilder(
     column: $table.archivedAt,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get authorNote => $composableBuilder(
+    column: $table.authorNote,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get authorNoteDepth => $composableBuilder(
+    column: $table.authorNoteDepth,
     builder: (column) => column,
   );
 
@@ -18704,6 +21557,8 @@ class $$ChatSessionsTableTableManager
                 Value<DateTime> createdAt = const Value.absent(),
                 Value<DateTime> updatedAt = const Value.absent(),
                 Value<DateTime?> archivedAt = const Value.absent(),
+                Value<String> authorNote = const Value.absent(),
+                Value<int> authorNoteDepth = const Value.absent(),
                 Value<int?> vnPlayableCharacterId = const Value.absent(),
               }) => ChatSessionsCompanion(
                 id: id,
@@ -18716,6 +21571,8 @@ class $$ChatSessionsTableTableManager
                 createdAt: createdAt,
                 updatedAt: updatedAt,
                 archivedAt: archivedAt,
+                authorNote: authorNote,
+                authorNoteDepth: authorNoteDepth,
                 vnPlayableCharacterId: vnPlayableCharacterId,
               ),
           createCompanionCallback:
@@ -18730,6 +21587,8 @@ class $$ChatSessionsTableTableManager
                 Value<DateTime> createdAt = const Value.absent(),
                 Value<DateTime> updatedAt = const Value.absent(),
                 Value<DateTime?> archivedAt = const Value.absent(),
+                Value<String> authorNote = const Value.absent(),
+                Value<int> authorNoteDepth = const Value.absent(),
                 Value<int?> vnPlayableCharacterId = const Value.absent(),
               }) => ChatSessionsCompanion.insert(
                 id: id,
@@ -18742,6 +21601,8 @@ class $$ChatSessionsTableTableManager
                 createdAt: createdAt,
                 updatedAt: updatedAt,
                 archivedAt: archivedAt,
+                authorNote: authorNote,
+                authorNoteDepth: authorNoteDepth,
                 vnPlayableCharacterId: vnPlayableCharacterId,
               ),
           withReferenceMapper: (p0) => p0
@@ -20097,6 +22958,8 @@ typedef $$ChatMemorySummariesTableCreateCompanionBuilder =
       required int sessionId,
       required int coveredUpToMessageId,
       required String summaryText,
+      Value<String?> pinnedText,
+      Value<int?> pinnedUpToMessageId,
       Value<DateTime> updatedAt,
     });
 typedef $$ChatMemorySummariesTableUpdateCompanionBuilder =
@@ -20105,6 +22968,8 @@ typedef $$ChatMemorySummariesTableUpdateCompanionBuilder =
       Value<int> sessionId,
       Value<int> coveredUpToMessageId,
       Value<String> summaryText,
+      Value<String?> pinnedText,
+      Value<int?> pinnedUpToMessageId,
       Value<DateTime> updatedAt,
     });
 
@@ -20163,6 +23028,16 @@ class $$ChatMemorySummariesTableFilterComposer
     builder: (column) => ColumnFilters(column),
   );
 
+  ColumnFilters<String> get pinnedText => $composableBuilder(
+    column: $table.pinnedText,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get pinnedUpToMessageId => $composableBuilder(
+    column: $table.pinnedUpToMessageId,
+    builder: (column) => ColumnFilters(column),
+  );
+
   ColumnFilters<DateTime> get updatedAt => $composableBuilder(
     column: $table.updatedAt,
     builder: (column) => ColumnFilters(column),
@@ -20216,6 +23091,16 @@ class $$ChatMemorySummariesTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<String> get pinnedText => $composableBuilder(
+    column: $table.pinnedText,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get pinnedUpToMessageId => $composableBuilder(
+    column: $table.pinnedUpToMessageId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<DateTime> get updatedAt => $composableBuilder(
     column: $table.updatedAt,
     builder: (column) => ColumnOrderings(column),
@@ -20264,6 +23149,16 @@ class $$ChatMemorySummariesTableAnnotationComposer
 
   GeneratedColumn<String> get summaryText => $composableBuilder(
     column: $table.summaryText,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get pinnedText => $composableBuilder(
+    column: $table.pinnedText,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get pinnedUpToMessageId => $composableBuilder(
+    column: $table.pinnedUpToMessageId,
     builder: (column) => column,
   );
 
@@ -20334,12 +23229,16 @@ class $$ChatMemorySummariesTableTableManager
                 Value<int> sessionId = const Value.absent(),
                 Value<int> coveredUpToMessageId = const Value.absent(),
                 Value<String> summaryText = const Value.absent(),
+                Value<String?> pinnedText = const Value.absent(),
+                Value<int?> pinnedUpToMessageId = const Value.absent(),
                 Value<DateTime> updatedAt = const Value.absent(),
               }) => ChatMemorySummariesCompanion(
                 id: id,
                 sessionId: sessionId,
                 coveredUpToMessageId: coveredUpToMessageId,
                 summaryText: summaryText,
+                pinnedText: pinnedText,
+                pinnedUpToMessageId: pinnedUpToMessageId,
                 updatedAt: updatedAt,
               ),
           createCompanionCallback:
@@ -20348,12 +23247,16 @@ class $$ChatMemorySummariesTableTableManager
                 required int sessionId,
                 required int coveredUpToMessageId,
                 required String summaryText,
+                Value<String?> pinnedText = const Value.absent(),
+                Value<int?> pinnedUpToMessageId = const Value.absent(),
                 Value<DateTime> updatedAt = const Value.absent(),
               }) => ChatMemorySummariesCompanion.insert(
                 id: id,
                 sessionId: sessionId,
                 coveredUpToMessageId: coveredUpToMessageId,
                 summaryText: summaryText,
+                pinnedText: pinnedText,
+                pinnedUpToMessageId: pinnedUpToMessageId,
                 updatedAt: updatedAt,
               ),
           withReferenceMapper: (p0) => p0
@@ -21661,6 +24564,1027 @@ typedef $$TalkMessagesTableProcessedTableManager =
       TalkMessage,
       PrefetchHooks Function({bool sessionId})
     >;
+typedef $$BasicSessionsTableCreateCompanionBuilder =
+    BasicSessionsCompanion Function({
+      Value<int> id,
+      Value<String> title,
+      Value<int?> presetId,
+      Value<String> instructions,
+      Value<DateTime> createdAt,
+      Value<DateTime> updatedAt,
+    });
+typedef $$BasicSessionsTableUpdateCompanionBuilder =
+    BasicSessionsCompanion Function({
+      Value<int> id,
+      Value<String> title,
+      Value<int?> presetId,
+      Value<String> instructions,
+      Value<DateTime> createdAt,
+      Value<DateTime> updatedAt,
+    });
+
+final class $$BasicSessionsTableReferences
+    extends BaseReferences<_$AppDatabase, $BasicSessionsTable, BasicSession> {
+  $$BasicSessionsTableReferences(
+    super.$_db,
+    super.$_table,
+    super.$_typedResult,
+  );
+
+  static $AiPresetsTable _presetIdTable(_$AppDatabase db) =>
+      db.aiPresets.createAlias('basic_sessions__preset_id__ai_presets__id');
+
+  $$AiPresetsTableProcessedTableManager? get presetId {
+    final $_column = $_itemColumn<int>('preset_id');
+    if ($_column == null) return null;
+    final manager = $$AiPresetsTableTableManager(
+      $_db,
+      $_db.aiPresets,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_presetIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+
+  static MultiTypedResultKey<$BasicMessagesTable, List<BasicMessage>>
+  _basicMessagesRefsTable(_$AppDatabase db) => MultiTypedResultKey.fromTable(
+    db.basicMessages,
+    aliasName: 'basic_sessions__id__basic_messages__session_id',
+  );
+
+  $$BasicMessagesTableProcessedTableManager get basicMessagesRefs {
+    final manager = $$BasicMessagesTableTableManager(
+      $_db,
+      $_db.basicMessages,
+    ).filter((f) => f.sessionId.id.sqlEquals($_itemColumn<int>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(_basicMessagesRefsTable($_db));
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
+}
+
+class $$BasicSessionsTableFilterComposer
+    extends Composer<_$AppDatabase, $BasicSessionsTable> {
+  $$BasicSessionsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get title => $composableBuilder(
+    column: $table.title,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get instructions => $composableBuilder(
+    column: $table.instructions,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  $$AiPresetsTableFilterComposer get presetId {
+    final $$AiPresetsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.presetId,
+      referencedTable: $db.aiPresets,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$AiPresetsTableFilterComposer(
+            $db: $db,
+            $table: $db.aiPresets,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  Expression<bool> basicMessagesRefs(
+    Expression<bool> Function($$BasicMessagesTableFilterComposer f) f,
+  ) {
+    final $$BasicMessagesTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.basicMessages,
+      getReferencedColumn: (t) => t.sessionId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$BasicMessagesTableFilterComposer(
+            $db: $db,
+            $table: $db.basicMessages,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+}
+
+class $$BasicSessionsTableOrderingComposer
+    extends Composer<_$AppDatabase, $BasicSessionsTable> {
+  $$BasicSessionsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get title => $composableBuilder(
+    column: $table.title,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get instructions => $composableBuilder(
+    column: $table.instructions,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  $$AiPresetsTableOrderingComposer get presetId {
+    final $$AiPresetsTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.presetId,
+      referencedTable: $db.aiPresets,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$AiPresetsTableOrderingComposer(
+            $db: $db,
+            $table: $db.aiPresets,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$BasicSessionsTableAnnotationComposer
+    extends Composer<_$AppDatabase, $BasicSessionsTable> {
+  $$BasicSessionsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get title =>
+      $composableBuilder(column: $table.title, builder: (column) => column);
+
+  GeneratedColumn<String> get instructions => $composableBuilder(
+    column: $table.instructions,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<DateTime> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get updatedAt =>
+      $composableBuilder(column: $table.updatedAt, builder: (column) => column);
+
+  $$AiPresetsTableAnnotationComposer get presetId {
+    final $$AiPresetsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.presetId,
+      referencedTable: $db.aiPresets,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$AiPresetsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.aiPresets,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  Expression<T> basicMessagesRefs<T extends Object>(
+    Expression<T> Function($$BasicMessagesTableAnnotationComposer a) f,
+  ) {
+    final $$BasicMessagesTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.basicMessages,
+      getReferencedColumn: (t) => t.sessionId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$BasicMessagesTableAnnotationComposer(
+            $db: $db,
+            $table: $db.basicMessages,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+}
+
+class $$BasicSessionsTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $BasicSessionsTable,
+          BasicSession,
+          $$BasicSessionsTableFilterComposer,
+          $$BasicSessionsTableOrderingComposer,
+          $$BasicSessionsTableAnnotationComposer,
+          $$BasicSessionsTableCreateCompanionBuilder,
+          $$BasicSessionsTableUpdateCompanionBuilder,
+          (BasicSession, $$BasicSessionsTableReferences),
+          BasicSession,
+          PrefetchHooks Function({bool presetId, bool basicMessagesRefs})
+        > {
+  $$BasicSessionsTableTableManager(_$AppDatabase db, $BasicSessionsTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$BasicSessionsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$BasicSessionsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$BasicSessionsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                Value<String> title = const Value.absent(),
+                Value<int?> presetId = const Value.absent(),
+                Value<String> instructions = const Value.absent(),
+                Value<DateTime> createdAt = const Value.absent(),
+                Value<DateTime> updatedAt = const Value.absent(),
+              }) => BasicSessionsCompanion(
+                id: id,
+                title: title,
+                presetId: presetId,
+                instructions: instructions,
+                createdAt: createdAt,
+                updatedAt: updatedAt,
+              ),
+          createCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                Value<String> title = const Value.absent(),
+                Value<int?> presetId = const Value.absent(),
+                Value<String> instructions = const Value.absent(),
+                Value<DateTime> createdAt = const Value.absent(),
+                Value<DateTime> updatedAt = const Value.absent(),
+              }) => BasicSessionsCompanion.insert(
+                id: id,
+                title: title,
+                presetId: presetId,
+                instructions: instructions,
+                createdAt: createdAt,
+                updatedAt: updatedAt,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$BasicSessionsTable, BasicSession>(table),
+                  $$BasicSessionsTableReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback:
+              ({presetId = false, basicMessagesRefs = false}) {
+                return PrefetchHooks(
+                  db: db,
+                  explicitlyWatchedTables: [
+                    if (basicMessagesRefs) db.basicMessages,
+                  ],
+                  addJoins:
+                      <
+                        T extends TableManagerState<
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic
+                        >
+                      >(state) {
+                        if (presetId) {
+                          state =
+                              state.withJoin(
+                                    currentTable: table,
+                                    currentColumn: table.presetId,
+                                    referencedTable:
+                                        $$BasicSessionsTableReferences
+                                            ._presetIdTable(db),
+                                    referencedColumn:
+                                        $$BasicSessionsTableReferences
+                                            ._presetIdTable(db)
+                                            .id,
+                                  )
+                                  as T;
+                        }
+
+                        return state;
+                      },
+                  getPrefetchedDataCallback: (items) async {
+                    return [
+                      if (basicMessagesRefs)
+                        await $_getPrefetchedData<
+                          BasicSession,
+                          $BasicSessionsTable,
+                          BasicMessage
+                        >(
+                          currentTable: table,
+                          referencedTable: $$BasicSessionsTableReferences
+                              ._basicMessagesRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$BasicSessionsTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).basicMessagesRefs,
+                          referencedItemsForCurrentItem:
+                              (item, referencedItems) => referencedItems.where(
+                                (e) => e.sessionId == item.id,
+                              ),
+                          typedResults: items,
+                        ),
+                    ];
+                  },
+                );
+              },
+        ),
+      );
+}
+
+typedef $$BasicSessionsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $BasicSessionsTable,
+      BasicSession,
+      $$BasicSessionsTableFilterComposer,
+      $$BasicSessionsTableOrderingComposer,
+      $$BasicSessionsTableAnnotationComposer,
+      $$BasicSessionsTableCreateCompanionBuilder,
+      $$BasicSessionsTableUpdateCompanionBuilder,
+      (BasicSession, $$BasicSessionsTableReferences),
+      BasicSession,
+      PrefetchHooks Function({bool presetId, bool basicMessagesRefs})
+    >;
+typedef $$BasicMessagesTableCreateCompanionBuilder =
+    BasicMessagesCompanion Function({
+      Value<int> id,
+      required int sessionId,
+      required BasicMessageSender sender,
+      Value<String> content,
+      Value<String?> attachmentPath,
+      Value<TalkAttachmentType?> attachmentType,
+      Value<String?> attachmentText,
+      Value<DateTime> createdAt,
+    });
+typedef $$BasicMessagesTableUpdateCompanionBuilder =
+    BasicMessagesCompanion Function({
+      Value<int> id,
+      Value<int> sessionId,
+      Value<BasicMessageSender> sender,
+      Value<String> content,
+      Value<String?> attachmentPath,
+      Value<TalkAttachmentType?> attachmentType,
+      Value<String?> attachmentText,
+      Value<DateTime> createdAt,
+    });
+
+final class $$BasicMessagesTableReferences
+    extends BaseReferences<_$AppDatabase, $BasicMessagesTable, BasicMessage> {
+  $$BasicMessagesTableReferences(
+    super.$_db,
+    super.$_table,
+    super.$_typedResult,
+  );
+
+  static $BasicSessionsTable _sessionIdTable(_$AppDatabase db) => db
+      .basicSessions
+      .createAlias('basic_messages__session_id__basic_sessions__id');
+
+  $$BasicSessionsTableProcessedTableManager get sessionId {
+    final $_column = $_itemColumn<int>('session_id')!;
+
+    final manager = $$BasicSessionsTableTableManager(
+      $_db,
+      $_db.basicSessions,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_sessionIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+}
+
+class $$BasicMessagesTableFilterComposer
+    extends Composer<_$AppDatabase, $BasicMessagesTable> {
+  $$BasicMessagesTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnWithTypeConverterFilters<BasicMessageSender, BasicMessageSender, int>
+  get sender => $composableBuilder(
+    column: $table.sender,
+    builder: (column) => ColumnWithTypeConverterFilters(column),
+  );
+
+  ColumnFilters<String> get content => $composableBuilder(
+    column: $table.content,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get attachmentPath => $composableBuilder(
+    column: $table.attachmentPath,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnWithTypeConverterFilters<TalkAttachmentType?, TalkAttachmentType, int>
+  get attachmentType => $composableBuilder(
+    column: $table.attachmentType,
+    builder: (column) => ColumnWithTypeConverterFilters(column),
+  );
+
+  ColumnFilters<String> get attachmentText => $composableBuilder(
+    column: $table.attachmentText,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  $$BasicSessionsTableFilterComposer get sessionId {
+    final $$BasicSessionsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.sessionId,
+      referencedTable: $db.basicSessions,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$BasicSessionsTableFilterComposer(
+            $db: $db,
+            $table: $db.basicSessions,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$BasicMessagesTableOrderingComposer
+    extends Composer<_$AppDatabase, $BasicMessagesTable> {
+  $$BasicMessagesTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get sender => $composableBuilder(
+    column: $table.sender,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get content => $composableBuilder(
+    column: $table.content,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get attachmentPath => $composableBuilder(
+    column: $table.attachmentPath,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get attachmentType => $composableBuilder(
+    column: $table.attachmentType,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get attachmentText => $composableBuilder(
+    column: $table.attachmentText,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  $$BasicSessionsTableOrderingComposer get sessionId {
+    final $$BasicSessionsTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.sessionId,
+      referencedTable: $db.basicSessions,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$BasicSessionsTableOrderingComposer(
+            $db: $db,
+            $table: $db.basicSessions,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$BasicMessagesTableAnnotationComposer
+    extends Composer<_$AppDatabase, $BasicMessagesTable> {
+  $$BasicMessagesTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumnWithTypeConverter<BasicMessageSender, int> get sender =>
+      $composableBuilder(column: $table.sender, builder: (column) => column);
+
+  GeneratedColumn<String> get content =>
+      $composableBuilder(column: $table.content, builder: (column) => column);
+
+  GeneratedColumn<String> get attachmentPath => $composableBuilder(
+    column: $table.attachmentPath,
+    builder: (column) => column,
+  );
+
+  GeneratedColumnWithTypeConverter<TalkAttachmentType?, int>
+  get attachmentType => $composableBuilder(
+    column: $table.attachmentType,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get attachmentText => $composableBuilder(
+    column: $table.attachmentText,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<DateTime> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => column);
+
+  $$BasicSessionsTableAnnotationComposer get sessionId {
+    final $$BasicSessionsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.sessionId,
+      referencedTable: $db.basicSessions,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$BasicSessionsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.basicSessions,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$BasicMessagesTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $BasicMessagesTable,
+          BasicMessage,
+          $$BasicMessagesTableFilterComposer,
+          $$BasicMessagesTableOrderingComposer,
+          $$BasicMessagesTableAnnotationComposer,
+          $$BasicMessagesTableCreateCompanionBuilder,
+          $$BasicMessagesTableUpdateCompanionBuilder,
+          (BasicMessage, $$BasicMessagesTableReferences),
+          BasicMessage,
+          PrefetchHooks Function({bool sessionId})
+        > {
+  $$BasicMessagesTableTableManager(_$AppDatabase db, $BasicMessagesTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$BasicMessagesTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$BasicMessagesTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$BasicMessagesTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                Value<int> sessionId = const Value.absent(),
+                Value<BasicMessageSender> sender = const Value.absent(),
+                Value<String> content = const Value.absent(),
+                Value<String?> attachmentPath = const Value.absent(),
+                Value<TalkAttachmentType?> attachmentType =
+                    const Value.absent(),
+                Value<String?> attachmentText = const Value.absent(),
+                Value<DateTime> createdAt = const Value.absent(),
+              }) => BasicMessagesCompanion(
+                id: id,
+                sessionId: sessionId,
+                sender: sender,
+                content: content,
+                attachmentPath: attachmentPath,
+                attachmentType: attachmentType,
+                attachmentText: attachmentText,
+                createdAt: createdAt,
+              ),
+          createCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                required int sessionId,
+                required BasicMessageSender sender,
+                Value<String> content = const Value.absent(),
+                Value<String?> attachmentPath = const Value.absent(),
+                Value<TalkAttachmentType?> attachmentType =
+                    const Value.absent(),
+                Value<String?> attachmentText = const Value.absent(),
+                Value<DateTime> createdAt = const Value.absent(),
+              }) => BasicMessagesCompanion.insert(
+                id: id,
+                sessionId: sessionId,
+                sender: sender,
+                content: content,
+                attachmentPath: attachmentPath,
+                attachmentType: attachmentType,
+                attachmentText: attachmentText,
+                createdAt: createdAt,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$BasicMessagesTable, BasicMessage>(table),
+                  $$BasicMessagesTableReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: ({sessionId = false}) {
+            return PrefetchHooks(
+              db: db,
+              explicitlyWatchedTables: [],
+              addJoins:
+                  <
+                    T extends TableManagerState<
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic
+                    >
+                  >(state) {
+                    if (sessionId) {
+                      state =
+                          state.withJoin(
+                                currentTable: table,
+                                currentColumn: table.sessionId,
+                                referencedTable: $$BasicMessagesTableReferences
+                                    ._sessionIdTable(db),
+                                referencedColumn: $$BasicMessagesTableReferences
+                                    ._sessionIdTable(db)
+                                    .id,
+                              )
+                              as T;
+                    }
+
+                    return state;
+                  },
+              getPrefetchedDataCallback: (items) async {
+                return [];
+              },
+            );
+          },
+        ),
+      );
+}
+
+typedef $$BasicMessagesTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $BasicMessagesTable,
+      BasicMessage,
+      $$BasicMessagesTableFilterComposer,
+      $$BasicMessagesTableOrderingComposer,
+      $$BasicMessagesTableAnnotationComposer,
+      $$BasicMessagesTableCreateCompanionBuilder,
+      $$BasicMessagesTableUpdateCompanionBuilder,
+      (BasicMessage, $$BasicMessagesTableReferences),
+      BasicMessage,
+      PrefetchHooks Function({bool sessionId})
+    >;
+typedef $$BasicInstructionPresetsTableCreateCompanionBuilder =
+    BasicInstructionPresetsCompanion Function({
+      Value<int> id,
+      required String name,
+      Value<String> content,
+      Value<DateTime> createdAt,
+    });
+typedef $$BasicInstructionPresetsTableUpdateCompanionBuilder =
+    BasicInstructionPresetsCompanion Function({
+      Value<int> id,
+      Value<String> name,
+      Value<String> content,
+      Value<DateTime> createdAt,
+    });
+
+class $$BasicInstructionPresetsTableFilterComposer
+    extends Composer<_$AppDatabase, $BasicInstructionPresetsTable> {
+  $$BasicInstructionPresetsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get name => $composableBuilder(
+    column: $table.name,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get content => $composableBuilder(
+    column: $table.content,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$BasicInstructionPresetsTableOrderingComposer
+    extends Composer<_$AppDatabase, $BasicInstructionPresetsTable> {
+  $$BasicInstructionPresetsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get name => $composableBuilder(
+    column: $table.name,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get content => $composableBuilder(
+    column: $table.content,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$BasicInstructionPresetsTableAnnotationComposer
+    extends Composer<_$AppDatabase, $BasicInstructionPresetsTable> {
+  $$BasicInstructionPresetsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get name =>
+      $composableBuilder(column: $table.name, builder: (column) => column);
+
+  GeneratedColumn<String> get content =>
+      $composableBuilder(column: $table.content, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => column);
+}
+
+class $$BasicInstructionPresetsTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $BasicInstructionPresetsTable,
+          BasicInstructionPreset,
+          $$BasicInstructionPresetsTableFilterComposer,
+          $$BasicInstructionPresetsTableOrderingComposer,
+          $$BasicInstructionPresetsTableAnnotationComposer,
+          $$BasicInstructionPresetsTableCreateCompanionBuilder,
+          $$BasicInstructionPresetsTableUpdateCompanionBuilder,
+          (
+            BasicInstructionPreset,
+            BaseReferences<
+              _$AppDatabase,
+              $BasicInstructionPresetsTable,
+              BasicInstructionPreset
+            >,
+          ),
+          BasicInstructionPreset,
+          PrefetchHooks Function()
+        > {
+  $$BasicInstructionPresetsTableTableManager(
+    _$AppDatabase db,
+    $BasicInstructionPresetsTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$BasicInstructionPresetsTableFilterComposer(
+                $db: db,
+                $table: table,
+              ),
+          createOrderingComposer: () =>
+              $$BasicInstructionPresetsTableOrderingComposer(
+                $db: db,
+                $table: table,
+              ),
+          createComputedFieldComposer: () =>
+              $$BasicInstructionPresetsTableAnnotationComposer(
+                $db: db,
+                $table: table,
+              ),
+          updateCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                Value<String> name = const Value.absent(),
+                Value<String> content = const Value.absent(),
+                Value<DateTime> createdAt = const Value.absent(),
+              }) => BasicInstructionPresetsCompanion(
+                id: id,
+                name: name,
+                content: content,
+                createdAt: createdAt,
+              ),
+          createCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                required String name,
+                Value<String> content = const Value.absent(),
+                Value<DateTime> createdAt = const Value.absent(),
+              }) => BasicInstructionPresetsCompanion.insert(
+                id: id,
+                name: name,
+                content: content,
+                createdAt: createdAt,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<
+                    $BasicInstructionPresetsTable,
+                    BasicInstructionPreset
+                  >(table),
+                  BaseReferences<
+                    _$AppDatabase,
+                    $BasicInstructionPresetsTable,
+                    BasicInstructionPreset
+                  >(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$BasicInstructionPresetsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $BasicInstructionPresetsTable,
+      BasicInstructionPreset,
+      $$BasicInstructionPresetsTableFilterComposer,
+      $$BasicInstructionPresetsTableOrderingComposer,
+      $$BasicInstructionPresetsTableAnnotationComposer,
+      $$BasicInstructionPresetsTableCreateCompanionBuilder,
+      $$BasicInstructionPresetsTableUpdateCompanionBuilder,
+      (
+        BasicInstructionPreset,
+        BaseReferences<
+          _$AppDatabase,
+          $BasicInstructionPresetsTable,
+          BasicInstructionPreset
+        >,
+      ),
+      BasicInstructionPreset,
+      PrefetchHooks Function()
+    >;
 typedef $$TokenUsageLogsTableCreateCompanionBuilder =
     TokenUsageLogsCompanion Function({
       Value<int> id,
@@ -21953,6 +25877,7 @@ typedef $$LorebooksTableCreateCompanionBuilder =
       Value<int> id,
       required String title,
       Value<String> shortIntro,
+      Value<int?> scanDepth,
       Value<DateTime> createdAt,
       Value<DateTime> updatedAt,
     });
@@ -21961,6 +25886,7 @@ typedef $$LorebooksTableUpdateCompanionBuilder =
       Value<int> id,
       Value<String> title,
       Value<String> shortIntro,
+      Value<int?> scanDepth,
       Value<DateTime> createdAt,
       Value<DateTime> updatedAt,
     });
@@ -22032,6 +25958,11 @@ class $$LorebooksTableFilterComposer
 
   ColumnFilters<String> get shortIntro => $composableBuilder(
     column: $table.shortIntro,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get scanDepth => $composableBuilder(
+    column: $table.scanDepth,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -22120,6 +26051,11 @@ class $$LorebooksTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<int> get scanDepth => $composableBuilder(
+    column: $table.scanDepth,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<DateTime> get createdAt => $composableBuilder(
     column: $table.createdAt,
     builder: (column) => ColumnOrderings(column),
@@ -22150,6 +26086,9 @@ class $$LorebooksTableAnnotationComposer
     column: $table.shortIntro,
     builder: (column) => column,
   );
+
+  GeneratedColumn<int> get scanDepth =>
+      $composableBuilder(column: $table.scanDepth, builder: (column) => column);
 
   GeneratedColumn<DateTime> get createdAt =>
       $composableBuilder(column: $table.createdAt, builder: (column) => column);
@@ -22243,12 +26182,14 @@ class $$LorebooksTableTableManager
                 Value<int> id = const Value.absent(),
                 Value<String> title = const Value.absent(),
                 Value<String> shortIntro = const Value.absent(),
+                Value<int?> scanDepth = const Value.absent(),
                 Value<DateTime> createdAt = const Value.absent(),
                 Value<DateTime> updatedAt = const Value.absent(),
               }) => LorebooksCompanion(
                 id: id,
                 title: title,
                 shortIntro: shortIntro,
+                scanDepth: scanDepth,
                 createdAt: createdAt,
                 updatedAt: updatedAt,
               ),
@@ -22257,12 +26198,14 @@ class $$LorebooksTableTableManager
                 Value<int> id = const Value.absent(),
                 required String title,
                 Value<String> shortIntro = const Value.absent(),
+                Value<int?> scanDepth = const Value.absent(),
                 Value<DateTime> createdAt = const Value.absent(),
                 Value<DateTime> updatedAt = const Value.absent(),
               }) => LorebooksCompanion.insert(
                 id: id,
                 title: title,
                 shortIntro: shortIntro,
+                scanDepth: scanDepth,
                 createdAt: createdAt,
                 updatedAt: updatedAt,
               ),
@@ -22360,6 +26303,14 @@ typedef $$LorebookEntriesTableCreateCompanionBuilder =
       Value<String> keywords,
       Value<String> content,
       Value<int> sortOrder,
+      Value<bool> enabled,
+      Value<bool> isConstant,
+      Value<String> secondaryKeywords,
+      Value<LoreSelectiveLogic> selectiveLogic,
+      Value<bool> caseSensitive,
+      Value<bool> matchWholeWords,
+      Value<int?> scanDepth,
+      Value<int> insertionOrder,
     });
 typedef $$LorebookEntriesTableUpdateCompanionBuilder =
     LorebookEntriesCompanion Function({
@@ -22369,6 +26320,14 @@ typedef $$LorebookEntriesTableUpdateCompanionBuilder =
       Value<String> keywords,
       Value<String> content,
       Value<int> sortOrder,
+      Value<bool> enabled,
+      Value<bool> isConstant,
+      Value<String> secondaryKeywords,
+      Value<LoreSelectiveLogic> selectiveLogic,
+      Value<bool> caseSensitive,
+      Value<bool> matchWholeWords,
+      Value<int?> scanDepth,
+      Value<int> insertionOrder,
     });
 
 final class $$LorebookEntriesTableReferences
@@ -22432,6 +26391,47 @@ class $$LorebookEntriesTableFilterComposer
     builder: (column) => ColumnFilters(column),
   );
 
+  ColumnFilters<bool> get enabled => $composableBuilder(
+    column: $table.enabled,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get isConstant => $composableBuilder(
+    column: $table.isConstant,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get secondaryKeywords => $composableBuilder(
+    column: $table.secondaryKeywords,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnWithTypeConverterFilters<LoreSelectiveLogic, LoreSelectiveLogic, int>
+  get selectiveLogic => $composableBuilder(
+    column: $table.selectiveLogic,
+    builder: (column) => ColumnWithTypeConverterFilters(column),
+  );
+
+  ColumnFilters<bool> get caseSensitive => $composableBuilder(
+    column: $table.caseSensitive,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get matchWholeWords => $composableBuilder(
+    column: $table.matchWholeWords,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get scanDepth => $composableBuilder(
+    column: $table.scanDepth,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get insertionOrder => $composableBuilder(
+    column: $table.insertionOrder,
+    builder: (column) => ColumnFilters(column),
+  );
+
   $$LorebooksTableFilterComposer get lorebookId {
     final $$LorebooksTableFilterComposer composer = $composerBuilder(
       composer: this,
@@ -22490,6 +26490,46 @@ class $$LorebookEntriesTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<bool> get enabled => $composableBuilder(
+    column: $table.enabled,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get isConstant => $composableBuilder(
+    column: $table.isConstant,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get secondaryKeywords => $composableBuilder(
+    column: $table.secondaryKeywords,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get selectiveLogic => $composableBuilder(
+    column: $table.selectiveLogic,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get caseSensitive => $composableBuilder(
+    column: $table.caseSensitive,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get matchWholeWords => $composableBuilder(
+    column: $table.matchWholeWords,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get scanDepth => $composableBuilder(
+    column: $table.scanDepth,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get insertionOrder => $composableBuilder(
+    column: $table.insertionOrder,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   $$LorebooksTableOrderingComposer get lorebookId {
     final $$LorebooksTableOrderingComposer composer = $composerBuilder(
       composer: this,
@@ -22537,6 +26577,43 @@ class $$LorebookEntriesTableAnnotationComposer
 
   GeneratedColumn<int> get sortOrder =>
       $composableBuilder(column: $table.sortOrder, builder: (column) => column);
+
+  GeneratedColumn<bool> get enabled =>
+      $composableBuilder(column: $table.enabled, builder: (column) => column);
+
+  GeneratedColumn<bool> get isConstant => $composableBuilder(
+    column: $table.isConstant,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get secondaryKeywords => $composableBuilder(
+    column: $table.secondaryKeywords,
+    builder: (column) => column,
+  );
+
+  GeneratedColumnWithTypeConverter<LoreSelectiveLogic, int>
+  get selectiveLogic => $composableBuilder(
+    column: $table.selectiveLogic,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<bool> get caseSensitive => $composableBuilder(
+    column: $table.caseSensitive,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<bool> get matchWholeWords => $composableBuilder(
+    column: $table.matchWholeWords,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get scanDepth =>
+      $composableBuilder(column: $table.scanDepth, builder: (column) => column);
+
+  GeneratedColumn<int> get insertionOrder => $composableBuilder(
+    column: $table.insertionOrder,
+    builder: (column) => column,
+  );
 
   $$LorebooksTableAnnotationComposer get lorebookId {
     final $$LorebooksTableAnnotationComposer composer = $composerBuilder(
@@ -22598,6 +26675,14 @@ class $$LorebookEntriesTableTableManager
                 Value<String> keywords = const Value.absent(),
                 Value<String> content = const Value.absent(),
                 Value<int> sortOrder = const Value.absent(),
+                Value<bool> enabled = const Value.absent(),
+                Value<bool> isConstant = const Value.absent(),
+                Value<String> secondaryKeywords = const Value.absent(),
+                Value<LoreSelectiveLogic> selectiveLogic = const Value.absent(),
+                Value<bool> caseSensitive = const Value.absent(),
+                Value<bool> matchWholeWords = const Value.absent(),
+                Value<int?> scanDepth = const Value.absent(),
+                Value<int> insertionOrder = const Value.absent(),
               }) => LorebookEntriesCompanion(
                 id: id,
                 lorebookId: lorebookId,
@@ -22605,6 +26690,14 @@ class $$LorebookEntriesTableTableManager
                 keywords: keywords,
                 content: content,
                 sortOrder: sortOrder,
+                enabled: enabled,
+                isConstant: isConstant,
+                secondaryKeywords: secondaryKeywords,
+                selectiveLogic: selectiveLogic,
+                caseSensitive: caseSensitive,
+                matchWholeWords: matchWholeWords,
+                scanDepth: scanDepth,
+                insertionOrder: insertionOrder,
               ),
           createCompanionCallback:
               ({
@@ -22614,6 +26707,14 @@ class $$LorebookEntriesTableTableManager
                 Value<String> keywords = const Value.absent(),
                 Value<String> content = const Value.absent(),
                 Value<int> sortOrder = const Value.absent(),
+                Value<bool> enabled = const Value.absent(),
+                Value<bool> isConstant = const Value.absent(),
+                Value<String> secondaryKeywords = const Value.absent(),
+                Value<LoreSelectiveLogic> selectiveLogic = const Value.absent(),
+                Value<bool> caseSensitive = const Value.absent(),
+                Value<bool> matchWholeWords = const Value.absent(),
+                Value<int?> scanDepth = const Value.absent(),
+                Value<int> insertionOrder = const Value.absent(),
               }) => LorebookEntriesCompanion.insert(
                 id: id,
                 lorebookId: lorebookId,
@@ -22621,6 +26722,14 @@ class $$LorebookEntriesTableTableManager
                 keywords: keywords,
                 content: content,
                 sortOrder: sortOrder,
+                enabled: enabled,
+                isConstant: isConstant,
+                secondaryKeywords: secondaryKeywords,
+                selectiveLogic: selectiveLogic,
+                caseSensitive: caseSensitive,
+                matchWholeWords: matchWholeWords,
+                scanDepth: scanDepth,
+                insertionOrder: insertionOrder,
               ),
           withReferenceMapper: (p0) => p0
               .map(
@@ -24093,6 +28202,15 @@ class $AppDatabaseManager {
       $$TalkSessionsTableTableManager(_db, _db.talkSessions);
   $$TalkMessagesTableTableManager get talkMessages =>
       $$TalkMessagesTableTableManager(_db, _db.talkMessages);
+  $$BasicSessionsTableTableManager get basicSessions =>
+      $$BasicSessionsTableTableManager(_db, _db.basicSessions);
+  $$BasicMessagesTableTableManager get basicMessages =>
+      $$BasicMessagesTableTableManager(_db, _db.basicMessages);
+  $$BasicInstructionPresetsTableTableManager get basicInstructionPresets =>
+      $$BasicInstructionPresetsTableTableManager(
+        _db,
+        _db.basicInstructionPresets,
+      );
   $$TokenUsageLogsTableTableManager get tokenUsageLogs =>
       $$TokenUsageLogsTableTableManager(_db, _db.tokenUsageLogs);
   $$LorebooksTableTableManager get lorebooks =>

@@ -1,19 +1,24 @@
 import 'dart:convert';
+import 'dart:math';
 
 import '../db/database.dart';
+import '../korean_josa.dart';
 import '../repositories/ai_preset_repository.dart';
 import '../repositories/character_repository.dart';
 import '../repositories/chat_memory_repository.dart';
+import '../repositories/chat_session_repository.dart';
 import '../repositories/chat_turn_repository.dart';
 import '../repositories/lorebook_repository.dart';
 import '../repositories/plot_repository.dart';
 import '../repositories/token_usage_repository.dart';
 import '../secure/api_key_store.dart';
 import 'anthropic_client.dart';
+import 'context_budget.dart';
 import 'local_llm/local_llm_engine.dart';
 import 'message_format_parser.dart';
 import 'openai_compatible_client.dart';
 import 'prompt_builder.dart';
+import 'prompt_macros.dart';
 import 'refusal_detector.dart';
 import 'summary_settings_store.dart';
 import 'system_prompt_store.dart';
@@ -29,6 +34,17 @@ class AiGenerationCancelToken {
   void cancel() => _cancelled = true;
 }
 
+/// 요청 하나에 실을 메시지 배열과, 응답을 저장할 때 다시 필요한 정보.
+class _PromptContext {
+  const _PromptContext({required this.messages, required this.rosterCharacters, this.memory});
+
+  final List<Map<String, String>> messages;
+
+  /// AI가 연기하는 캐릭터들(플레이어블 캐릭터 제외).
+  final List<Character> rosterCharacters;
+  final String? memory;
+}
+
 /// 채팅 화면이 사용자의 메시지에 대한 AI 응답을 생성할 때 쓰는 오케스트레이터.
 /// 프롬프트 조립 → 스트리밍 요청 → 응답 파싱 → 턴/버전별 저장까지 담당한다.
 class AiChatService {
@@ -38,6 +54,7 @@ class AiChatService {
         _characterRepo = CharacterRepository(db),
         _plotRepo = PlotRepository(db),
         _turnRepo = ChatTurnRepository(db),
+        _sessionRepo = ChatSessionRepository(db),
         _tokenUsageRepo = TokenUsageRepository(db),
         _lorebookRepo = LorebookRepository(db),
         _memoryRepo = ChatMemoryRepository(db),
@@ -51,6 +68,7 @@ class AiChatService {
   final CharacterRepository _characterRepo;
   final PlotRepository _plotRepo;
   final ChatTurnRepository _turnRepo;
+  final ChatSessionRepository _sessionRepo;
   final TokenUsageRepository _tokenUsageRepo;
   final LorebookRepository _lorebookRepo;
   final ChatMemoryRepository _memoryRepo;
@@ -172,6 +190,78 @@ class AiChatService {
       ],
     );
     await _turnRepo.setActiveVersion(turnId, nextIndex);
+  }
+
+  /// '이어쓰기'. 토큰 제한이나 중지로 끊긴 활성 버전의 뒷부분을 이어서 생성하고, 새 버전을
+  /// 만들지 않고 같은 버전에 합친다. [onDelta]에는 원래 답변까지 포함한 전체 원문을 넘긴다.
+  Future<void> continueReply({
+    required int sessionId,
+    required int plotId,
+    required AiPreset preset,
+    required String userProfileName,
+    String userProfileDescription = '',
+    required int turnId,
+    required void Function(String accumulatedText) onDelta,
+    void Function(String reasoning)? onReasoning,
+    AiGenerationCancelToken? cancelToken,
+  }) async {
+    final turn = await _turnRepo.getTurn(turnId);
+    if (turn == null) return;
+    final currentMessages = await _turnRepo.getVersionMessages(turnId, turn.activeVersionIndex);
+    final characters = await _characterRepo.getByPlot(plotId);
+    final original = PromptBuilder.reconstructRawText(messages: currentMessages, characters: characters);
+
+    final context = await _buildContext(
+      sessionId: sessionId,
+      plotId: plotId,
+      preset: preset,
+      userProfileName: userProfileName,
+      userProfileDescription: userProfileDescription,
+      beforeTurnId: turnId,
+      extraMessages: [
+        {'role': 'assistant', 'content': original},
+        {
+          'role': 'user',
+          'content': '방금 그 답변이 중간에 끊겼어요. 이미 쓴 내용은 반복하지 말고, 끊긴 바로 그 글자 다음부터 자연스럽게 '
+              '이어서 써 주세요. 같은 화자가 이어서 말하는 동안에는 "@이름:" 태그를 다시 붙이지 마세요.',
+        },
+      ],
+    );
+    final continuation = await _generateText(
+      preset: preset,
+      messages: context.messages,
+      onDelta: (text) => onDelta(PromptBuilder.joinContinuation(original, text)),
+      onReasoning: onReasoning,
+      cancelToken: cancelToken,
+    );
+    if (continuation.trim().isEmpty) return;
+    await applyManualEdit(
+      turnId: turnId,
+      plotId: plotId,
+      activeVersionIndex: turn.activeVersionIndex,
+      editedRawText: PromptBuilder.joinContinuation(original, continuation),
+    );
+  }
+
+  /// '기억 보기 > 다시 만들기'. 직접 고친 내용까지 버리고 원본 대화에서 요약을 새로 만든다.
+  /// 아직 컨텍스트 밖으로 밀려난 대화가 없거나 요약이 꺼져 있으면 아무것도 바꾸지 않고
+  /// null을 돌려준다.
+  Future<String?> regenerateMemory({
+    required int sessionId,
+    required int plotId,
+    required AiPreset preset,
+    required String userProfileName,
+    String userProfileDescription = '',
+  }) async {
+    final context = await _buildContext(
+      sessionId: sessionId,
+      plotId: plotId,
+      preset: preset,
+      userProfileName: userProfileName,
+      userProfileDescription: userProfileDescription,
+      rebuildMemory: true,
+    );
+    return context.memory;
   }
 
   /// '수정'(직접 편집). 편집한 원문을 다시 파싱해서 지금 활성 버전의 말풍선들을 통째로 교체한다.
@@ -306,38 +396,19 @@ class AiChatService {
     Character? playableCharacter,
     required String instruction,
   }) async* {
-    final plot = await _plotRepo.getById(plotId);
-    final characters = await _characterRepo.getByPlot(plotId);
-    final rosterCharacters = characters.where((c) => !c.isPlayable).toList();
-    final effectiveUserName = playableCharacter?.name ?? userProfileName;
-    final effectiveUserDescription = [userProfileDescription, playableCharacter?.description ?? '']
-        .where((s) => s.trim().isNotEmpty)
-        .join('\n\n');
-    final history = (await _turnRepo.timelineOnce(sessionId)).map((i) => i.message).toList();
-    final conversationText = history.map((m) => m.content).join('\n');
-    final loreContext = await _lorebookRepo.buildLoreContext(plotId, conversationText);
-    final customTemplate = await _systemPromptStore.read();
-
-    final systemPrompt = PromptBuilder.buildSystemPrompt(
-      plot: plot,
-      characters: rosterCharacters,
-      userProfileName: effectiveUserName,
-      userProfileDescription: effectiveUserDescription,
-      additionalSystemPrompt: preset.additionalSystemPrompt,
-      loreContext: loreContext,
-      customTemplate: customTemplate,
+    final context = await _buildContext(
+      sessionId: sessionId,
+      plotId: plotId,
+      preset: preset,
+      userProfileName: userProfileName,
+      userProfileDescription: userProfileDescription,
+      playableCharacter: playableCharacter,
+      extraMessages: [
+        {'role': 'user', 'content': instruction},
+      ],
+      auxiliary: true,
     );
-    final messages = <Map<String, String>>[
-      {'role': 'system', 'content': systemPrompt},
-      ...PromptBuilder.buildHistoryMessages(
-        history: history,
-        characters: characters,
-        contextLength: preset.contextLength,
-      ),
-      {'role': 'user', 'content': instruction},
-    ];
-
-    yield* _streamCompletion(preset: preset, messages: messages);
+    yield* _streamCompletion(preset: preset, messages: context.messages);
   }
 
   /// [preset.isLocal]이면 기기 내장 llama.cpp 엔진으로, 아니면 원격 OpenAI 호환
@@ -350,6 +421,7 @@ class AiChatService {
     void Function(TokenUsage usage)? onUsage,
     void Function(String reasoning)? onReasoning,
     bool webSearch = false,
+    List<String> stop = const [],
   }) async* {
     final effectiveOnReasoning = preset.hideReasoning ? null : onReasoning;
     final prefill = _prefillFor(preset);
@@ -361,18 +433,20 @@ class AiChatService {
       if (LocalLlmEngine.instance.current?.source != source) {
         await LocalLlmEngine.instance.load(source: source, label: preset.modelName);
       }
-      final localMessages = prefill == null
-          ? messages
-          : [
-              ...messages,
-              {'role': 'assistant', 'content': prefill},
-            ];
+      final localMessages = [
+        ...PromptBuilder.foldSystemMessages(messages),
+        if (prefill != null) {'role': 'assistant', 'content': prefill},
+      ];
       yield* LocalLlmEngine.instance.streamChat(
         messages: localMessages,
         temperature: preset.temperature,
         topK: preset.topK,
         topP: preset.topP,
         presencePenalty: preset.presencePenalty,
+        minP: preset.minP,
+        repetitionPenalty: preset.repetitionPenalty,
+        seed: preset.seed,
+        stop: stop,
         maxTokens: preset.maxTokens,
         reasoningEffort: preset.reasoningEffort,
         onReasoning: effectiveOnReasoning,
@@ -388,8 +462,8 @@ class AiChatService {
     if (preset.endpointFormat == AiEndpointFormat.anthropic) {
       String? system;
       final rest = <Map<String, String>>[];
-      for (final message in messages) {
-        if (message['role'] == 'system' && system == null) {
+      for (final message in PromptBuilder.foldSystemMessages(messages)) {
+        if (message['role'] == 'system') {
           system = message['content'];
         } else {
           rest.add(message);
@@ -402,6 +476,7 @@ class AiChatService {
         model: preset.modelName,
         system: system,
         messages: rest,
+        stop: stop,
         temperature: preset.temperature,
         topP: preset.topP,
         maxTokens: preset.maxTokens,
@@ -422,6 +497,10 @@ class AiChatService {
       topP: preset.topP,
       frequencyPenalty: preset.frequencyPenalty,
       presencePenalty: preset.presencePenalty,
+      minP: preset.minP,
+      repetitionPenalty: preset.repetitionPenalty,
+      seed: preset.seed,
+      stop: stop,
       maxTokens: preset.maxTokens,
       reasoningEffort: preset.reasoningEffort,
       reasoningPrefill: prefill,
@@ -464,44 +543,49 @@ class AiChatService {
     return const [];
   }
 
-  /// [PromptBuilder.buildHistoryMessages]가 `contextLength`를 넘는 오래된 메시지를 그냥
-  /// 잘라내기만 하는 것과 별개로, 잘려나가는 구간을 장기 기억(요약)으로 남겨서 시스템
-  /// 프롬프트에 얹어준다. 잘리는 경계가 이전과 같으면(대부분의 턴이 그렇다) 저장된 요약을
-  /// 그대로 재사용하고, 경계가 더 늘어났을 때만 잘려나간 구간 전체를 다시 요약한다
-  /// (요약을 요약하는 식으로 점점 부정확해지는 걸 피하려고, 매번 원본 대화에서 다시 만든다).
+  /// 컨텍스트 제한으로 잘려나가는 [dropped]를 장기 기억(요약)으로 남겨서 시스템 프롬프트에
+  /// 얹어준다. 잘리는 경계가 이전과 같으면 저장된 요약을 그대로 재사용하고, 경계가 바뀌었을
+  /// 때만 다시 요약한다(요약을 요약하는 식으로 점점 부정확해지는 걸 피하려고, 매번 원본
+  /// 대화에서 다시 만든다).
+  ///
+  /// 사용자가 직접 고친 기억이 있으면 그 글은 그대로 두고, 고친 시점 이후에 잘려나간 대화만
+  /// 요약해서 뒤에 붙인다. [rebuild]면 저장된 요약과 직접 고친 글을 모두 무시하고 새로 만든다.
   Future<String?> _ensureMemorySummary({
     required int sessionId,
     required AiPreset preset,
-    required List<ChatMessage> history,
+    required List<ChatMessage> dropped,
     required List<Character> characters,
+    required ChatMemorySummary? existing,
+    bool rebuild = false,
   }) async {
-    final contextLength = preset.contextLength;
-    if (contextLength == null || contextLength <= 0) return null;
-
+    final pinnedText = rebuild ? null : existing?.pinnedText;
     final summarySettings = await _summarySettingsStore.read();
-    if (!summarySettings.enabled) return null;
+    if (!summarySettings.enabled || dropped.isEmpty) return pinnedText;
 
-    final withoutImages = history
-        .where((m) => m.senderType != MessageSender.image && m.senderType != MessageSender.characterPick)
-        .toList();
-    if (withoutImages.length <= contextLength) return null;
-
-    final droppedCount = withoutImages.length - contextLength;
-    final dropped = withoutImages.sublist(0, droppedCount);
     final lastDroppedId = dropped.last.id;
-
-    final existing = await _memoryRepo.getForSession(sessionId);
-    if (existing != null && existing.coveredUpToMessageId == lastDroppedId) {
+    if (!rebuild && existing != null && existing.coveredUpToMessageId == lastDroppedId) {
       return existing.summaryText;
     }
 
-    final droppedText = PromptBuilder.reconstructRawText(messages: dropped, characters: characters);
+    var toSummarize = dropped;
+    if (pinnedText != null) {
+      final pinnedUpTo = existing?.pinnedUpToMessageId ?? 0;
+      final pinnedIndex = dropped.indexWhere((m) => m.id == pinnedUpTo);
+      toSummarize = pinnedIndex == -1
+          ? dropped.where((m) => m.id > pinnedUpTo).toList()
+          : dropped.sublist(pinnedIndex + 1);
+      if (toSummarize.isEmpty) return pinnedText;
+    }
+
+    final rawText = PromptBuilder.reconstructRawText(messages: toSummarize, characters: characters);
     final summaryPreset = summarySettings.presetId == null
         ? preset
         : (await _presetRepo.getById(summarySettings.presetId!)) ?? preset;
-    final summary = await _summarizeHistory(summaryPreset, droppedText, customPrompt: summarySettings.customPrompt);
-    await _memoryRepo.upsert(sessionId: sessionId, coveredUpToMessageId: lastDroppedId, summaryText: summary);
-    return summary;
+    final summary = await _summarizeHistory(summaryPreset, rawText, customPrompt: summarySettings.customPrompt);
+    final text = pinnedText == null ? summary : '$pinnedText\n\n$summary';
+    if (rebuild) await _memoryRepo.clearPinned(sessionId);
+    await _memoryRepo.upsert(sessionId: sessionId, coveredUpToMessageId: lastDroppedId, summaryText: text);
+    return text;
   }
 
   Future<String> _summarizeHistory(AiPreset preset, String rawText, {String? customPrompt}) async {
@@ -520,23 +604,22 @@ class AiChatService {
     return summary.isEmpty ? '(요약 실패)' : summary;
   }
 
-  Future<void> _generateVersion({
+  /// 시스템 프롬프트, 장기 기억, 대화 기록, 지침들을 조립해서 요청에 실을 메시지 배열을 만든다.
+  ///
+  /// [beforeTurnId]가 있으면 그 턴 직전까지의 기록만 쓴다. [auxiliary]면(추천 답변/장면 요약)
+  /// 캐릭터 응답을 겨냥한 지침(작가 노트, post_history_instructions 등)과 장기 기억을 뺀다.
+  Future<_PromptContext> _buildContext({
     required int sessionId,
     required int plotId,
     required AiPreset preset,
     required String userProfileName,
     String userProfileDescription = '',
-    required int turnId,
-    required int versionIndex,
-    required void Function(String accumulatedText) onDelta,
-    void Function(String reasoning)? onReasoning,
-    AiGenerationCancelToken? cancelToken,
-    List<Map<String, String>> extraMessages = const [],
-    bool vnMode = false,
-    List<VnBackground> vnBackgrounds = const [],
-    bool vnDiceEnabled = true,
-    void Function(VnDiceRequest request)? onVnDiceRequest,
     Character? playableCharacter,
+    int? beforeTurnId,
+    List<Map<String, String>> extraMessages = const [],
+    String extraSystemBlock = '',
+    bool auxiliary = false,
+    bool rebuildMemory = false,
   }) async {
     final plot = await _plotRepo.getById(plotId);
     final characters = await _characterRepo.getByPlot(plotId);
@@ -548,16 +631,7 @@ class AiChatService {
     final effectiveUserDescription = [userProfileDescription, playableCharacter?.description ?? '']
         .where((s) => s.trim().isNotEmpty)
         .join('\n\n');
-    final history = await _turnRepo.historyBeforeTurn(sessionId, turnId);
-    final conversationText = history.map((m) => m.content).join('\n');
-    final loreContext = await _lorebookRepo.buildLoreContext(plotId, conversationText);
-    final customTemplate = await _systemPromptStore.read();
-    final memorySummary = await _ensureMemorySummary(
-      sessionId: sessionId,
-      preset: preset,
-      history: history,
-      characters: characters,
-    );
+    final history = PromptBuilder.visibleHistory(await _turnRepo.historyBeforeTurn(sessionId, beforeTurnId));
 
     final systemPrompt = PromptBuilder.buildSystemPrompt(
       plot: plot,
@@ -565,23 +639,90 @@ class AiChatService {
       userProfileName: effectiveUserName,
       userProfileDescription: effectiveUserDescription,
       additionalSystemPrompt: preset.additionalSystemPrompt,
-      loreContext: loreContext,
-      customTemplate: customTemplate,
-      extraSystemBlock: vnMode
-          ? VnDirectiveParser.buildSystemInstructions(backgrounds: vnBackgrounds, diceEnabled: vnDiceEnabled)
-          : '',
+      loreContext: await _lorebookRepo.buildLoreContext(plotId, history.map((m) => m.content).toList()),
+      customTemplate: await _systemPromptStore.read(),
+      extraSystemBlock: extraSystemBlock,
+      macroSeed: sessionId,
     );
-    final messages = <Map<String, String>>[
-      {'role': 'system', 'content': systemPrompt},
-      if (memorySummary != null) {'role': 'system', 'content': '이전 대화 요약:\n$memorySummary'},
-      ...PromptBuilder.buildHistoryMessages(
-        history: history,
-        characters: characters,
-        contextLength: preset.contextLength,
-      ),
-      ...extraMessages,
-    ];
 
+    String expand(String text) => KoreanJosaMacro.resolve(
+          PromptMacros.resolve(
+            PromptBuilder.withoutOriginal(text),
+            charName: PromptBuilder.primaryCharacterName(rosterCharacters),
+            pickSeed: sessionId,
+          ),
+          aliases: {'{{user}}': effectiveUserName},
+        );
+    final session = auxiliary ? null : await _sessionRepo.getById(sessionId);
+    final injections = [
+      if (!auxiliary && plot != null)
+        DepthInjection(
+          content: expand(plot.depthPrompt),
+          depth: plot.depthPromptDepth,
+          role: plot.depthPromptRole,
+        ),
+      if (session != null)
+        DepthInjection(content: expand(session.authorNote), depth: session.authorNoteDepth),
+    ];
+    final postHistory = auxiliary ? '' : expand(plot?.postHistoryInstructions ?? '');
+
+    final existingMemory = auxiliary ? null : await _memoryRepo.getForSession(sessionId);
+    final memoryTokens = estimateTokens(existingMemory?.summaryText ?? '');
+    final reservedTokens = [
+      systemPrompt,
+      postHistory,
+      for (final injection in injections) injection.content,
+      for (final message in extraMessages) message['content']!,
+    ].fold(existingMemory?.pinnedText == null ? 0 : memoryTokens, (sum, text) => sum + estimateTokens(text));
+    final contents = history.map((m) => m.content).toList();
+    var droppedCount = preset.droppedMessageCount(contents, reservedTokens: reservedTokens);
+    if (droppedCount > 0 && !auxiliary && existingMemory?.pinnedText == null) {
+      // 잘려나간 만큼 요약이 새로 붙으므로, 요약이 들어갈 자리까지 비운다.
+      droppedCount = preset.droppedMessageCount(
+        contents,
+        reservedTokens: reservedTokens + max(memoryTokens, _expectedSummaryTokens),
+      );
+    }
+
+    final memory = auxiliary
+        ? null
+        : await _ensureMemorySummary(
+            sessionId: sessionId,
+            preset: preset,
+            dropped: history.sublist(0, droppedCount),
+            characters: characters,
+            existing: existingMemory,
+            rebuild: rebuildMemory,
+          );
+
+    return _PromptContext(
+      rosterCharacters: rosterCharacters,
+      memory: memory,
+      messages: [
+        {'role': 'system', 'content': systemPrompt},
+        if (memory != null) {'role': 'system', 'content': '이전 대화 요약:\n$memory'},
+        ...PromptBuilder.injectAtDepth(
+          PromptBuilder.buildHistoryMessages(history: history.sublist(droppedCount), characters: characters),
+          injections,
+        ),
+        if (postHistory.isNotEmpty) {'role': 'system', 'content': postHistory},
+        ...extraMessages,
+      ],
+    );
+  }
+
+  /// 5~10문장짜리 요약이 차지할 것으로 보는 토큰.
+  static const _expectedSummaryTokens = 800;
+
+  /// 대화 응답 하나를 스트리밍으로 받아 전체 텍스트를 돌려준다. 거부 시 자동 재시도와 토큰
+  /// 사용량 기록까지 처리한다. 중지하면 그때까지 받은 텍스트를 돌려준다.
+  Future<String> _generateText({
+    required AiPreset preset,
+    required List<Map<String, String>> messages,
+    required void Function(String accumulatedText) onDelta,
+    void Function(String reasoning)? onReasoning,
+    AiGenerationCancelToken? cancelToken,
+  }) async {
     final attempts = _maxAttempts(preset);
     final buffer = StringBuffer();
     TokenUsage? usage;
@@ -597,6 +738,7 @@ class AiChatService {
         messages: messages,
         onUsage: (u) => usage = u,
         onReasoning: onReasoning,
+        stop: preset.stopStrings,
       )) {
         buffer.write(delta);
         onDelta(buffer.toString());
@@ -619,7 +761,48 @@ class AiChatService {
       );
     }
 
-    final fullText = buffer.toString().trim();
+    return buffer.toString();
+  }
+
+  Future<void> _generateVersion({
+    required int sessionId,
+    required int plotId,
+    required AiPreset preset,
+    required String userProfileName,
+    String userProfileDescription = '',
+    required int turnId,
+    required int versionIndex,
+    required void Function(String accumulatedText) onDelta,
+    void Function(String reasoning)? onReasoning,
+    AiGenerationCancelToken? cancelToken,
+    List<Map<String, String>> extraMessages = const [],
+    bool vnMode = false,
+    List<VnBackground> vnBackgrounds = const [],
+    bool vnDiceEnabled = true,
+    void Function(VnDiceRequest request)? onVnDiceRequest,
+    Character? playableCharacter,
+  }) async {
+    final context = await _buildContext(
+      sessionId: sessionId,
+      plotId: plotId,
+      preset: preset,
+      userProfileName: userProfileName,
+      userProfileDescription: userProfileDescription,
+      playableCharacter: playableCharacter,
+      beforeTurnId: turnId,
+      extraMessages: extraMessages,
+      extraSystemBlock: vnMode
+          ? VnDirectiveParser.buildSystemInstructions(backgrounds: vnBackgrounds, diceEnabled: vnDiceEnabled)
+          : '',
+    );
+    final fullText = (await _generateText(
+      preset: preset,
+      messages: context.messages,
+      onDelta: onDelta,
+      onReasoning: onReasoning,
+      cancelToken: cancelToken,
+    ))
+        .trim();
     if (fullText.isEmpty) return;
 
     List<ParsedSpeechSegment> segments;
@@ -635,7 +818,7 @@ class AiChatService {
       turnId: turnId,
       versionIndex: versionIndex,
       segments: segments,
-      resolveCharacterId: (name) => _matchCharacter(rosterCharacters, name)?.id,
+      resolveCharacterId: (name) => _matchCharacter(context.rosterCharacters, name)?.id,
     );
   }
 

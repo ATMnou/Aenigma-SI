@@ -14,9 +14,88 @@ import 'package:path/path.dart' as p;
 /// 비주얼 노벨 관련 컬럼/테이블 일체 + v19의 Characters 스프라이트 배치 컬럼/
 /// ConversationProfiles.scope 추가 + v20의 VN 스탠딩 이미지 컬럼 2개 + v21의 GameResults 테이블 +
 /// v22의 AiPresets 고급 파라미터(topP/frequencyPenalty/presencePenalty) + 추론 표시/프리필 +
-/// 거부 자동 재시도 컬럼 일체)
+/// 거부 자동 재시도 컬럼 일체 + v23의 BasicSessions/BasicMessages/
+/// BasicInstructionPresets 테이블(대화 탭 '기본'용) + v24의 SillyTavern 호환 컬럼 일체)
 /// 마이그레이션이 실제 파일 기반 sqlite에서 데이터 손실 없이 동작하는지 검증한다.
+const _v24Columns = [
+  'plots.system_prompt',
+  'plots.post_history_instructions',
+  'plots.depth_prompt',
+  'plots.depth_prompt_depth',
+  'plots.depth_prompt_role',
+  'ai_presets.min_p',
+  'ai_presets.repetition_penalty',
+  'ai_presets.seed',
+  'ai_presets.stop_sequences',
+  'ai_presets.context_tokens',
+  'chat_sessions.author_note',
+  'chat_sessions.author_note_depth',
+  'lorebooks.scan_depth',
+  'lorebook_entries.enabled',
+  'lorebook_entries.is_constant',
+  'lorebook_entries.secondary_keywords',
+  'lorebook_entries.selective_logic',
+  'lorebook_entries.case_sensitive',
+  'lorebook_entries.match_whole_words',
+  'lorebook_entries.scan_depth',
+  'lorebook_entries.insertion_order',
+];
+
+Future<void> _dropColumns(NativeDatabase raw, List<String> columns) async {
+  for (final column in columns) {
+    final [table, name] = column.split('.');
+    await raw.runCustom('ALTER TABLE $table DROP COLUMN $name');
+  }
+}
+
 void main() {
+  test('upgrades from schema v23 to v24 and fills the new columns with defaults', () async {
+    final dir = Directory.systemTemp.createTempSync('microzed_v23_');
+    addTearDown(() => dir.deleteSync(recursive: true));
+    final file = File(p.join(dir.path, 'db.sqlite'));
+
+    var db = AppDatabase.forTesting(NativeDatabase(file));
+    final currentSchemaVersion = db.schemaVersion;
+    final plotId = await db.into(db.plots).insert(PlotsCompanion.insert(title: '플롯', description: '설명'));
+    final sessionId = await db.into(db.chatSessions).insert(ChatSessionsCompanion.insert(plotId: plotId));
+    final lorebookId = await db.into(db.lorebooks).insert(LorebooksCompanion.insert(title: '로어북'));
+    await db.into(db.lorebookEntries).insert(
+          LorebookEntriesCompanion.insert(lorebookId: lorebookId, keywords: const Value('마을')),
+        );
+    await db.into(db.chatMemorySummaries).insert(
+          ChatMemorySummariesCompanion.insert(sessionId: sessionId, coveredUpToMessageId: 3, summaryText: '요약'),
+        );
+    await db.close();
+
+    final raw = NativeDatabase(file);
+    await raw.ensureOpen(_NoopUser(currentSchemaVersion));
+    await _dropColumns(raw, [
+      ..._v24Columns,
+      'chat_memory_summaries.pinned_text',
+      'chat_memory_summaries.pinned_up_to_message_id',
+    ]);
+    await raw.runCustom('PRAGMA user_version = 23');
+    await raw.close();
+
+    db = AppDatabase.forTesting(NativeDatabase(file));
+    final entry = await db.select(db.lorebookEntries).getSingle();
+    expect(entry.keywords, '마을');
+    expect(entry.enabled, true);
+    expect(entry.isConstant, false);
+    expect(entry.selectiveLogic, LoreSelectiveLogic.andAny);
+    expect(entry.insertionOrder, 100);
+    final memory = await db.select(db.chatMemorySummaries).getSingle();
+    expect(memory.summaryText, '요약');
+    expect(memory.pinnedText, isNull);
+    final session = await db.select(db.chatSessions).getSingle();
+    expect(session.authorNote, '');
+    expect(session.authorNoteDepth, 4);
+    final plot = await db.select(db.plots).getSingle();
+    expect(plot.systemPrompt, '');
+    expect(plot.depthPromptRole, 'system');
+    await db.close();
+  });
+
   test('upgrades from schema v9 to the latest schema without losing existing data', () async {
     final tempPath = p.join(
       Directory.systemTemp.path,
@@ -95,6 +174,7 @@ void main() {
     await raw.runCustom('ALTER TABLE ai_presets DROP COLUMN reasoning_prefill_text');
     await raw.runCustom('ALTER TABLE ai_presets DROP COLUMN auto_retry_on_refusal');
     await raw.runCustom('ALTER TABLE ai_presets DROP COLUMN refusal_max_retries');
+    await _dropColumns(raw, _v24Columns);
     await raw.runCustom('PRAGMA user_version = 9');
     await raw.close();
 
@@ -312,6 +392,29 @@ void main() {
     expect(gameResult.gameType, GameType.chess);
     expect(gameResult.difficulty, GameDifficulty.hard);
     expect(gameResult.outcome, GameOutcome.win);
+
+    // v23: 기본(범용 AI 대화) 테이블들도 마이그레이션 후 정상적으로 쓰고 읽을 수 있어야 한다.
+    final presetForBasicId = await db.into(db.basicInstructionPresets).insert(
+          BasicInstructionPresetsCompanion.insert(name: '요약 스타일', content: const Value('3줄 이내로 답해줘')),
+        );
+    final savedPreset =
+        await (db.select(db.basicInstructionPresets)..where((p) => p.id.equals(presetForBasicId))).getSingle();
+    expect(savedPreset.content, '3줄 이내로 답해줘');
+
+    final basicSessionId = await db.into(db.basicSessions).insert(
+          BasicSessionsCompanion.insert(title: const Value('기본 테스트'), instructions: const Value('친절하게 답해줘')),
+        );
+    final basicMessageId = await db.into(db.basicMessages).insert(
+          BasicMessagesCompanion.insert(
+            sessionId: basicSessionId,
+            sender: BasicMessageSender.user,
+            content: const Value('안녕'),
+          ),
+        );
+    final basicMessage =
+        await (db.select(db.basicMessages)..where((m) => m.id.equals(basicMessageId))).getSingle();
+    expect(basicMessage.sender, BasicMessageSender.user);
+    expect(basicMessage.content, '안녕');
 
     await db.close();
   });

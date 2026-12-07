@@ -68,6 +68,10 @@ class BackupService {
       'chatMemorySummaries': (await _db.select(_db.chatMemorySummaries).get()).map((r) => r.toJson()).toList(),
       'talkSessions': (await _db.select(_db.talkSessions).get()).map((r) => r.toJson()).toList(),
       'talkMessages': (await _db.select(_db.talkMessages).get()).map((r) => r.toJson()).toList(),
+      'basicSessions': (await _db.select(_db.basicSessions).get()).map((r) => r.toJson()).toList(),
+      'basicMessages': (await _db.select(_db.basicMessages).get()).map((r) => r.toJson()).toList(),
+      'basicInstructionPresets':
+          (await _db.select(_db.basicInstructionPresets).get()).map((r) => r.toJson()).toList(),
       'tokenUsageLogs': (await _db.select(_db.tokenUsageLogs).get()).map((r) => r.toJson()).toList(),
       'lorebooks': (await _db.select(_db.lorebooks).get()).map((r) => r.toJson()).toList(),
       'lorebookEntries': (await _db.select(_db.lorebookEntries).get()).map((r) => r.toJson()).toList(),
@@ -142,7 +146,11 @@ class BackupService {
       throw BackupException('이 백업은 더 최신 버전의 앱에서 만들어져서 지금 버전으로는 불러올 수 없어요. 앱을 업데이트한 뒤 다시 시도해주세요.');
     }
 
-    List<Map<String, dynamic>> rowsFor(String key) => (data[key] as List? ?? const []).cast<Map<String, dynamic>>();
+    final tablesByKey = {for (final table in _db.allTables) _camelCase(table.actualTableName): table};
+    List<Map<String, dynamic>> rowsFor(String key) => [
+          for (final row in (data[key] as List? ?? const []).cast<Map<String, dynamic>>())
+            _withColumnDefaults(tablesByKey[key]!, row),
+        ];
 
     final plotsJson = rowsFor('plots');
     final charactersJson = rowsFor('characters');
@@ -157,6 +165,10 @@ class BackupService {
     final chatMemorySummariesJson = rowsFor('chatMemorySummaries');
     final talkSessionsJson = rowsFor('talkSessions');
     final talkMessagesJson = rowsFor('talkMessages');
+    // 구 백업에는 basic* 키가 없다. rowsFor가 빈 리스트를 돌려줘서 그대로 넘어간다.
+    final basicSessionsJson = rowsFor('basicSessions');
+    final basicMessagesJson = rowsFor('basicMessages');
+    final basicInstructionPresetsJson = rowsFor('basicInstructionPresets');
     final tokenUsageLogsJson = rowsFor('tokenUsageLogs');
     final lorebooksJson = rowsFor('lorebooks');
     final lorebookEntriesJson = rowsFor('lorebookEntries');
@@ -202,6 +214,9 @@ class BackupService {
       await _db.delete(_db.chatSessions).go();
       await _db.delete(_db.talkMessages).go();
       await _db.delete(_db.talkSessions).go();
+      await _db.delete(_db.basicMessages).go();
+      await _db.delete(_db.basicSessions).go();
+      await _db.delete(_db.basicInstructionPresets).go();
       await _db.delete(_db.vnChoices).go();
       await _db.delete(_db.introEntries).go();
       await _db.delete(_db.introVersions).go();
@@ -296,6 +311,21 @@ class BackupService {
             : row;
         await _db.into(_db.talkMessages).insert(remapped, mode: InsertMode.insertOrReplace);
       }
+      for (final json in basicInstructionPresetsJson) {
+        final row = BasicInstructionPreset.fromJson(json);
+        await _db.into(_db.basicInstructionPresets).insert(row, mode: InsertMode.insertOrReplace);
+      }
+      for (final json in basicSessionsJson) {
+        final row = BasicSession.fromJson(json);
+        await _db.into(_db.basicSessions).insert(row, mode: InsertMode.insertOrReplace);
+      }
+      for (final json in basicMessagesJson) {
+        final row = BasicMessage.fromJson(json);
+        final remapped = row.attachmentType == TalkAttachmentType.image
+            ? row.copyWith(attachmentPath: Value(remapPath(row.attachmentPath)))
+            : row;
+        await _db.into(_db.basicMessages).insert(remapped, mode: InsertMode.insertOrReplace);
+      }
       for (final json in tokenUsageLogsJson) {
         final row = TokenUsageLog.fromJson(json);
         await _db.into(_db.tokenUsageLogs).insert(row, mode: InsertMode.insertOrReplace);
@@ -321,6 +351,23 @@ class BackupService {
     );
   }
 
+  /// 구버전 백업에는 그 뒤에 추가된 컬럼이 없어서, 그대로 fromJson에 넘기면 null을 허용하지
+  /// 않는 컬럼에서 예외가 난다. 빠진 값은 마이그레이션과 똑같이 컬럼의 기본값으로 채운다.
+  static Map<String, dynamic> _withColumnDefaults(TableInfo<Table, dynamic> table, Map<String, dynamic> row) {
+    final filled = Map<String, dynamic>.of(row);
+    for (final column in table.$columns) {
+      final defaultValue = column.defaultValue;
+      final key = _camelCase(column.$name);
+      if (filled[key] == null && !column.$nullable && defaultValue is Constant) {
+        filled[key] = defaultValue.value;
+      }
+    }
+    return filled;
+  }
+
+  static String _camelCase(String snakeCase) =>
+      snakeCase.replaceAllMapped(RegExp('_([a-z0-9])'), (m) => m.group(1)!.toUpperCase());
+
   /// 마이페이지 > 환경설정 > '전체 초기화'가 호출한다. 모든 테이블을 비우고, 저장해둔
   /// 이미지/보안 저장소 파일까지 지워서 앱을 첫 설치 상태로 되돌린다. 되돌릴 수 없으니
   /// 호출부에서 반드시 사용자에게 명확히 경고하고 확인을 받은 뒤에 불러야 한다.
@@ -332,6 +379,9 @@ class BackupService {
       await _db.delete(_db.chatTurns).go();
       await _db.delete(_db.tokenUsageLogs).go();
       await _db.delete(_db.chatSessions).go();
+      await _db.delete(_db.basicMessages).go();
+      await _db.delete(_db.basicSessions).go();
+      await _db.delete(_db.basicInstructionPresets).go();
       await _db.delete(_db.vnChoices).go();
       await _db.delete(_db.introEntries).go();
       await _db.delete(_db.introVersions).go();

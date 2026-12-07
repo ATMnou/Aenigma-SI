@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 
 import '../data/ai/ai_chat_service.dart';
 import '../data/ai/vn_directive_parser.dart';
+import '../data/ai/prompt_macros.dart';
 import '../data/db/database.dart';
 import '../data/korean_josa.dart';
 import '../data/repositories/ai_preset_repository.dart';
@@ -639,7 +640,11 @@ class _VnPlayerScreenState extends State<VnPlayerScreen> {
     if (trimmed.isEmpty || _generating || sessionId == null) return;
     _inputController.clear();
     setState(() => _manualInputMode = false);
-    await _messageRepo.send(sessionId: sessionId, senderType: MessageSender.user, content: trimmed);
+    await _messageRepo.send(
+      sessionId: sessionId,
+      senderType: MessageSender.user,
+      content: PromptMacros.resolve(trimmed, pickSeed: sessionId),
+    );
     await _generateAiTurn();
   }
 

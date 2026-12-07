@@ -1,5 +1,17 @@
 import '../db/database.dart';
 import '../korean_josa.dart';
+import 'prompt_macros.dart';
+
+/// 대화 기록 중간에 끼워 넣는 지침(작가 노트, 카드의 depth_prompt).
+class DepthInjection {
+  const DepthInjection({required this.content, required this.depth, this.role = 'system'});
+
+  final String content;
+
+  /// 뒤에서 몇 번째 메시지 앞에 넣을지. 0이면 맨 끝.
+  final int depth;
+  final String role;
+}
 
 /// 플롯/캐릭터/대화 기록으로부터 OpenAI 호환 chat completions 요청에 넣을
 /// 시스템 프롬프트와 메시지 히스토리를 만든다.
@@ -55,6 +67,7 @@ class PromptBuilder {
     String loreContext = '',
     String? customTemplate,
     String extraSystemBlock = '',
+    Object macroSeed = '',
   }) {
     // {{char}}는 캐릭터 소개글 안에서 그 캐릭터 자신의 이름을 가리키는 자리표시자다(SillyTavern
     // 캐릭터 카드 관례). 캐릭터별로 자기 이름으로 치환해서, 소개글을 여러 캐릭터에 재사용해도
@@ -87,29 +100,112 @@ class PromptBuilder {
         .replaceAll('{{lore_block}}', loreBlock)
         .replaceAll('{{extra_block}}', extraBlock);
 
+    // 카드의 system_prompt는 SillyTavern에서는 기본 프롬프트를 대신하지만, 여기서는 기본
+    // 템플릿의 출력 형식 규칙이 없으면 응답을 말풍선으로 나눌 수 없어서 뒤에 덧붙인다.
+    final plotInstructions = withoutOriginal(plot?.systemPrompt ?? '');
+    final withInstructions = plotInstructions.isEmpty ? filled : '$filled\n\n[플롯 지침]\n$plotInstructions';
+    final expanded = PromptMacros.resolve(
+      withInstructions,
+      charName: primaryCharacterName(characters),
+      pickSeed: macroSeed,
+    );
+
     // {{user}}는 여기서 치환하지 않고 리터럴로 남기지만(모델이 응답에 그대로 써야 하는 토큰),
     // 조사 매크로(`{{user}}[을;를]` 같은)는 실제 프로필 이름 기준으로 지금 풀어준다.
-    final resolved = KoreanJosaMacro.resolve(filled, aliases: {'{{user}}': userProfileName});
+    final resolved = KoreanJosaMacro.resolve(expanded, aliases: {'{{user}}': userProfileName});
 
     // 비주얼 노벨 연출 지침은 사용자가 커스텀 템플릿을 쓰더라도 항상 붙는다(모드 자체의 요구사항이라서).
     final vnBlock = extraSystemBlock.trim();
     return vnBlock.isEmpty ? resolved : '$resolved\n\n$vnBlock';
   }
 
+  /// 캐릭터 소개글 밖(플롯 설명, 로어북, 지침)에서 `{{char}}`가 가리키는 이름.
+  static String? primaryCharacterName(List<Character> characters) {
+    if (characters.isEmpty) return null;
+    return characters.firstWhere((c) => c.isRepresentative, orElse: () => characters.first).name;
+  }
+
+  /// `{{original}}`은 SillyTavern이 사용자의 기본 프롬프트로 바꿔 넣는 자리다. 이 앱은 기본
+  /// 프롬프트를 항상 함께 보내므로 지운다.
+  static String withoutOriginal(String text) =>
+      text.replaceAll(RegExp(r'\{\{original\}\}', caseSensitive: false), '').trim();
+
+  /// 이미지 첨부와 캐릭터 선택 마커는 관리/연출용일 뿐이라 AI에게는 절대 전달하지 않는다.
+  static List<ChatMessage> visibleHistory(List<ChatMessage> history) => history
+      .where((m) => m.senderType != MessageSender.image && m.senderType != MessageSender.characterPick)
+      .toList();
+
+  /// [messages]의 뒤에서 [DepthInjection.depth]번째 위치에 지침들을 끼워 넣는다. 기록이
+  /// 그보다 짧으면 맨 앞에 넣는다. 같은 위치면 [injections]에 적힌 순서를 지킨다.
+  static List<Map<String, String>> injectAtDepth(
+    List<Map<String, String>> messages,
+    List<DepthInjection> injections,
+  ) {
+    final result = <Map<String, String>>[];
+    for (var i = 0; i <= messages.length; i++) {
+      for (final injection in injections) {
+        final position = (messages.length - injection.depth).clamp(0, messages.length);
+        if (position == i && injection.content.trim().isNotEmpty) {
+          result.add({'role': injection.role, 'content': injection.content.trim()});
+        }
+      }
+      if (i < messages.length) result.add(messages[i]);
+    }
+    return result;
+  }
+
+  /// 대화 중간의 system 메시지를 받지 않는 대상(Anthropic, 로컬 모델의 채팅 템플릿)용 변환.
+  /// 맨 앞의 system들은 하나로 합치고, 그 뒤의 system은 user로 바꿔 이웃한 user 메시지에 붙인다.
+  static List<Map<String, String>> foldSystemMessages(List<Map<String, String>> messages) {
+    final leading = messages.takeWhile((m) => m['role'] == 'system').toList();
+    final result = <Map<String, String>>[
+      if (leading.isNotEmpty) {'role': 'system', 'content': leading.map((m) => m['content']).join('\n\n')},
+    ];
+    var lastWasFolded = false;
+    for (final message in messages.skip(leading.length)) {
+      final folded = message['role'] == 'system';
+      final role = folded ? 'user' : message['role']!;
+      if (role == 'user' && result.isNotEmpty && result.last['role'] == 'user' && (folded || lastWasFolded)) {
+        result.last = {'role': 'user', 'content': '${result.last['content']}\n\n${message['content']}'};
+        lastWasFolded = true;
+      } else {
+        result.add({'role': role, 'content': message['content']!});
+        lastWasFolded = folded;
+      }
+    }
+    return result;
+  }
+
+  static final _leadingSpeakerTag = RegExp(r'^@([^:\n]*):[ \t]*');
+  static final _speakerTag = RegExp(r'^@([^:\n]*):', multiLine: true);
+
+  /// '이어쓰기' 결과를 원래 답변 뒤에 붙인다. 모델이 원래 답변을 처음부터 반복했거나 같은
+  /// 화자 태그를 다시 붙였으면 걷어내고, 화자가 바뀌면 새 말풍선으로 나눈다.
+  static String joinContinuation(String original, String continuation) {
+    final base = original.trimRight();
+    if (continuation.trim().isEmpty) return base;
+    var addition = continuation;
+    if (addition.trimLeft().startsWith(base)) {
+      addition = addition.trimLeft().substring(base.length);
+      if (addition.trim().isEmpty) return base;
+    }
+    final tag = _leadingSpeakerTag.firstMatch(addition.trimLeft());
+    if (tag != null) {
+      final speakers = _speakerTag.allMatches(base);
+      final sameSpeaker = speakers.isNotEmpty && speakers.last.group(1)!.trim() == tag.group(1)!.trim();
+      if (!sameSpeaker) return '$base\n\n${addition.trimLeft()}';
+      addition = addition.trimLeft().substring(tag.end);
+    }
+    // 문장이 끝난 자리에서 이어지면 띄우고, 단어 중간에서 끊겼으면 그대로 붙인다.
+    final needsSpace = !addition.startsWith(RegExp(r'\s')) && RegExp(r'[.!?…~*"”’」』。！？)]$').hasMatch(base);
+    return '$base${needsSpace ? ' ' : ''}$addition';
+  }
+
   static List<Map<String, String>> buildHistoryMessages({
     required List<ChatMessage> history,
     required List<Character> characters,
-    int? contextLength,
   }) {
-    // 이미지 첨부와 캐릭터 선택 마커는 관리/연출용일 뿐이라 AI에게는 절대 전달하지 않는다.
-    final withoutImages = history
-        .where((m) => m.senderType != MessageSender.image && m.senderType != MessageSender.characterPick)
-        .toList();
-    final trimmed = (contextLength != null && contextLength > 0 && withoutImages.length > contextLength)
-        ? withoutImages.sublist(withoutImages.length - contextLength)
-        : withoutImages;
-
-    return trimmed.map((m) {
+    return visibleHistory(history).map((m) {
       switch (m.senderType) {
         case MessageSender.user:
           return {'role': 'user', 'content': m.content};

@@ -82,6 +82,10 @@ class LocalLlmEngine {
     int? topK,
     double? topP,
     double? presencePenalty,
+    double? minP,
+    double? repetitionPenalty,
+    int? seed,
+    List<String> stop = const [],
     int? maxTokens,
     String? reasoningEffort,
     void Function(String reasoning)? onReasoning,
@@ -100,6 +104,10 @@ class LocalLlmEngine {
       // frequency_penalty에 대응하는 로컬 샘플러는 없어서 무시한다.
       topP: topP ?? 0.9,
       presencePenalty: presencePenalty ?? 0.0,
+      minP: minP ?? 0.0,
+      penalty: repetitionPenalty ?? 1.1,
+      seed: seed,
+      stopSequences: stop,
       maxTokens: maxTokens ?? 1024,
       thinkingBudget: thinkingEnabled ? ThinkingBudget(maxTokens: _thinkingBudgetFor(reasoningEffort)) : null,
     );

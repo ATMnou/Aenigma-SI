@@ -1,6 +1,8 @@
 import 'package:drift/drift.dart';
 
 import '../db/database.dart';
+import '../lore/lore_entry_options.dart';
+import '../lore/lore_matcher.dart';
 
 /// 로어북 1건 + 목록 표시용 부가 정보(연결된 플롯들의 대화량 총합, 연결 플롯 수).
 class LorebookSummary {
@@ -38,16 +40,17 @@ class LorebookRepository {
 
   Future<Lorebook?> getById(int id) => (_db.select(_db.lorebooks)..where((l) => l.id.equals(id))).getSingleOrNull();
 
-  Future<int> upsert({int? id, required String title, String shortIntro = ''}) async {
+  Future<int> upsert({int? id, required String title, String shortIntro = '', int? scanDepth}) async {
     if (id == null) {
       return _db.into(_db.lorebooks).insert(
-            LorebooksCompanion.insert(title: title, shortIntro: Value(shortIntro)),
+            LorebooksCompanion.insert(title: title, shortIntro: Value(shortIntro), scanDepth: Value(scanDepth)),
           );
     }
     await (_db.update(_db.lorebooks)..where((l) => l.id.equals(id))).write(
       LorebooksCompanion(
         title: Value(title),
         shortIntro: Value(shortIntro),
+        scanDepth: Value(scanDepth),
         updatedAt: Value(DateTime.now()),
       ),
     );
@@ -91,12 +94,21 @@ class LorebookRepository {
     String? title,
     String? keywords,
     String? content,
+    LoreEntryOptions? options,
   }) {
     return (_db.update(_db.lorebookEntries)..where((e) => e.id.equals(id))).write(
       LorebookEntriesCompanion(
         title: title != null ? Value(title) : const Value.absent(),
         keywords: keywords != null ? Value(keywords) : const Value.absent(),
         content: content != null ? Value(content) : const Value.absent(),
+        enabled: options != null ? Value(options.enabled) : const Value.absent(),
+        isConstant: options != null ? Value(options.isConstant) : const Value.absent(),
+        secondaryKeywords: options != null ? Value(options.secondaryKeywords) : const Value.absent(),
+        selectiveLogic: options != null ? Value(options.selectiveLogic) : const Value.absent(),
+        caseSensitive: options != null ? Value(options.caseSensitive) : const Value.absent(),
+        matchWholeWords: options != null ? Value(options.matchWholeWords) : const Value.absent(),
+        scanDepth: options != null ? Value(options.scanDepth) : const Value.absent(),
+        insertionOrder: options != null ? Value(options.insertionOrder) : const Value.absent(),
       ),
     );
   }
@@ -169,23 +181,23 @@ class LorebookRepository {
     return row.read(countExp) ?? 0;
   }
 
-  /// 플롯에 연결된 로어북들의 항목 중 [conversationText]에서 키워드가 언급된 것만 골라,
-  /// AI 시스템 프롬프트에 실을 본문을 만든다. 언급된 게 없으면 빈 문자열.
-  Future<String> buildLoreContext(int plotId, String conversationText) async {
-    final lorebookIds = await linkedLorebookIds(plotId);
-    if (lorebookIds.isEmpty) return '';
-    final lowerText = conversationText.toLowerCase();
-    final matched = <String>[];
-    for (final lorebookId in lorebookIds) {
-      final entries = await getEntries(lorebookId);
-      for (final entry in entries) {
-        if (entry.content.trim().isEmpty) continue;
-        final keywords = entry.keywords.split(',').map((k) => k.trim()).where((k) => k.isNotEmpty);
-        if (keywords.any((k) => lowerText.contains(k.toLowerCase()))) {
-          matched.add(entry.content.trim());
-        }
+  /// 플롯에 연결된 로어북들의 항목 중 [messages](시간순 대화 본문)로 활성화되는 것만 골라
+  /// AI 시스템 프롬프트에 실을 본문을 만든다. 활성화된 게 없으면 빈 문자열.
+  /// 삽입 순서(insertionOrder)가 큰 항목일수록 뒤에 놓고, 같으면 로어북/항목 순서를 지킨다.
+  Future<String> buildLoreContext(int plotId, List<String> messages) async {
+    final active = <LorebookEntry>[];
+    for (final lorebookId in await linkedLorebookIds(plotId)) {
+      final lorebook = await getById(lorebookId);
+      for (final entry in await getEntries(lorebookId)) {
+        if (LoreMatcher.isActive(entry, messages, bookScanDepth: lorebook?.scanDepth)) active.add(entry);
       }
     }
-    return matched.join('\n\n');
+    // List.sort는 안정 정렬이 아니라서, 순서가 같으면 원래 위치로 비교한다.
+    final sorted = active.indexed.toList()
+      ..sort((a, b) {
+        final byOrder = a.$2.insertionOrder.compareTo(b.$2.insertionOrder);
+        return byOrder != 0 ? byOrder : a.$1.compareTo(b.$1);
+      });
+    return sorted.map((e) => e.$2.content.trim()).join('\n\n');
   }
 }
