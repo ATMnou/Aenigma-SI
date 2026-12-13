@@ -41,6 +41,17 @@ const _v24Columns = [
   'lorebook_entries.insertion_order',
 ];
 
+/// v25(플롯 플러그인)에서 생긴 컬럼/테이블을 지워 v24 상태로 되돌린다.
+Future<void> _downgradeV25(NativeDatabase raw) async {
+  await raw.runCustom('DROP TABLE chat_plugin_states');
+  await raw.runCustom('DROP TABLE plot_endings');
+  await _dropColumns(raw, const [
+    'plots.plugin_settings',
+    'intro_versions.plugin_initial_state',
+    'chat_sessions.ending_auto_suggest',
+  ]);
+}
+
 Future<void> _dropColumns(NativeDatabase raw, List<String> columns) async {
   for (final column in columns) {
     final [table, name] = column.split('.');
@@ -74,6 +85,7 @@ void main() {
       'chat_memory_summaries.pinned_text',
       'chat_memory_summaries.pinned_up_to_message_id',
     ]);
+    await _downgradeV25(raw);
     await raw.runCustom('PRAGMA user_version = 23');
     await raw.close();
 
@@ -90,9 +102,13 @@ void main() {
     final session = await db.select(db.chatSessions).getSingle();
     expect(session.authorNote, '');
     expect(session.authorNoteDepth, 4);
+    expect(session.endingAutoSuggest, true);
+    expect(await db.select(db.chatPluginStates).get(), isEmpty);
+    expect(await db.select(db.plotEndings).get(), isEmpty);
     final plot = await db.select(db.plots).getSingle();
     expect(plot.systemPrompt, '');
     expect(plot.depthPromptRole, 'system');
+    expect(plot.pluginSettings, '');
     await db.close();
   });
 
@@ -175,6 +191,7 @@ void main() {
     await raw.runCustom('ALTER TABLE ai_presets DROP COLUMN auto_retry_on_refusal');
     await raw.runCustom('ALTER TABLE ai_presets DROP COLUMN refusal_max_retries');
     await _dropColumns(raw, _v24Columns);
+    await _downgradeV25(raw);
     await raw.runCustom('PRAGMA user_version = 9');
     await raw.close();
 

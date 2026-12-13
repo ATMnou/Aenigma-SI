@@ -2709,4 +2709,477 @@ class AppLocalizationsKo extends AppLocalizations {
   @override
   String get aiPresetContextTokensDescription =>
       '답변까지 합친 길이가 이 값을 넘지 않게 오래된 메시지부터 빼요. 토큰 수는 추정치라서 모델 한도보다 조금 작게 적는 게 안전해요.';
+
+  @override
+  String get plotEditTabPlugin => '플러그인';
+
+  @override
+  String get pluginCategoryStoryEvents => '전개 이벤트';
+
+  @override
+  String get pluginCategoryWorld => '배경 설정';
+
+  @override
+  String get pluginTabTitle => '플러그인';
+
+  @override
+  String get pluginTabDescription =>
+      '켠 플러그인은 이 플롯의 스토리챗 대화에 적용돼요.\nAI가 응답에 숨긴 태그로 상태를 바꾸므로, 지시를 잘 따르는 모델일수록 정확하게 동작해요.';
+
+  @override
+  String get pluginSuddenEventTitle => '돌발 이벤트';
+
+  @override
+  String get pluginSuddenEventDescription =>
+      '설정한 상황에서 이벤트가 시작돼요. 제한된 턴 안에 게이지 목표에 도전할 수 있어요.';
+
+  @override
+  String get pluginSuddenEventTriggersTitle => '발동 상황 (선택)';
+
+  @override
+  String pluginSuddenEventTriggersDescription(Object max) {
+    return '이벤트가 시작될 상황을 최대 $max개까지 적을 수 있어요.';
+  }
+
+  @override
+  String get pluginSuddenEventTriggersEmpty =>
+      '적어 둔 상황이 없어요. 원하는 시점에 이벤트를 열고 싶다면 상황을 적어 주세요.';
+
+  @override
+  String get pluginSuddenEventAddTrigger => '상황 추가';
+
+  @override
+  String get pluginSuddenEventTriggerHint => '예: 플레이어의 거짓말이 들통날 위기에 처했을 때';
+
+  @override
+  String get pluginEndingTitle => '엔딩';
+
+  @override
+  String get pluginEndingDescription => '이야기가 결말에 닿으면 엔딩 카드와 에필로그를 볼 수 있어요.';
+
+  @override
+  String get pluginDiceTitle => '주사위 이벤트';
+
+  @override
+  String get pluginDiceDescription =>
+      '중요한 순간에 플레이어가 직접 주사위를 굴려요. 그 결과에 따라 성공 여부가 결정돼요.';
+
+  @override
+  String get pluginDiceFrequent => '자주 등장';
+
+  @override
+  String get pluginDiceCritical => '결정적 순간에만';
+
+  @override
+  String get pluginDiceFrequentCaption => '결과가 불확실한 행동을 할 때마다 주사위가 자주 등장해요';
+
+  @override
+  String get pluginDiceCriticalCaption => '스토리의 핵심 분기점이나 위기 상황에만 주사위가 등장해요';
+
+  @override
+  String get pluginDiceThemeTitle => '주사위 테마';
+
+  @override
+  String get pluginDicePreview => '미리보기';
+
+  @override
+  String get diceThemeBasic => '기본';
+
+  @override
+  String get diceThemeSchoolDesk => '학교 책상';
+
+  @override
+  String get diceThemeSpace => '우주 탐험';
+
+  @override
+  String get diceThemeOccult => '오컬트';
+
+  @override
+  String get diceThemePancakeButter => '팬케이크 버터';
+
+  @override
+  String get diceThemeRomanticRose => '로맨틱 로즈';
+
+  @override
+  String get pluginQuestTitle => '퀘스트';
+
+  @override
+  String get pluginQuestDescription =>
+      'AI가 이야기 흐름에 맞춰 목표를 추가하고 완료해요.\n플레이어는 원하지 않는 목표를 목록에서 없앨 수 있어요.';
+
+  @override
+  String get pluginQuestIntroHint => '인트로 탭에서 초기 퀘스트를 설정할 수 있어요.';
+
+  @override
+  String get pluginClockTitle => '달력·시계';
+
+  @override
+  String get pluginClockDescription =>
+      '이야기 속 날짜와 시간을 화면 위에 계속 보여줘요. 대화가 흘러가면 시간도 함께 흘러가요.';
+
+  @override
+  String get pluginClockDisplayItems => '표시할 항목';
+
+  @override
+  String get pluginClockShowYear => '연도 표시';
+
+  @override
+  String get pluginClockShowMonthDay => '월/일';
+
+  @override
+  String get pluginClockShowWeekday => '요일 표시';
+
+  @override
+  String get pluginClockShowTime => '시간';
+
+  @override
+  String get pluginClockIntroHint => '인트로 탭에서 초기 날짜, 시간을 설정할 수 있어요.';
+
+  @override
+  String get pluginTierListTitle => '티어 리스트';
+
+  @override
+  String get pluginTierListDescription =>
+      '설정한 기준과 대화 내용에 따라 캐릭터의 티어가 달라져요. 플레이어는 티어 리스트에서 자신과 캐릭터들의 현재 티어를 한눈에 확인할 수 있어요.';
+
+  @override
+  String get pluginTierListIntroHint => '인트로 탭에서 티어 리스트를 반드시 설정해 주세요.';
+
+  @override
+  String get pluginLovelineTitle => '러브라인';
+
+  @override
+  String get pluginLovelineDescription =>
+      '대화에 따라 달라지는 캐릭터들의 러브라인을 한눈에 확인할 수 있어요.';
+
+  @override
+  String get pluginLovelineIntroHint => '인트로 탭에서 초기 러브라인을 설정할 수 있어요.';
+
+  @override
+  String get pluginSuddenEventHelp =>
+      '⚔️ 제한된 턴 안에 목표를 달성하세요\n플레이 중 결정적 순간이 오면 돌발 이벤트가 시작돼요.\n• 이벤트가 시작되면 목표와 게이지가 화면에 나타나요. 제한된 턴 수 안에 목표를 달성하면 성공! (예: 3턴 안에 의심도를 20 이하로 / 5턴 안에 설득을 70 이상으로)\n• 목표 게이지는 상황에 맞게 매번 새로 만들어져요. 의심도, 집착도, 설득, 체력 등등 — 낮춰야 성공하는 판도, 올려야 성공하는 판도 있어요.\n• 매 턴 나의 대답에 따라 게이지가 오르내리고, 왜 움직였는지 이유도 함께 보여줘요.\n• 게이지가 극단에 닿으면 턴이 남아 있어도 곧바로 실패이니, 신중하게 대답해 보세요!\n\n🎭 결과에 따라 이야기가 갈라져요\n이벤트 결과는 다음 스토리에 즉시 반영돼요. 무사히 넘어갔는지, 모든 걸 들켜버렸는지에 따라 이후 캐릭터의 태도와 전개가 갈려요.';
+
+  @override
+  String get pluginEndingHelp =>
+      '🏁 엔딩 감상하기\n① AI 자동 제안: 이야기가 자연스럽게 결말에 다다르면 AI가 먼저 엔딩을 제안해요. 제안을 수락해 엔딩을 보거나 무시하고 계속 플레이할 수 있어요.\n② 직접 엔딩 보기: 제안을 기다리지 않고 원하는 순간에 끝맺고 싶다면, 입력창 왼쪽의 \'+\' 버튼 > \'엔딩\'에서 \'이야기 마무리하기\'를 선택해 보세요.\n\n📖 엔딩 카드 & 에필로그 모아보기\n엔딩 보기를 선택하면 \'엔딩 카드\'와 그 후의 이야기를 다룬 \'에필로그\'가 제공돼요. 한번 감상한 엔딩도 \'엔딩 모음\'에서 언제든 다시 꺼내볼 수 있어요.\n\n자동 제안을 원치 않으면 채팅 메뉴 > \'엔딩 자동 제안\'에서 끌 수 있어요.';
+
+  @override
+  String get pluginDiceHelp =>
+      '🎲 주사위로 이야기의 운명을 결정해 보세요\n위험한 공격을 피하거나, 숨겨진 단서를 찾거나, 누군가를 설득해야 하는 결정적인 순간에 20면체 주사위 판정이 등장해요.\n• 주사위 값과 보정치를 더해 목표값 이상이 나오면 성공이에요.\n• 20이 나오면 대성공, 1이 나오면 대실패!\n• 실패해도 다시 도전하거나, 결과를 받아들이고 이야기를 계속 이어갈 수 있어요.\n• 작품의 분위기에 어울리는 특별한 주사위 테마를 지정할 수 있어요.\n어떤 결과가 나올지 알 수 없는 긴장감 속에서, 선택의 순간을 한층 더 흥미진진하게 즐겨보세요.';
+
+  @override
+  String get pluginQuestHelp =>
+      '📋 퀘스트를 확인하고 달성하기\n• 스토리 진행에 따라 AI가 퀘스트를 추가하고, 달성한 퀘스트는 완료로 옮겨요.\n• 최근에 등록된 퀘스트 하나가 플레이 화면 상단에 표시되며, 여기를 탭해서 지금 진행 중인 퀘스트와 완료된 퀘스트를 모두 확인할 수 있어요.\n• 원하지 않는 퀘스트는 ✕ 버튼을 눌러 제거할 수 있어요.';
+
+  @override
+  String get pluginClockHelp =>
+      '⏰ 달력·시계 기능이란?\n이야기 속 날짜와 시간을 채팅 화면 맨 위에 항상 띄워두는 기능이에요. 대화를 거슬러 올라가지 않아도 지금 이야기가 언제인지 바로 확인할 수 있어요.\n\n⏳ 이야기가 흘러가면 시간도 함께 흘러가요\n날짜와 시간은 크리에이터가 정해둔 시점에서 출발해 이야기가 진행되는 대로 저절로 움직여요.\n• 잠들었다 깨어나거나, 먼 길을 이동하거나, 식사를 마치는 것처럼 시간이 걸리는 장면을 지나면 그만큼 시간이 지나요.\n※ 이야기 속 날짜와 시간은 실제 시각과 관계없이 대화 내용에 따라 흘러가요. AI가 대화를 읽고 진행시키기 때문에 장면과 맞지 않는 시점이 표시될 수 있어요. 이 경우 대화에서 시점을 다시 알려주시면 이후 답변에 반영돼요.';
+
+  @override
+  String get pluginTierListHelp =>
+      '📈 대화가 진행되면 티어가 실시간으로 바뀌어요\n대화가 이어지고 사건이 벌어질 때마다, 인물의 자리가 저절로 움직여요.\n• 이야기의 흐름에 따라 인물의 티어가 자동으로 오르내려요.\n• 승급이나 강등이 일어나면 대화 화면에서 바로 알려드려요.\n• 언제든 입력창 왼쪽의 \'+\' 버튼 > \'티어 리스트\'를 열어 지금 인물들이 어디에 서 있는지 확인할 수 있어요.\n내 선택이 누군가를 끌어올리고, 또 누군가를 끌어내리는 순간을 직접 확인해 보세요.';
+
+  @override
+  String get pluginLovelineHelp =>
+      '💞 시시각각 달라지는 캐릭터들의 관계 변화를 한눈에 확인해 보세요.\n이야기의 흐름을 바탕으로 AI가 관계 변화를 파악해 현재 두 캐릭터가 어떤 사이인지 자동으로 반영해 줘요.\n• 러브라인 확인하기: 입력창 왼쪽의 \'+\' 버튼 > \'러브라인\'에서 현재 관계를 언제든 확인할 수 있어요. 이야기가 진행되면서 관계가 달라지면 러브라인에 자연스럽게 반영돼요.';
+
+  @override
+  String get pluginIntroSetupTitle => '플러그인 초기 설정';
+
+  @override
+  String get pluginIntroSetupDescription =>
+      '이 인트로로 시작할 때의 상태예요. 인트로 버전마다 따로 정해요.';
+
+  @override
+  String get pluginIntroClockLabel => '시작 날짜·시간';
+
+  @override
+  String get pluginIntroQuestsLabel => '초기 퀘스트';
+
+  @override
+  String pluginIntroCount(Object count) {
+    return '$count개';
+  }
+
+  @override
+  String pluginIntroTierListSummary(Object title, Object count) {
+    return '$title · 티어 $count개';
+  }
+
+  @override
+  String get pluginIntroRequired => '설정 필요';
+
+  @override
+  String get pluginIntroLovelineLabel => '초기 러브라인';
+
+  @override
+  String get pluginIntroNotSet => '없음';
+
+  @override
+  String get pluginQuestEditorHint => '예: 🏰 길드 접수원에게 모험가 등록하기';
+
+  @override
+  String get pluginQuestEditorAdd => '퀘스트 추가';
+
+  @override
+  String get pluginTierEditorTitle => '티어 리스트 설정';
+
+  @override
+  String get pluginTierEditorNameLabel => '제목';
+
+  @override
+  String get pluginTierEditorNameHint => '예: 마왕 군단';
+
+  @override
+  String get pluginTierEditorCriteriaLabel => '티어 기준';
+
+  @override
+  String get pluginTierEditorCriteriaHint =>
+      '예: 마왕에게 인정받은 정도와 군단 내 영향력. 큰 공을 세우면 승급하고, 실패하거나 배신하면 강등돼요.';
+
+  @override
+  String get pluginTierEditorTiersLabel => '티어 (높은 순)';
+
+  @override
+  String get pluginTierEditorTierHint => '티어 이름';
+
+  @override
+  String get pluginTierEditorAddTier => '티어 추가';
+
+  @override
+  String get pluginTierEditorMembersLabel => '인물 배치';
+
+  @override
+  String get pluginTierEditorMembersDescription =>
+      '티어 리스트에 올릴 인물의 처음 티어를 골라 주세요.';
+
+  @override
+  String get pluginTierEditorUnplaced => '미배치';
+
+  @override
+  String get pluginTierEditorNeedTiers => '티어를 먼저 추가해 주세요.';
+
+  @override
+  String get pluginPlayerLabel => '플레이어 (나)';
+
+  @override
+  String get pluginLoveEditorAdd => '관계 추가';
+
+  @override
+  String get pluginLoveEditorRelationLabel => '관계';
+
+  @override
+  String get pluginLoveEditorRelationHint => '예: 소꿉친구, 썸, 짝사랑';
+
+  @override
+  String pluginLoveEditorScoreLabel(Object score) {
+    return '호감도 $score';
+  }
+
+  @override
+  String get pluginLoveEditorEmpty =>
+      '아직 관계가 없어요. AI가 이야기 흐름에 따라 새 관계를 추가할 수도 있어요.';
+
+  @override
+  String pluginQuestCurrentGoal(Object count) {
+    return '현재 목표 ($count)';
+  }
+
+  @override
+  String get pluginQuestTabActive => '진행 중';
+
+  @override
+  String get pluginQuestTabDone => '완료';
+
+  @override
+  String get pluginQuestEmptyActive => '진행 중인 퀘스트가 없어요.';
+
+  @override
+  String get pluginQuestEmptyDone => '완료한 퀘스트가 없어요.';
+
+  @override
+  String pluginEventTurnsLeft(Object count) {
+    return '$count턴 남음';
+  }
+
+  @override
+  String get pluginEventSuccess => '성공';
+
+  @override
+  String get pluginEventFail => '실패';
+
+  @override
+  String get pluginNoticeEventStart => '돌발 이벤트 시작';
+
+  @override
+  String pluginNoticeEventSuccess(Object goal) {
+    return '돌발 이벤트 성공 · $goal';
+  }
+
+  @override
+  String pluginNoticeEventFail(Object goal) {
+    return '돌발 이벤트 실패 · $goal';
+  }
+
+  @override
+  String pluginNoticeTierUp(Object name, Object from, Object to) {
+    return '$name 승급 · $from → $to';
+  }
+
+  @override
+  String pluginNoticeTierDown(Object name, Object from, Object to) {
+    return '$name 강등 · $from → $to';
+  }
+
+  @override
+  String pluginNoticeTierPlaced(Object name, Object tier) {
+    return '$name · $tier';
+  }
+
+  @override
+  String pluginNoticeQuestAdded(Object title) {
+    return '새 퀘스트 · $title';
+  }
+
+  @override
+  String pluginNoticeQuestDone(Object title) {
+    return '퀘스트 완료 · $title';
+  }
+
+  @override
+  String pluginNoticeLoveChanged(Object a, Object b, Object relation) {
+    return '$a ♥ $b · $relation';
+  }
+
+  @override
+  String get pluginDiceGoalLabel => '목표';
+
+  @override
+  String get pluginDiceTargetLabel => '성공 기준';
+
+  @override
+  String get pluginDiceBonusLabel => '보너스';
+
+  @override
+  String get pluginDiceRollButton => '운명의 주사위를 던진다';
+
+  @override
+  String get pluginDiceRerollButton => '다시 굴리기';
+
+  @override
+  String get pluginDiceAcceptButton => '결과로 이어가기';
+
+  @override
+  String get pluginDiceCriticalSuccess => '대성공!';
+
+  @override
+  String get pluginDiceSuccess => '성공';
+
+  @override
+  String get pluginDiceFailure => '실패';
+
+  @override
+  String get pluginDiceCriticalFailure => '대실패...';
+
+  @override
+  String get pluginDiceSkipped => '주사위를 굴리지 않고 넘어갔어요';
+
+  @override
+  String pluginDiceResultMessage(
+    Object goal,
+    Object outcome,
+    Object roll,
+    Object bonus,
+    Object total,
+    Object target,
+  ) {
+    return '$goal — $outcome (주사위 $roll $bonus = $total / 성공 기준 $target)';
+  }
+
+  @override
+  String get pluginDicePreviewGoal => '고대 봉인을 해제한다';
+
+  @override
+  String get pluginDicePreviewBonusReason => '별의 인도와 마법 도구';
+
+  @override
+  String get pluginMenuTitle => '플러그인';
+
+  @override
+  String get pluginEndingSuggestTitle => '이야기가 결말에 다다랐어요';
+
+  @override
+  String get pluginEndingSuggestBody => '지금 엔딩을 보거나, 무시하고 이야기를 계속할 수 있어요.';
+
+  @override
+  String get pluginEndingSuggestView => '엔딩 보기';
+
+  @override
+  String get pluginEndingSuggestContinue => '계속하기';
+
+  @override
+  String get pluginEndingFinishButton => '이야기 마무리하기';
+
+  @override
+  String get pluginEndingGenerating => '엔딩을 쓰는 중...';
+
+  @override
+  String get pluginEndingCollection => '엔딩 모음';
+
+  @override
+  String pluginEndingCollectionCount(Object count) {
+    return '$count개 보관';
+  }
+
+  @override
+  String get pluginEndingCollectionEmpty => '아직 감상한 엔딩이 없어요.';
+
+  @override
+  String get pluginEndingTapToRead => '탭하여 에필로그 읽기 ›';
+
+  @override
+  String get pluginEndingContinueTitle => '이어하기';
+
+  @override
+  String get pluginEndingContinueDescription => '선택한 시점에서부터 이어서 플레이할 수 있어요.';
+
+  @override
+  String get pluginEndingAfterEpilogue => '에필로그 이후부터';
+
+  @override
+  String get pluginEndingBeforeEnding => '엔딩 직전 시점부터';
+
+  @override
+  String pluginEndingFailure(Object error) {
+    return '엔딩을 만들지 못했어요: $error';
+  }
+
+  @override
+  String get pluginEndingDeleteConfirm => '이 엔딩을 엔딩 모음에서 지울까요?';
+
+  @override
+  String get pluginEndingAutoSuggest => '엔딩 자동 제안';
+
+  @override
+  String get pluginOn => '켜짐';
+
+  @override
+  String get pluginOff => '꺼짐';
+
+  @override
+  String get pluginTierListEmpty => '티어 리스트가 설정되지 않았어요.';
+
+  @override
+  String get pluginLovelineBanner => '달라지는 관계를 한눈에';
+
+  @override
+  String get pluginLovelineEmpty => '아직 이어진 러브라인이 없어요.';
+
+  @override
+  String pluginLovelineScore(Object score) {
+    return '호감도 $score';
+  }
+
+  @override
+  String get pluginEpilogueTitle => '에필로그';
 }

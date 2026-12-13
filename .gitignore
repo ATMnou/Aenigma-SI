@@ -12,6 +12,7 @@
 .swiftpm/
 migrate_working_dir/
 .claude/
+reference/
 
 # IntelliJ related
 *.iml

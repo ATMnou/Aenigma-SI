@@ -53,6 +53,8 @@ part 'database.g.dart';
   VnCharacterExpressions,
   VnChoices,
   GameResults,
+  ChatPluginStates,
+  PlotEndings,
 ])
 class AppDatabase extends _$AppDatabase {
   AppDatabase._() : super(_openConnection());
@@ -64,7 +66,7 @@ class AppDatabase extends _$AppDatabase {
   static final AppDatabase instance = AppDatabase._();
 
   @override
-  int get schemaVersion => 24;
+  int get schemaVersion => 25;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -223,6 +225,16 @@ class AppDatabase extends _$AppDatabase {
               await m.addColumn(lorebookEntries, lorebookEntries.scanDepth);
               await m.addColumn(lorebookEntries, lorebookEntries.insertionOrder);
             }
+          }
+          if (from < 25) {
+            await m.addColumn(plots, plots.pluginSettings);
+            // intro_versions는 v5의 createTable()이 이미 최신 컬럼까지 만들어준다.
+            if (from >= 5) {
+              await m.addColumn(introVersions, introVersions.pluginInitialState);
+            }
+            await m.addColumn(chatSessions, chatSessions.endingAutoSuggest);
+            await m.createTable(chatPluginStates);
+            await m.createTable(plotEndings);
           }
         },
       );

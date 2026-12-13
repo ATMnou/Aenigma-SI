@@ -12,6 +12,9 @@ import '../repositories/intro_entry_repository.dart';
 import '../repositories/lorebook_repository.dart';
 import '../repositories/plot_conversation_profile_repository.dart';
 import '../repositories/plot_repository.dart';
+import '../repositories/plugin_state_repository.dart';
+import '../plugins/plot_plugin_settings.dart';
+import '../plugins/plugin_state.dart';
 import '../repositories/vn_background_repository.dart';
 import 'character_card_parser.dart';
 
@@ -51,6 +54,7 @@ class PlotDataImporter {
         _profileRepository = PlotConversationProfileRepository(db),
         _lorebookRepository = LorebookRepository(db),
         _vnBackgroundRepository = VnBackgroundRepository(db),
+        _pluginRepository = PluginStateRepository(db),
         _imageStore = LocalImageStore();
 
   final PlotRepository _plotRepository;
@@ -59,6 +63,7 @@ class PlotDataImporter {
   final PlotConversationProfileRepository _profileRepository;
   final LorebookRepository _lorebookRepository;
   final VnBackgroundRepository _vnBackgroundRepository;
+  final PluginStateRepository _pluginRepository;
   final LocalImageStore _imageStore;
 
   Future<PlotDataImportResult> importFromBytes(
@@ -166,6 +171,12 @@ class PlotDataImporter {
       );
     }
 
+    // 플러그인 설정도 고급 지침처럼 플롯 전체에 적용되므로 새 플롯일 때만 가져온다.
+    final pluginSettings = plotJson['pluginSettings'] as String? ?? '';
+    if (targetPlotId == null && pluginSettings.isNotEmpty) {
+      await _plotRepository.updatePluginSettings(plotId, PlotPluginSettings.fromJsonString(pluginSettings));
+    }
+
     // 새 플롯을 만드는 경우에만 원본의 VN 플레이 설정을 적용한다(기존 플롯에 병합할 때는
     // 병합 대상 플롯이 이미 가진 설정을 그대로 둔다).
     if (targetPlotId == null && plotType == PlotType.visualNovel) {
@@ -227,6 +238,10 @@ class PlotDataImporter {
     for (final json in introVersionsJson) {
       final newId = await _introRepository.addVersion(plotId);
       introVersionIdMap[(json['id'] as num).toInt()] = newId;
+      final pluginInitialState = json['pluginInitialState'] as String? ?? '';
+      if (pluginInitialState.isNotEmpty) {
+        await _pluginRepository.setIntroSetup(newId, IntroPluginSetup.fromJsonString(pluginInitialState));
+      }
     }
     // addVersion()은 플레이어블 캐릭터가 있으면 자동으로 characterPick 마커를 하나 심어준다.
     // 이제 막 만든 버전이라 아직 채워지지 않았으니, 아래에서 원본 introEntries를 그대로

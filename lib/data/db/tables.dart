@@ -94,6 +94,11 @@ class Plots extends Table {
 
   /// 'system' / 'user' / 'assistant'.
   TextColumn get depthPromptRole => text().withDefault(const Constant('system'))();
+
+  /// 플롯 편집 > 플러그인 탭의 설정(돌발 이벤트/엔딩/주사위/퀘스트/달력·시계/티어 리스트/
+  /// 러브라인 켬·끔과 세부 옵션)을 JSON으로 저장한다. 빈 문자열이면 전부 꺼진 상태.
+  /// 해석은 `PlotPluginSettings.fromJsonString`이 담당한다.
+  TextColumn get pluginSettings => text().withDefault(const Constant(''))();
 }
 
 /// 비주얼 노벨 플롯의 배경 이미지 라이브러리. 인트로/AI 응답의 씬 전환 태그가 title로
@@ -166,6 +171,10 @@ class IntroVersions extends Table {
       integer().references(Plots, #id, onDelete: KeyAction.cascade)();
   IntColumn get sortOrder => integer().withDefault(const Constant(0))();
   DateTimeColumn get createdAt => dateTime().withDefault(currentDateAndTime)();
+
+  /// 이 인트로로 시작할 때의 플러그인 초기 상태(달력·시계 시작 시각, 초기 퀘스트, 티어 리스트,
+  /// 러브라인)를 JSON으로 저장한다. 해석은 `IntroPluginSetup.fromJsonString`이 담당한다.
+  TextColumn get pluginInitialState => text().withDefault(const Constant(''))();
 }
 
 /// 플롯 편집 > 인트로 탭에서 구성하는 '첫 상황' 한 줄 한 줄. introVersionId로 어떤
@@ -413,6 +422,42 @@ class ChatSessions extends Table {
   /// (Characters.isPlayable = true인 행). null이면 아직 안 골랐거나 스토리챗 플롯이다.
   IntColumn get vnPlayableCharacterId =>
       integer().nullable().references(Characters, #id, onDelete: KeyAction.setNull)();
+
+  /// 엔딩 플러그인이 켜진 플롯에서, 이야기가 결말에 다다르면 AI가 먼저 엔딩을 제안할지.
+  BoolColumn get endingAutoSuggest => boolean().withDefault(const Constant(true))();
+}
+
+/// 플러그인(달력·시계/퀘스트/티어 리스트/러브라인/돌발 이벤트/주사위/엔딩 제안)의 상태를
+/// AI 응답 한 턴의 한 버전마다 스냅샷으로 남긴다. 재시도로 버전을 넘기거나 메시지를 지우면
+/// 그 버전의 상태도 함께 따라가도록 (turnId, versionIndex)에 묶는다. 지금 상태는 타임라인에서
+/// 마지막으로 보이는 턴의 활성 버전 상태다. 해석은 `PluginState.fromJsonString`이 담당한다.
+class ChatPluginStates extends Table {
+  IntColumn get id => integer().autoIncrement()();
+  IntColumn get sessionId =>
+      integer().references(ChatSessions, #id, onDelete: KeyAction.cascade)();
+  IntColumn get turnId =>
+      integer().references(ChatTurns, #id, onDelete: KeyAction.cascade)();
+  IntColumn get versionIndex => integer().withDefault(const Constant(0))();
+  TextColumn get stateJson => text()();
+}
+
+/// 엔딩 플러그인으로 감상한 엔딩(엔딩 카드 + 에필로그). 플롯 단위로 모아서 '엔딩 모음'에서
+/// 언제든 다시 볼 수 있게 한다 - 대화방을 지워도 엔딩 기록은 남도록 세션은 setNull.
+class PlotEndings extends Table {
+  IntColumn get id => integer().autoIncrement()();
+  IntColumn get plotId =>
+      integer().references(Plots, #id, onDelete: KeyAction.cascade)();
+  IntColumn get sessionId =>
+      integer().nullable().references(ChatSessions, #id, onDelete: KeyAction.setNull)();
+  TextColumn get title => text()();
+
+  /// 엔딩 카드에 보여주는 한두 문장짜리 요약.
+  TextColumn get summary => text().withDefault(const Constant(''))();
+  TextColumn get epilogue => text().withDefault(const Constant(''))();
+
+  /// 'happy' / 'bad' / 'neutral'. 엔딩 모음에서 제목 색을 다르게 보여준다.
+  TextColumn get tone => text().withDefault(const Constant('neutral'))();
+  DateTimeColumn get createdAt => dateTime().withDefault(currentDateAndTime)();
 }
 
 /// AI 응답(또는 인트로) 한 턴. 재시도/AI 수정으로 만들어지는 여러 '버전'을 묶는 단위이고,

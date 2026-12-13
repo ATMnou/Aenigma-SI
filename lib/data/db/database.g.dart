@@ -219,6 +219,18 @@ class $PlotsTable extends Plots with TableInfo<$PlotsTable, Plot> {
     requiredDuringInsert: false,
     defaultValue: const Constant('system'),
   );
+  static const VerificationMeta _pluginSettingsMeta = const VerificationMeta(
+    'pluginSettings',
+  );
+  @override
+  late final GeneratedColumn<String> pluginSettings = GeneratedColumn<String>(
+    'plugin_settings',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(''),
+  );
   @override
   List<GeneratedColumn> get $columns => [
     id,
@@ -239,6 +251,7 @@ class $PlotsTable extends Plots with TableInfo<$PlotsTable, Plot> {
     depthPrompt,
     depthPromptDepth,
     depthPromptRole,
+    pluginSettings,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -370,6 +383,15 @@ class $PlotsTable extends Plots with TableInfo<$PlotsTable, Plot> {
         ),
       );
     }
+    if (data.containsKey('plugin_settings')) {
+      context.handle(
+        _pluginSettingsMeta,
+        pluginSettings.isAcceptableOrUnknown(
+          data['plugin_settings']!,
+          _pluginSettingsMeta,
+        ),
+      );
+    }
     return context;
   }
 
@@ -457,6 +479,10 @@ class $PlotsTable extends Plots with TableInfo<$PlotsTable, Plot> {
         DriftSqlType.string,
         data['${effectivePrefix}depth_prompt_role'],
       )!,
+      pluginSettings: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}plugin_settings'],
+      )!,
     );
   }
 
@@ -503,6 +529,11 @@ class Plot extends DataClass implements Insertable<Plot> {
 
   /// 'system' / 'user' / 'assistant'.
   final String depthPromptRole;
+
+  /// 플롯 편집 > 플러그인 탭의 설정(돌발 이벤트/엔딩/주사위/퀘스트/달력·시계/티어 리스트/
+  /// 러브라인 켬·끔과 세부 옵션)을 JSON으로 저장한다. 빈 문자열이면 전부 꺼진 상태.
+  /// 해석은 `PlotPluginSettings.fromJsonString`이 담당한다.
+  final String pluginSettings;
   const Plot({
     required this.id,
     required this.title,
@@ -522,6 +553,7 @@ class Plot extends DataClass implements Insertable<Plot> {
     required this.depthPrompt,
     required this.depthPromptDepth,
     required this.depthPromptRole,
+    required this.pluginSettings,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -562,6 +594,7 @@ class Plot extends DataClass implements Insertable<Plot> {
     map['depth_prompt'] = Variable<String>(depthPrompt);
     map['depth_prompt_depth'] = Variable<int>(depthPromptDepth);
     map['depth_prompt_role'] = Variable<String>(depthPromptRole);
+    map['plugin_settings'] = Variable<String>(pluginSettings);
     return map;
   }
 
@@ -589,6 +622,7 @@ class Plot extends DataClass implements Insertable<Plot> {
       depthPrompt: Value(depthPrompt),
       depthPromptDepth: Value(depthPromptDepth),
       depthPromptRole: Value(depthPromptRole),
+      pluginSettings: Value(pluginSettings),
     );
   }
 
@@ -624,6 +658,7 @@ class Plot extends DataClass implements Insertable<Plot> {
       depthPrompt: serializer.fromJson<String>(json['depthPrompt']),
       depthPromptDepth: serializer.fromJson<int>(json['depthPromptDepth']),
       depthPromptRole: serializer.fromJson<String>(json['depthPromptRole']),
+      pluginSettings: serializer.fromJson<String>(json['pluginSettings']),
     );
   }
   @override
@@ -656,6 +691,7 @@ class Plot extends DataClass implements Insertable<Plot> {
       'depthPrompt': serializer.toJson<String>(depthPrompt),
       'depthPromptDepth': serializer.toJson<int>(depthPromptDepth),
       'depthPromptRole': serializer.toJson<String>(depthPromptRole),
+      'pluginSettings': serializer.toJson<String>(pluginSettings),
     };
   }
 
@@ -678,6 +714,7 @@ class Plot extends DataClass implements Insertable<Plot> {
     String? depthPrompt,
     int? depthPromptDepth,
     String? depthPromptRole,
+    String? pluginSettings,
   }) => Plot(
     id: id ?? this.id,
     title: title ?? this.title,
@@ -700,6 +737,7 @@ class Plot extends DataClass implements Insertable<Plot> {
     depthPrompt: depthPrompt ?? this.depthPrompt,
     depthPromptDepth: depthPromptDepth ?? this.depthPromptDepth,
     depthPromptRole: depthPromptRole ?? this.depthPromptRole,
+    pluginSettings: pluginSettings ?? this.pluginSettings,
   );
   Plot copyWithCompanion(PlotsCompanion data) {
     return Plot(
@@ -745,6 +783,9 @@ class Plot extends DataClass implements Insertable<Plot> {
       depthPromptRole: data.depthPromptRole.present
           ? data.depthPromptRole.value
           : this.depthPromptRole,
+      pluginSettings: data.pluginSettings.present
+          ? data.pluginSettings.value
+          : this.pluginSettings,
     );
   }
 
@@ -768,7 +809,8 @@ class Plot extends DataClass implements Insertable<Plot> {
           ..write('postHistoryInstructions: $postHistoryInstructions, ')
           ..write('depthPrompt: $depthPrompt, ')
           ..write('depthPromptDepth: $depthPromptDepth, ')
-          ..write('depthPromptRole: $depthPromptRole')
+          ..write('depthPromptRole: $depthPromptRole, ')
+          ..write('pluginSettings: $pluginSettings')
           ..write(')'))
         .toString();
   }
@@ -793,6 +835,7 @@ class Plot extends DataClass implements Insertable<Plot> {
     depthPrompt,
     depthPromptDepth,
     depthPromptRole,
+    pluginSettings,
   );
   @override
   bool operator ==(Object other) =>
@@ -815,7 +858,8 @@ class Plot extends DataClass implements Insertable<Plot> {
           other.postHistoryInstructions == this.postHistoryInstructions &&
           other.depthPrompt == this.depthPrompt &&
           other.depthPromptDepth == this.depthPromptDepth &&
-          other.depthPromptRole == this.depthPromptRole);
+          other.depthPromptRole == this.depthPromptRole &&
+          other.pluginSettings == this.pluginSettings);
 }
 
 class PlotsCompanion extends UpdateCompanion<Plot> {
@@ -837,6 +881,7 @@ class PlotsCompanion extends UpdateCompanion<Plot> {
   final Value<String> depthPrompt;
   final Value<int> depthPromptDepth;
   final Value<String> depthPromptRole;
+  final Value<String> pluginSettings;
   const PlotsCompanion({
     this.id = const Value.absent(),
     this.title = const Value.absent(),
@@ -856,6 +901,7 @@ class PlotsCompanion extends UpdateCompanion<Plot> {
     this.depthPrompt = const Value.absent(),
     this.depthPromptDepth = const Value.absent(),
     this.depthPromptRole = const Value.absent(),
+    this.pluginSettings = const Value.absent(),
   });
   PlotsCompanion.insert({
     this.id = const Value.absent(),
@@ -876,6 +922,7 @@ class PlotsCompanion extends UpdateCompanion<Plot> {
     this.depthPrompt = const Value.absent(),
     this.depthPromptDepth = const Value.absent(),
     this.depthPromptRole = const Value.absent(),
+    this.pluginSettings = const Value.absent(),
   }) : title = Value(title),
        description = Value(description);
   static Insertable<Plot> custom({
@@ -897,6 +944,7 @@ class PlotsCompanion extends UpdateCompanion<Plot> {
     Expression<String>? depthPrompt,
     Expression<int>? depthPromptDepth,
     Expression<String>? depthPromptRole,
+    Expression<String>? pluginSettings,
   }) {
     return RawValuesInsertable({
       if (id != null) 'id': id,
@@ -918,6 +966,7 @@ class PlotsCompanion extends UpdateCompanion<Plot> {
       if (depthPrompt != null) 'depth_prompt': depthPrompt,
       if (depthPromptDepth != null) 'depth_prompt_depth': depthPromptDepth,
       if (depthPromptRole != null) 'depth_prompt_role': depthPromptRole,
+      if (pluginSettings != null) 'plugin_settings': pluginSettings,
     });
   }
 
@@ -940,6 +989,7 @@ class PlotsCompanion extends UpdateCompanion<Plot> {
     Value<String>? depthPrompt,
     Value<int>? depthPromptDepth,
     Value<String>? depthPromptRole,
+    Value<String>? pluginSettings,
   }) {
     return PlotsCompanion(
       id: id ?? this.id,
@@ -961,6 +1011,7 @@ class PlotsCompanion extends UpdateCompanion<Plot> {
       depthPrompt: depthPrompt ?? this.depthPrompt,
       depthPromptDepth: depthPromptDepth ?? this.depthPromptDepth,
       depthPromptRole: depthPromptRole ?? this.depthPromptRole,
+      pluginSettings: pluginSettings ?? this.pluginSettings,
     );
   }
 
@@ -1029,6 +1080,9 @@ class PlotsCompanion extends UpdateCompanion<Plot> {
     if (depthPromptRole.present) {
       map['depth_prompt_role'] = Variable<String>(depthPromptRole.value);
     }
+    if (pluginSettings.present) {
+      map['plugin_settings'] = Variable<String>(pluginSettings.value);
+    }
     return map;
   }
 
@@ -1052,7 +1106,8 @@ class PlotsCompanion extends UpdateCompanion<Plot> {
           ..write('postHistoryInstructions: $postHistoryInstructions, ')
           ..write('depthPrompt: $depthPrompt, ')
           ..write('depthPromptDepth: $depthPromptDepth, ')
-          ..write('depthPromptRole: $depthPromptRole')
+          ..write('depthPromptRole: $depthPromptRole, ')
+          ..write('pluginSettings: $pluginSettings')
           ..write(')'))
         .toString();
   }
@@ -1835,8 +1890,26 @@ class $IntroVersionsTable extends IntroVersions
     requiredDuringInsert: false,
     defaultValue: currentDateAndTime,
   );
+  static const VerificationMeta _pluginInitialStateMeta =
+      const VerificationMeta('pluginInitialState');
   @override
-  List<GeneratedColumn> get $columns => [id, plotId, sortOrder, createdAt];
+  late final GeneratedColumn<String> pluginInitialState =
+      GeneratedColumn<String>(
+        'plugin_initial_state',
+        aliasedName,
+        false,
+        type: DriftSqlType.string,
+        requiredDuringInsert: false,
+        defaultValue: const Constant(''),
+      );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    plotId,
+    sortOrder,
+    createdAt,
+    pluginInitialState,
+  ];
   @override
   String get aliasedName => _alias ?? actualTableName;
   @override
@@ -1872,6 +1945,15 @@ class $IntroVersionsTable extends IntroVersions
         createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
       );
     }
+    if (data.containsKey('plugin_initial_state')) {
+      context.handle(
+        _pluginInitialStateMeta,
+        pluginInitialState.isAcceptableOrUnknown(
+          data['plugin_initial_state']!,
+          _pluginInitialStateMeta,
+        ),
+      );
+    }
     return context;
   }
 
@@ -1897,6 +1979,10 @@ class $IntroVersionsTable extends IntroVersions
         DriftSqlType.dateTime,
         data['${effectivePrefix}created_at'],
       )!,
+      pluginInitialState: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}plugin_initial_state'],
+      )!,
     );
   }
 
@@ -1911,11 +1997,16 @@ class IntroVersion extends DataClass implements Insertable<IntroVersion> {
   final int plotId;
   final int sortOrder;
   final DateTime createdAt;
+
+  /// 이 인트로로 시작할 때의 플러그인 초기 상태(달력·시계 시작 시각, 초기 퀘스트, 티어 리스트,
+  /// 러브라인)를 JSON으로 저장한다. 해석은 `IntroPluginSetup.fromJsonString`이 담당한다.
+  final String pluginInitialState;
   const IntroVersion({
     required this.id,
     required this.plotId,
     required this.sortOrder,
     required this.createdAt,
+    required this.pluginInitialState,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -1924,6 +2015,7 @@ class IntroVersion extends DataClass implements Insertable<IntroVersion> {
     map['plot_id'] = Variable<int>(plotId);
     map['sort_order'] = Variable<int>(sortOrder);
     map['created_at'] = Variable<DateTime>(createdAt);
+    map['plugin_initial_state'] = Variable<String>(pluginInitialState);
     return map;
   }
 
@@ -1933,6 +2025,7 @@ class IntroVersion extends DataClass implements Insertable<IntroVersion> {
       plotId: Value(plotId),
       sortOrder: Value(sortOrder),
       createdAt: Value(createdAt),
+      pluginInitialState: Value(pluginInitialState),
     );
   }
 
@@ -1946,6 +2039,9 @@ class IntroVersion extends DataClass implements Insertable<IntroVersion> {
       plotId: serializer.fromJson<int>(json['plotId']),
       sortOrder: serializer.fromJson<int>(json['sortOrder']),
       createdAt: serializer.fromJson<DateTime>(json['createdAt']),
+      pluginInitialState: serializer.fromJson<String>(
+        json['pluginInitialState'],
+      ),
     );
   }
   @override
@@ -1956,6 +2052,7 @@ class IntroVersion extends DataClass implements Insertable<IntroVersion> {
       'plotId': serializer.toJson<int>(plotId),
       'sortOrder': serializer.toJson<int>(sortOrder),
       'createdAt': serializer.toJson<DateTime>(createdAt),
+      'pluginInitialState': serializer.toJson<String>(pluginInitialState),
     };
   }
 
@@ -1964,11 +2061,13 @@ class IntroVersion extends DataClass implements Insertable<IntroVersion> {
     int? plotId,
     int? sortOrder,
     DateTime? createdAt,
+    String? pluginInitialState,
   }) => IntroVersion(
     id: id ?? this.id,
     plotId: plotId ?? this.plotId,
     sortOrder: sortOrder ?? this.sortOrder,
     createdAt: createdAt ?? this.createdAt,
+    pluginInitialState: pluginInitialState ?? this.pluginInitialState,
   );
   IntroVersion copyWithCompanion(IntroVersionsCompanion data) {
     return IntroVersion(
@@ -1976,6 +2075,9 @@ class IntroVersion extends DataClass implements Insertable<IntroVersion> {
       plotId: data.plotId.present ? data.plotId.value : this.plotId,
       sortOrder: data.sortOrder.present ? data.sortOrder.value : this.sortOrder,
       createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+      pluginInitialState: data.pluginInitialState.present
+          ? data.pluginInitialState.value
+          : this.pluginInitialState,
     );
   }
 
@@ -1985,13 +2087,15 @@ class IntroVersion extends DataClass implements Insertable<IntroVersion> {
           ..write('id: $id, ')
           ..write('plotId: $plotId, ')
           ..write('sortOrder: $sortOrder, ')
-          ..write('createdAt: $createdAt')
+          ..write('createdAt: $createdAt, ')
+          ..write('pluginInitialState: $pluginInitialState')
           ..write(')'))
         .toString();
   }
 
   @override
-  int get hashCode => Object.hash(id, plotId, sortOrder, createdAt);
+  int get hashCode =>
+      Object.hash(id, plotId, sortOrder, createdAt, pluginInitialState);
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -1999,7 +2103,8 @@ class IntroVersion extends DataClass implements Insertable<IntroVersion> {
           other.id == this.id &&
           other.plotId == this.plotId &&
           other.sortOrder == this.sortOrder &&
-          other.createdAt == this.createdAt);
+          other.createdAt == this.createdAt &&
+          other.pluginInitialState == this.pluginInitialState);
 }
 
 class IntroVersionsCompanion extends UpdateCompanion<IntroVersion> {
@@ -2007,29 +2112,35 @@ class IntroVersionsCompanion extends UpdateCompanion<IntroVersion> {
   final Value<int> plotId;
   final Value<int> sortOrder;
   final Value<DateTime> createdAt;
+  final Value<String> pluginInitialState;
   const IntroVersionsCompanion({
     this.id = const Value.absent(),
     this.plotId = const Value.absent(),
     this.sortOrder = const Value.absent(),
     this.createdAt = const Value.absent(),
+    this.pluginInitialState = const Value.absent(),
   });
   IntroVersionsCompanion.insert({
     this.id = const Value.absent(),
     required int plotId,
     this.sortOrder = const Value.absent(),
     this.createdAt = const Value.absent(),
+    this.pluginInitialState = const Value.absent(),
   }) : plotId = Value(plotId);
   static Insertable<IntroVersion> custom({
     Expression<int>? id,
     Expression<int>? plotId,
     Expression<int>? sortOrder,
     Expression<DateTime>? createdAt,
+    Expression<String>? pluginInitialState,
   }) {
     return RawValuesInsertable({
       if (id != null) 'id': id,
       if (plotId != null) 'plot_id': plotId,
       if (sortOrder != null) 'sort_order': sortOrder,
       if (createdAt != null) 'created_at': createdAt,
+      if (pluginInitialState != null)
+        'plugin_initial_state': pluginInitialState,
     });
   }
 
@@ -2038,12 +2149,14 @@ class IntroVersionsCompanion extends UpdateCompanion<IntroVersion> {
     Value<int>? plotId,
     Value<int>? sortOrder,
     Value<DateTime>? createdAt,
+    Value<String>? pluginInitialState,
   }) {
     return IntroVersionsCompanion(
       id: id ?? this.id,
       plotId: plotId ?? this.plotId,
       sortOrder: sortOrder ?? this.sortOrder,
       createdAt: createdAt ?? this.createdAt,
+      pluginInitialState: pluginInitialState ?? this.pluginInitialState,
     );
   }
 
@@ -2062,6 +2175,9 @@ class IntroVersionsCompanion extends UpdateCompanion<IntroVersion> {
     if (createdAt.present) {
       map['created_at'] = Variable<DateTime>(createdAt.value);
     }
+    if (pluginInitialState.present) {
+      map['plugin_initial_state'] = Variable<String>(pluginInitialState.value);
+    }
     return map;
   }
 
@@ -2071,7 +2187,8 @@ class IntroVersionsCompanion extends UpdateCompanion<IntroVersion> {
           ..write('id: $id, ')
           ..write('plotId: $plotId, ')
           ..write('sortOrder: $sortOrder, ')
-          ..write('createdAt: $createdAt')
+          ..write('createdAt: $createdAt, ')
+          ..write('pluginInitialState: $pluginInitialState')
           ..write(')'))
         .toString();
   }
@@ -6410,6 +6527,21 @@ class $ChatSessionsTable extends ChatSessions
       'REFERENCES characters (id) ON DELETE SET NULL',
     ),
   );
+  static const VerificationMeta _endingAutoSuggestMeta = const VerificationMeta(
+    'endingAutoSuggest',
+  );
+  @override
+  late final GeneratedColumn<bool> endingAutoSuggest = GeneratedColumn<bool>(
+    'ending_auto_suggest',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("ending_auto_suggest" IN (0, 1))',
+    ),
+    defaultValue: const Constant(true),
+  );
   @override
   List<GeneratedColumn> get $columns => [
     id,
@@ -6425,6 +6557,7 @@ class $ChatSessionsTable extends ChatSessions
     authorNote,
     authorNoteDepth,
     vnPlayableCharacterId,
+    endingAutoSuggest,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -6527,6 +6660,15 @@ class $ChatSessionsTable extends ChatSessions
         ),
       );
     }
+    if (data.containsKey('ending_auto_suggest')) {
+      context.handle(
+        _endingAutoSuggestMeta,
+        endingAutoSuggest.isAcceptableOrUnknown(
+          data['ending_auto_suggest']!,
+          _endingAutoSuggestMeta,
+        ),
+      );
+    }
     return context;
   }
 
@@ -6588,6 +6730,10 @@ class $ChatSessionsTable extends ChatSessions
         DriftSqlType.int,
         data['${effectivePrefix}vn_playable_character_id'],
       ),
+      endingAutoSuggest: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}ending_auto_suggest'],
+      )!,
     );
   }
 
@@ -6621,6 +6767,9 @@ class ChatSession extends DataClass implements Insertable<ChatSession> {
   /// 비주얼 노벨 플롯에서만 쓰인다. 플레이어가 시작할 때 고른 플레이어블 캐릭터
   /// (Characters.isPlayable = true인 행). null이면 아직 안 골랐거나 스토리챗 플롯이다.
   final int? vnPlayableCharacterId;
+
+  /// 엔딩 플러그인이 켜진 플롯에서, 이야기가 결말에 다다르면 AI가 먼저 엔딩을 제안할지.
+  final bool endingAutoSuggest;
   const ChatSession({
     required this.id,
     required this.plotId,
@@ -6635,6 +6784,7 @@ class ChatSession extends DataClass implements Insertable<ChatSession> {
     required this.authorNote,
     required this.authorNoteDepth,
     this.vnPlayableCharacterId,
+    required this.endingAutoSuggest,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -6664,6 +6814,7 @@ class ChatSession extends DataClass implements Insertable<ChatSession> {
     if (!nullToAbsent || vnPlayableCharacterId != null) {
       map['vn_playable_character_id'] = Variable<int>(vnPlayableCharacterId);
     }
+    map['ending_auto_suggest'] = Variable<bool>(endingAutoSuggest);
     return map;
   }
 
@@ -6693,6 +6844,7 @@ class ChatSession extends DataClass implements Insertable<ChatSession> {
       vnPlayableCharacterId: vnPlayableCharacterId == null && nullToAbsent
           ? const Value.absent()
           : Value(vnPlayableCharacterId),
+      endingAutoSuggest: Value(endingAutoSuggest),
     );
   }
 
@@ -6721,6 +6873,7 @@ class ChatSession extends DataClass implements Insertable<ChatSession> {
       vnPlayableCharacterId: serializer.fromJson<int?>(
         json['vnPlayableCharacterId'],
       ),
+      endingAutoSuggest: serializer.fromJson<bool>(json['endingAutoSuggest']),
     );
   }
   @override
@@ -6742,6 +6895,7 @@ class ChatSession extends DataClass implements Insertable<ChatSession> {
       'authorNote': serializer.toJson<String>(authorNote),
       'authorNoteDepth': serializer.toJson<int>(authorNoteDepth),
       'vnPlayableCharacterId': serializer.toJson<int?>(vnPlayableCharacterId),
+      'endingAutoSuggest': serializer.toJson<bool>(endingAutoSuggest),
     };
   }
 
@@ -6759,6 +6913,7 @@ class ChatSession extends DataClass implements Insertable<ChatSession> {
     String? authorNote,
     int? authorNoteDepth,
     Value<int?> vnPlayableCharacterId = const Value.absent(),
+    bool? endingAutoSuggest,
   }) => ChatSession(
     id: id ?? this.id,
     plotId: plotId ?? this.plotId,
@@ -6779,6 +6934,7 @@ class ChatSession extends DataClass implements Insertable<ChatSession> {
     vnPlayableCharacterId: vnPlayableCharacterId.present
         ? vnPlayableCharacterId.value
         : this.vnPlayableCharacterId,
+    endingAutoSuggest: endingAutoSuggest ?? this.endingAutoSuggest,
   );
   ChatSession copyWithCompanion(ChatSessionsCompanion data) {
     return ChatSession(
@@ -6807,6 +6963,9 @@ class ChatSession extends DataClass implements Insertable<ChatSession> {
       vnPlayableCharacterId: data.vnPlayableCharacterId.present
           ? data.vnPlayableCharacterId.value
           : this.vnPlayableCharacterId,
+      endingAutoSuggest: data.endingAutoSuggest.present
+          ? data.endingAutoSuggest.value
+          : this.endingAutoSuggest,
     );
   }
 
@@ -6825,7 +6984,8 @@ class ChatSession extends DataClass implements Insertable<ChatSession> {
           ..write('archivedAt: $archivedAt, ')
           ..write('authorNote: $authorNote, ')
           ..write('authorNoteDepth: $authorNoteDepth, ')
-          ..write('vnPlayableCharacterId: $vnPlayableCharacterId')
+          ..write('vnPlayableCharacterId: $vnPlayableCharacterId, ')
+          ..write('endingAutoSuggest: $endingAutoSuggest')
           ..write(')'))
         .toString();
   }
@@ -6845,6 +7005,7 @@ class ChatSession extends DataClass implements Insertable<ChatSession> {
     authorNote,
     authorNoteDepth,
     vnPlayableCharacterId,
+    endingAutoSuggest,
   );
   @override
   bool operator ==(Object other) =>
@@ -6862,7 +7023,8 @@ class ChatSession extends DataClass implements Insertable<ChatSession> {
           other.archivedAt == this.archivedAt &&
           other.authorNote == this.authorNote &&
           other.authorNoteDepth == this.authorNoteDepth &&
-          other.vnPlayableCharacterId == this.vnPlayableCharacterId);
+          other.vnPlayableCharacterId == this.vnPlayableCharacterId &&
+          other.endingAutoSuggest == this.endingAutoSuggest);
 }
 
 class ChatSessionsCompanion extends UpdateCompanion<ChatSession> {
@@ -6879,6 +7041,7 @@ class ChatSessionsCompanion extends UpdateCompanion<ChatSession> {
   final Value<String> authorNote;
   final Value<int> authorNoteDepth;
   final Value<int?> vnPlayableCharacterId;
+  final Value<bool> endingAutoSuggest;
   const ChatSessionsCompanion({
     this.id = const Value.absent(),
     this.plotId = const Value.absent(),
@@ -6893,6 +7056,7 @@ class ChatSessionsCompanion extends UpdateCompanion<ChatSession> {
     this.authorNote = const Value.absent(),
     this.authorNoteDepth = const Value.absent(),
     this.vnPlayableCharacterId = const Value.absent(),
+    this.endingAutoSuggest = const Value.absent(),
   });
   ChatSessionsCompanion.insert({
     this.id = const Value.absent(),
@@ -6908,6 +7072,7 @@ class ChatSessionsCompanion extends UpdateCompanion<ChatSession> {
     this.authorNote = const Value.absent(),
     this.authorNoteDepth = const Value.absent(),
     this.vnPlayableCharacterId = const Value.absent(),
+    this.endingAutoSuggest = const Value.absent(),
   }) : plotId = Value(plotId);
   static Insertable<ChatSession> custom({
     Expression<int>? id,
@@ -6923,6 +7088,7 @@ class ChatSessionsCompanion extends UpdateCompanion<ChatSession> {
     Expression<String>? authorNote,
     Expression<int>? authorNoteDepth,
     Expression<int>? vnPlayableCharacterId,
+    Expression<bool>? endingAutoSuggest,
   }) {
     return RawValuesInsertable({
       if (id != null) 'id': id,
@@ -6941,6 +7107,7 @@ class ChatSessionsCompanion extends UpdateCompanion<ChatSession> {
       if (authorNoteDepth != null) 'author_note_depth': authorNoteDepth,
       if (vnPlayableCharacterId != null)
         'vn_playable_character_id': vnPlayableCharacterId,
+      if (endingAutoSuggest != null) 'ending_auto_suggest': endingAutoSuggest,
     });
   }
 
@@ -6958,6 +7125,7 @@ class ChatSessionsCompanion extends UpdateCompanion<ChatSession> {
     Value<String>? authorNote,
     Value<int>? authorNoteDepth,
     Value<int?>? vnPlayableCharacterId,
+    Value<bool>? endingAutoSuggest,
   }) {
     return ChatSessionsCompanion(
       id: id ?? this.id,
@@ -6976,6 +7144,7 @@ class ChatSessionsCompanion extends UpdateCompanion<ChatSession> {
       authorNoteDepth: authorNoteDepth ?? this.authorNoteDepth,
       vnPlayableCharacterId:
           vnPlayableCharacterId ?? this.vnPlayableCharacterId,
+      endingAutoSuggest: endingAutoSuggest ?? this.endingAutoSuggest,
     );
   }
 
@@ -7027,6 +7196,9 @@ class ChatSessionsCompanion extends UpdateCompanion<ChatSession> {
         vnPlayableCharacterId.value,
       );
     }
+    if (endingAutoSuggest.present) {
+      map['ending_auto_suggest'] = Variable<bool>(endingAutoSuggest.value);
+    }
     return map;
   }
 
@@ -7045,7 +7217,8 @@ class ChatSessionsCompanion extends UpdateCompanion<ChatSession> {
           ..write('archivedAt: $archivedAt, ')
           ..write('authorNote: $authorNote, ')
           ..write('authorNoteDepth: $authorNoteDepth, ')
-          ..write('vnPlayableCharacterId: $vnPlayableCharacterId')
+          ..write('vnPlayableCharacterId: $vnPlayableCharacterId, ')
+          ..write('endingAutoSuggest: $endingAutoSuggest')
           ..write(')'))
         .toString();
   }
@@ -14172,6 +14345,865 @@ class GameResultsCompanion extends UpdateCompanion<GameResult> {
   }
 }
 
+class $ChatPluginStatesTable extends ChatPluginStates
+    with TableInfo<$ChatPluginStatesTable, ChatPluginState> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $ChatPluginStatesTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<int> id = GeneratedColumn<int>(
+    'id',
+    aliasedName,
+    false,
+    hasAutoIncrement: true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'PRIMARY KEY AUTOINCREMENT',
+    ),
+  );
+  static const VerificationMeta _sessionIdMeta = const VerificationMeta(
+    'sessionId',
+  );
+  @override
+  late final GeneratedColumn<int> sessionId = GeneratedColumn<int>(
+    'session_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES chat_sessions (id) ON DELETE CASCADE',
+    ),
+  );
+  static const VerificationMeta _turnIdMeta = const VerificationMeta('turnId');
+  @override
+  late final GeneratedColumn<int> turnId = GeneratedColumn<int>(
+    'turn_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES chat_turns (id) ON DELETE CASCADE',
+    ),
+  );
+  static const VerificationMeta _versionIndexMeta = const VerificationMeta(
+    'versionIndex',
+  );
+  @override
+  late final GeneratedColumn<int> versionIndex = GeneratedColumn<int>(
+    'version_index',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
+  static const VerificationMeta _stateJsonMeta = const VerificationMeta(
+    'stateJson',
+  );
+  @override
+  late final GeneratedColumn<String> stateJson = GeneratedColumn<String>(
+    'state_json',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    sessionId,
+    turnId,
+    versionIndex,
+    stateJson,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'chat_plugin_states';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<ChatPluginState> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    }
+    if (data.containsKey('session_id')) {
+      context.handle(
+        _sessionIdMeta,
+        sessionId.isAcceptableOrUnknown(data['session_id']!, _sessionIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_sessionIdMeta);
+    }
+    if (data.containsKey('turn_id')) {
+      context.handle(
+        _turnIdMeta,
+        turnId.isAcceptableOrUnknown(data['turn_id']!, _turnIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_turnIdMeta);
+    }
+    if (data.containsKey('version_index')) {
+      context.handle(
+        _versionIndexMeta,
+        versionIndex.isAcceptableOrUnknown(
+          data['version_index']!,
+          _versionIndexMeta,
+        ),
+      );
+    }
+    if (data.containsKey('state_json')) {
+      context.handle(
+        _stateJsonMeta,
+        stateJson.isAcceptableOrUnknown(data['state_json']!, _stateJsonMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_stateJsonMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  ChatPluginState map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return ChatPluginState(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}id'],
+      )!,
+      sessionId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}session_id'],
+      )!,
+      turnId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}turn_id'],
+      )!,
+      versionIndex: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}version_index'],
+      )!,
+      stateJson: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}state_json'],
+      )!,
+    );
+  }
+
+  @override
+  $ChatPluginStatesTable createAlias(String alias) {
+    return $ChatPluginStatesTable(attachedDatabase, alias);
+  }
+}
+
+class ChatPluginState extends DataClass implements Insertable<ChatPluginState> {
+  final int id;
+  final int sessionId;
+  final int turnId;
+  final int versionIndex;
+  final String stateJson;
+  const ChatPluginState({
+    required this.id,
+    required this.sessionId,
+    required this.turnId,
+    required this.versionIndex,
+    required this.stateJson,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<int>(id);
+    map['session_id'] = Variable<int>(sessionId);
+    map['turn_id'] = Variable<int>(turnId);
+    map['version_index'] = Variable<int>(versionIndex);
+    map['state_json'] = Variable<String>(stateJson);
+    return map;
+  }
+
+  ChatPluginStatesCompanion toCompanion(bool nullToAbsent) {
+    return ChatPluginStatesCompanion(
+      id: Value(id),
+      sessionId: Value(sessionId),
+      turnId: Value(turnId),
+      versionIndex: Value(versionIndex),
+      stateJson: Value(stateJson),
+    );
+  }
+
+  factory ChatPluginState.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return ChatPluginState(
+      id: serializer.fromJson<int>(json['id']),
+      sessionId: serializer.fromJson<int>(json['sessionId']),
+      turnId: serializer.fromJson<int>(json['turnId']),
+      versionIndex: serializer.fromJson<int>(json['versionIndex']),
+      stateJson: serializer.fromJson<String>(json['stateJson']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<int>(id),
+      'sessionId': serializer.toJson<int>(sessionId),
+      'turnId': serializer.toJson<int>(turnId),
+      'versionIndex': serializer.toJson<int>(versionIndex),
+      'stateJson': serializer.toJson<String>(stateJson),
+    };
+  }
+
+  ChatPluginState copyWith({
+    int? id,
+    int? sessionId,
+    int? turnId,
+    int? versionIndex,
+    String? stateJson,
+  }) => ChatPluginState(
+    id: id ?? this.id,
+    sessionId: sessionId ?? this.sessionId,
+    turnId: turnId ?? this.turnId,
+    versionIndex: versionIndex ?? this.versionIndex,
+    stateJson: stateJson ?? this.stateJson,
+  );
+  ChatPluginState copyWithCompanion(ChatPluginStatesCompanion data) {
+    return ChatPluginState(
+      id: data.id.present ? data.id.value : this.id,
+      sessionId: data.sessionId.present ? data.sessionId.value : this.sessionId,
+      turnId: data.turnId.present ? data.turnId.value : this.turnId,
+      versionIndex: data.versionIndex.present
+          ? data.versionIndex.value
+          : this.versionIndex,
+      stateJson: data.stateJson.present ? data.stateJson.value : this.stateJson,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('ChatPluginState(')
+          ..write('id: $id, ')
+          ..write('sessionId: $sessionId, ')
+          ..write('turnId: $turnId, ')
+          ..write('versionIndex: $versionIndex, ')
+          ..write('stateJson: $stateJson')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode =>
+      Object.hash(id, sessionId, turnId, versionIndex, stateJson);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is ChatPluginState &&
+          other.id == this.id &&
+          other.sessionId == this.sessionId &&
+          other.turnId == this.turnId &&
+          other.versionIndex == this.versionIndex &&
+          other.stateJson == this.stateJson);
+}
+
+class ChatPluginStatesCompanion extends UpdateCompanion<ChatPluginState> {
+  final Value<int> id;
+  final Value<int> sessionId;
+  final Value<int> turnId;
+  final Value<int> versionIndex;
+  final Value<String> stateJson;
+  const ChatPluginStatesCompanion({
+    this.id = const Value.absent(),
+    this.sessionId = const Value.absent(),
+    this.turnId = const Value.absent(),
+    this.versionIndex = const Value.absent(),
+    this.stateJson = const Value.absent(),
+  });
+  ChatPluginStatesCompanion.insert({
+    this.id = const Value.absent(),
+    required int sessionId,
+    required int turnId,
+    this.versionIndex = const Value.absent(),
+    required String stateJson,
+  }) : sessionId = Value(sessionId),
+       turnId = Value(turnId),
+       stateJson = Value(stateJson);
+  static Insertable<ChatPluginState> custom({
+    Expression<int>? id,
+    Expression<int>? sessionId,
+    Expression<int>? turnId,
+    Expression<int>? versionIndex,
+    Expression<String>? stateJson,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (sessionId != null) 'session_id': sessionId,
+      if (turnId != null) 'turn_id': turnId,
+      if (versionIndex != null) 'version_index': versionIndex,
+      if (stateJson != null) 'state_json': stateJson,
+    });
+  }
+
+  ChatPluginStatesCompanion copyWith({
+    Value<int>? id,
+    Value<int>? sessionId,
+    Value<int>? turnId,
+    Value<int>? versionIndex,
+    Value<String>? stateJson,
+  }) {
+    return ChatPluginStatesCompanion(
+      id: id ?? this.id,
+      sessionId: sessionId ?? this.sessionId,
+      turnId: turnId ?? this.turnId,
+      versionIndex: versionIndex ?? this.versionIndex,
+      stateJson: stateJson ?? this.stateJson,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<int>(id.value);
+    }
+    if (sessionId.present) {
+      map['session_id'] = Variable<int>(sessionId.value);
+    }
+    if (turnId.present) {
+      map['turn_id'] = Variable<int>(turnId.value);
+    }
+    if (versionIndex.present) {
+      map['version_index'] = Variable<int>(versionIndex.value);
+    }
+    if (stateJson.present) {
+      map['state_json'] = Variable<String>(stateJson.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('ChatPluginStatesCompanion(')
+          ..write('id: $id, ')
+          ..write('sessionId: $sessionId, ')
+          ..write('turnId: $turnId, ')
+          ..write('versionIndex: $versionIndex, ')
+          ..write('stateJson: $stateJson')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $PlotEndingsTable extends PlotEndings
+    with TableInfo<$PlotEndingsTable, PlotEnding> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $PlotEndingsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<int> id = GeneratedColumn<int>(
+    'id',
+    aliasedName,
+    false,
+    hasAutoIncrement: true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'PRIMARY KEY AUTOINCREMENT',
+    ),
+  );
+  static const VerificationMeta _plotIdMeta = const VerificationMeta('plotId');
+  @override
+  late final GeneratedColumn<int> plotId = GeneratedColumn<int>(
+    'plot_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES plots (id) ON DELETE CASCADE',
+    ),
+  );
+  static const VerificationMeta _sessionIdMeta = const VerificationMeta(
+    'sessionId',
+  );
+  @override
+  late final GeneratedColumn<int> sessionId = GeneratedColumn<int>(
+    'session_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES chat_sessions (id) ON DELETE SET NULL',
+    ),
+  );
+  static const VerificationMeta _titleMeta = const VerificationMeta('title');
+  @override
+  late final GeneratedColumn<String> title = GeneratedColumn<String>(
+    'title',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _summaryMeta = const VerificationMeta(
+    'summary',
+  );
+  @override
+  late final GeneratedColumn<String> summary = GeneratedColumn<String>(
+    'summary',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(''),
+  );
+  static const VerificationMeta _epilogueMeta = const VerificationMeta(
+    'epilogue',
+  );
+  @override
+  late final GeneratedColumn<String> epilogue = GeneratedColumn<String>(
+    'epilogue',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(''),
+  );
+  static const VerificationMeta _toneMeta = const VerificationMeta('tone');
+  @override
+  late final GeneratedColumn<String> tone = GeneratedColumn<String>(
+    'tone',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant('neutral'),
+  );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta(
+    'createdAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> createdAt = GeneratedColumn<DateTime>(
+    'created_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+    defaultValue: currentDateAndTime,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    plotId,
+    sessionId,
+    title,
+    summary,
+    epilogue,
+    tone,
+    createdAt,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'plot_endings';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<PlotEnding> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    }
+    if (data.containsKey('plot_id')) {
+      context.handle(
+        _plotIdMeta,
+        plotId.isAcceptableOrUnknown(data['plot_id']!, _plotIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_plotIdMeta);
+    }
+    if (data.containsKey('session_id')) {
+      context.handle(
+        _sessionIdMeta,
+        sessionId.isAcceptableOrUnknown(data['session_id']!, _sessionIdMeta),
+      );
+    }
+    if (data.containsKey('title')) {
+      context.handle(
+        _titleMeta,
+        title.isAcceptableOrUnknown(data['title']!, _titleMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_titleMeta);
+    }
+    if (data.containsKey('summary')) {
+      context.handle(
+        _summaryMeta,
+        summary.isAcceptableOrUnknown(data['summary']!, _summaryMeta),
+      );
+    }
+    if (data.containsKey('epilogue')) {
+      context.handle(
+        _epilogueMeta,
+        epilogue.isAcceptableOrUnknown(data['epilogue']!, _epilogueMeta),
+      );
+    }
+    if (data.containsKey('tone')) {
+      context.handle(
+        _toneMeta,
+        tone.isAcceptableOrUnknown(data['tone']!, _toneMeta),
+      );
+    }
+    if (data.containsKey('created_at')) {
+      context.handle(
+        _createdAtMeta,
+        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  PlotEnding map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return PlotEnding(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}id'],
+      )!,
+      plotId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}plot_id'],
+      )!,
+      sessionId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}session_id'],
+      ),
+      title: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}title'],
+      )!,
+      summary: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}summary'],
+      )!,
+      epilogue: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}epilogue'],
+      )!,
+      tone: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}tone'],
+      )!,
+      createdAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}created_at'],
+      )!,
+    );
+  }
+
+  @override
+  $PlotEndingsTable createAlias(String alias) {
+    return $PlotEndingsTable(attachedDatabase, alias);
+  }
+}
+
+class PlotEnding extends DataClass implements Insertable<PlotEnding> {
+  final int id;
+  final int plotId;
+  final int? sessionId;
+  final String title;
+
+  /// 엔딩 카드에 보여주는 한두 문장짜리 요약.
+  final String summary;
+  final String epilogue;
+
+  /// 'happy' / 'bad' / 'neutral'. 엔딩 모음에서 제목 색을 다르게 보여준다.
+  final String tone;
+  final DateTime createdAt;
+  const PlotEnding({
+    required this.id,
+    required this.plotId,
+    this.sessionId,
+    required this.title,
+    required this.summary,
+    required this.epilogue,
+    required this.tone,
+    required this.createdAt,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<int>(id);
+    map['plot_id'] = Variable<int>(plotId);
+    if (!nullToAbsent || sessionId != null) {
+      map['session_id'] = Variable<int>(sessionId);
+    }
+    map['title'] = Variable<String>(title);
+    map['summary'] = Variable<String>(summary);
+    map['epilogue'] = Variable<String>(epilogue);
+    map['tone'] = Variable<String>(tone);
+    map['created_at'] = Variable<DateTime>(createdAt);
+    return map;
+  }
+
+  PlotEndingsCompanion toCompanion(bool nullToAbsent) {
+    return PlotEndingsCompanion(
+      id: Value(id),
+      plotId: Value(plotId),
+      sessionId: sessionId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(sessionId),
+      title: Value(title),
+      summary: Value(summary),
+      epilogue: Value(epilogue),
+      tone: Value(tone),
+      createdAt: Value(createdAt),
+    );
+  }
+
+  factory PlotEnding.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return PlotEnding(
+      id: serializer.fromJson<int>(json['id']),
+      plotId: serializer.fromJson<int>(json['plotId']),
+      sessionId: serializer.fromJson<int?>(json['sessionId']),
+      title: serializer.fromJson<String>(json['title']),
+      summary: serializer.fromJson<String>(json['summary']),
+      epilogue: serializer.fromJson<String>(json['epilogue']),
+      tone: serializer.fromJson<String>(json['tone']),
+      createdAt: serializer.fromJson<DateTime>(json['createdAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<int>(id),
+      'plotId': serializer.toJson<int>(plotId),
+      'sessionId': serializer.toJson<int?>(sessionId),
+      'title': serializer.toJson<String>(title),
+      'summary': serializer.toJson<String>(summary),
+      'epilogue': serializer.toJson<String>(epilogue),
+      'tone': serializer.toJson<String>(tone),
+      'createdAt': serializer.toJson<DateTime>(createdAt),
+    };
+  }
+
+  PlotEnding copyWith({
+    int? id,
+    int? plotId,
+    Value<int?> sessionId = const Value.absent(),
+    String? title,
+    String? summary,
+    String? epilogue,
+    String? tone,
+    DateTime? createdAt,
+  }) => PlotEnding(
+    id: id ?? this.id,
+    plotId: plotId ?? this.plotId,
+    sessionId: sessionId.present ? sessionId.value : this.sessionId,
+    title: title ?? this.title,
+    summary: summary ?? this.summary,
+    epilogue: epilogue ?? this.epilogue,
+    tone: tone ?? this.tone,
+    createdAt: createdAt ?? this.createdAt,
+  );
+  PlotEnding copyWithCompanion(PlotEndingsCompanion data) {
+    return PlotEnding(
+      id: data.id.present ? data.id.value : this.id,
+      plotId: data.plotId.present ? data.plotId.value : this.plotId,
+      sessionId: data.sessionId.present ? data.sessionId.value : this.sessionId,
+      title: data.title.present ? data.title.value : this.title,
+      summary: data.summary.present ? data.summary.value : this.summary,
+      epilogue: data.epilogue.present ? data.epilogue.value : this.epilogue,
+      tone: data.tone.present ? data.tone.value : this.tone,
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('PlotEnding(')
+          ..write('id: $id, ')
+          ..write('plotId: $plotId, ')
+          ..write('sessionId: $sessionId, ')
+          ..write('title: $title, ')
+          ..write('summary: $summary, ')
+          ..write('epilogue: $epilogue, ')
+          ..write('tone: $tone, ')
+          ..write('createdAt: $createdAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    plotId,
+    sessionId,
+    title,
+    summary,
+    epilogue,
+    tone,
+    createdAt,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is PlotEnding &&
+          other.id == this.id &&
+          other.plotId == this.plotId &&
+          other.sessionId == this.sessionId &&
+          other.title == this.title &&
+          other.summary == this.summary &&
+          other.epilogue == this.epilogue &&
+          other.tone == this.tone &&
+          other.createdAt == this.createdAt);
+}
+
+class PlotEndingsCompanion extends UpdateCompanion<PlotEnding> {
+  final Value<int> id;
+  final Value<int> plotId;
+  final Value<int?> sessionId;
+  final Value<String> title;
+  final Value<String> summary;
+  final Value<String> epilogue;
+  final Value<String> tone;
+  final Value<DateTime> createdAt;
+  const PlotEndingsCompanion({
+    this.id = const Value.absent(),
+    this.plotId = const Value.absent(),
+    this.sessionId = const Value.absent(),
+    this.title = const Value.absent(),
+    this.summary = const Value.absent(),
+    this.epilogue = const Value.absent(),
+    this.tone = const Value.absent(),
+    this.createdAt = const Value.absent(),
+  });
+  PlotEndingsCompanion.insert({
+    this.id = const Value.absent(),
+    required int plotId,
+    this.sessionId = const Value.absent(),
+    required String title,
+    this.summary = const Value.absent(),
+    this.epilogue = const Value.absent(),
+    this.tone = const Value.absent(),
+    this.createdAt = const Value.absent(),
+  }) : plotId = Value(plotId),
+       title = Value(title);
+  static Insertable<PlotEnding> custom({
+    Expression<int>? id,
+    Expression<int>? plotId,
+    Expression<int>? sessionId,
+    Expression<String>? title,
+    Expression<String>? summary,
+    Expression<String>? epilogue,
+    Expression<String>? tone,
+    Expression<DateTime>? createdAt,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (plotId != null) 'plot_id': plotId,
+      if (sessionId != null) 'session_id': sessionId,
+      if (title != null) 'title': title,
+      if (summary != null) 'summary': summary,
+      if (epilogue != null) 'epilogue': epilogue,
+      if (tone != null) 'tone': tone,
+      if (createdAt != null) 'created_at': createdAt,
+    });
+  }
+
+  PlotEndingsCompanion copyWith({
+    Value<int>? id,
+    Value<int>? plotId,
+    Value<int?>? sessionId,
+    Value<String>? title,
+    Value<String>? summary,
+    Value<String>? epilogue,
+    Value<String>? tone,
+    Value<DateTime>? createdAt,
+  }) {
+    return PlotEndingsCompanion(
+      id: id ?? this.id,
+      plotId: plotId ?? this.plotId,
+      sessionId: sessionId ?? this.sessionId,
+      title: title ?? this.title,
+      summary: summary ?? this.summary,
+      epilogue: epilogue ?? this.epilogue,
+      tone: tone ?? this.tone,
+      createdAt: createdAt ?? this.createdAt,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<int>(id.value);
+    }
+    if (plotId.present) {
+      map['plot_id'] = Variable<int>(plotId.value);
+    }
+    if (sessionId.present) {
+      map['session_id'] = Variable<int>(sessionId.value);
+    }
+    if (title.present) {
+      map['title'] = Variable<String>(title.value);
+    }
+    if (summary.present) {
+      map['summary'] = Variable<String>(summary.value);
+    }
+    if (epilogue.present) {
+      map['epilogue'] = Variable<String>(epilogue.value);
+    }
+    if (tone.present) {
+      map['tone'] = Variable<String>(tone.value);
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<DateTime>(createdAt.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('PlotEndingsCompanion(')
+          ..write('id: $id, ')
+          ..write('plotId: $plotId, ')
+          ..write('sessionId: $sessionId, ')
+          ..write('title: $title, ')
+          ..write('summary: $summary, ')
+          ..write('epilogue: $epilogue, ')
+          ..write('tone: $tone, ')
+          ..write('createdAt: $createdAt')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$AppDatabase extends GeneratedDatabase {
   _$AppDatabase(QueryExecutor e) : super(e);
   $AppDatabaseManager get managers => $AppDatabaseManager(this);
@@ -14207,6 +15239,10 @@ abstract class _$AppDatabase extends GeneratedDatabase {
       $VnCharacterExpressionsTable(this);
   late final $VnChoicesTable vnChoices = $VnChoicesTable(this);
   late final $GameResultsTable gameResults = $GameResultsTable(this);
+  late final $ChatPluginStatesTable chatPluginStates = $ChatPluginStatesTable(
+    this,
+  );
+  late final $PlotEndingsTable plotEndings = $PlotEndingsTable(this);
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
       allSchemaEntities.whereType<TableInfo<Table, Object?>>();
@@ -14236,6 +15272,8 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     vnCharacterExpressions,
     vnChoices,
     gameResults,
+    chatPluginStates,
+    plotEndings,
   ];
   @override
   StreamQueryUpdateRules get streamUpdateRules => const StreamQueryUpdateRules([
@@ -14474,6 +15512,34 @@ abstract class _$AppDatabase extends GeneratedDatabase {
       ),
       result: [TableUpdate('game_results', kind: UpdateKind.update)],
     ),
+    WritePropagation(
+      on: TableUpdateQuery.onTableName(
+        'chat_sessions',
+        limitUpdateKind: UpdateKind.delete,
+      ),
+      result: [TableUpdate('chat_plugin_states', kind: UpdateKind.delete)],
+    ),
+    WritePropagation(
+      on: TableUpdateQuery.onTableName(
+        'chat_turns',
+        limitUpdateKind: UpdateKind.delete,
+      ),
+      result: [TableUpdate('chat_plugin_states', kind: UpdateKind.delete)],
+    ),
+    WritePropagation(
+      on: TableUpdateQuery.onTableName(
+        'plots',
+        limitUpdateKind: UpdateKind.delete,
+      ),
+      result: [TableUpdate('plot_endings', kind: UpdateKind.delete)],
+    ),
+    WritePropagation(
+      on: TableUpdateQuery.onTableName(
+        'chat_sessions',
+        limitUpdateKind: UpdateKind.delete,
+      ),
+      result: [TableUpdate('plot_endings', kind: UpdateKind.update)],
+    ),
   ]);
 }
 
@@ -14497,6 +15563,7 @@ typedef $$PlotsTableCreateCompanionBuilder =
       Value<String> depthPrompt,
       Value<int> depthPromptDepth,
       Value<String> depthPromptRole,
+      Value<String> pluginSettings,
     });
 typedef $$PlotsTableUpdateCompanionBuilder =
     PlotsCompanion Function({
@@ -14518,6 +15585,7 @@ typedef $$PlotsTableUpdateCompanionBuilder =
       Value<String> depthPrompt,
       Value<int> depthPromptDepth,
       Value<String> depthPromptRole,
+      Value<String> pluginSettings,
     });
 
 final class $$PlotsTableReferences
@@ -14677,6 +15745,24 @@ final class $$PlotsTableReferences
       manager.$state.copyWith(prefetchedData: cache),
     );
   }
+
+  static MultiTypedResultKey<$PlotEndingsTable, List<PlotEnding>>
+  _plotEndingsRefsTable(_$AppDatabase db) => MultiTypedResultKey.fromTable(
+    db.plotEndings,
+    aliasName: 'plots__id__plot_endings__plot_id',
+  );
+
+  $$PlotEndingsTableProcessedTableManager get plotEndingsRefs {
+    final manager = $$PlotEndingsTableTableManager(
+      $_db,
+      $_db.plotEndings,
+    ).filter((f) => f.plotId.id.sqlEquals($_itemColumn<int>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(_plotEndingsRefsTable($_db));
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
 }
 
 class $$PlotsTableFilterComposer extends Composer<_$AppDatabase, $PlotsTable> {
@@ -14777,6 +15863,11 @@ class $$PlotsTableFilterComposer extends Composer<_$AppDatabase, $PlotsTable> {
 
   ColumnFilters<String> get depthPromptRole => $composableBuilder(
     column: $table.depthPromptRole,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get pluginSettings => $composableBuilder(
+    column: $table.pluginSettings,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -14981,6 +16072,31 @@ class $$PlotsTableFilterComposer extends Composer<_$AppDatabase, $PlotsTable> {
     );
     return f(composer);
   }
+
+  Expression<bool> plotEndingsRefs(
+    Expression<bool> Function($$PlotEndingsTableFilterComposer f) f,
+  ) {
+    final $$PlotEndingsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.plotEndings,
+      getReferencedColumn: (t) => t.plotId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$PlotEndingsTableFilterComposer(
+            $db: $db,
+            $table: $db.plotEndings,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
 }
 
 class $$PlotsTableOrderingComposer
@@ -15081,6 +16197,11 @@ class $$PlotsTableOrderingComposer
     column: $table.depthPromptRole,
     builder: (column) => ColumnOrderings(column),
   );
+
+  ColumnOrderings<String> get pluginSettings => $composableBuilder(
+    column: $table.pluginSettings,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $$PlotsTableAnnotationComposer
@@ -15169,6 +16290,11 @@ class $$PlotsTableAnnotationComposer
 
   GeneratedColumn<String> get depthPromptRole => $composableBuilder(
     column: $table.depthPromptRole,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get pluginSettings => $composableBuilder(
+    column: $table.pluginSettings,
     builder: (column) => column,
   );
 
@@ -15374,6 +16500,31 @@ class $$PlotsTableAnnotationComposer
         );
     return f(composer);
   }
+
+  Expression<T> plotEndingsRefs<T extends Object>(
+    Expression<T> Function($$PlotEndingsTableAnnotationComposer a) f,
+  ) {
+    final $$PlotEndingsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.plotEndings,
+      getReferencedColumn: (t) => t.plotId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$PlotEndingsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.plotEndings,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
 }
 
 class $$PlotsTableTableManager
@@ -15398,6 +16549,7 @@ class $$PlotsTableTableManager
             bool chatSessionsRefs,
             bool talkSessionsRefs,
             bool lorebookPlotLinksRefs,
+            bool plotEndingsRefs,
           })
         > {
   $$PlotsTableTableManager(_$AppDatabase db, $PlotsTable table)
@@ -15431,6 +16583,7 @@ class $$PlotsTableTableManager
                 Value<String> depthPrompt = const Value.absent(),
                 Value<int> depthPromptDepth = const Value.absent(),
                 Value<String> depthPromptRole = const Value.absent(),
+                Value<String> pluginSettings = const Value.absent(),
               }) => PlotsCompanion(
                 id: id,
                 title: title,
@@ -15450,6 +16603,7 @@ class $$PlotsTableTableManager
                 depthPrompt: depthPrompt,
                 depthPromptDepth: depthPromptDepth,
                 depthPromptRole: depthPromptRole,
+                pluginSettings: pluginSettings,
               ),
           createCompanionCallback:
               ({
@@ -15471,6 +16625,7 @@ class $$PlotsTableTableManager
                 Value<String> depthPrompt = const Value.absent(),
                 Value<int> depthPromptDepth = const Value.absent(),
                 Value<String> depthPromptRole = const Value.absent(),
+                Value<String> pluginSettings = const Value.absent(),
               }) => PlotsCompanion.insert(
                 id: id,
                 title: title,
@@ -15490,6 +16645,7 @@ class $$PlotsTableTableManager
                 depthPrompt: depthPrompt,
                 depthPromptDepth: depthPromptDepth,
                 depthPromptRole: depthPromptRole,
+                pluginSettings: pluginSettings,
               ),
           withReferenceMapper: (p0) => p0
               .map(
@@ -15509,6 +16665,7 @@ class $$PlotsTableTableManager
                 chatSessionsRefs = false,
                 talkSessionsRefs = false,
                 lorebookPlotLinksRefs = false,
+                plotEndingsRefs = false,
               }) {
                 return PrefetchHooks(
                   db: db,
@@ -15522,6 +16679,7 @@ class $$PlotsTableTableManager
                     if (chatSessionsRefs) db.chatSessions,
                     if (talkSessionsRefs) db.talkSessions,
                     if (lorebookPlotLinksRefs) db.lorebookPlotLinks,
+                    if (plotEndingsRefs) db.plotEndings,
                   ],
                   addJoins: null,
                   getPrefetchedDataCallback: (items) async {
@@ -15690,6 +16848,27 @@ class $$PlotsTableTableManager
                               ),
                           typedResults: items,
                         ),
+                      if (plotEndingsRefs)
+                        await $_getPrefetchedData<
+                          Plot,
+                          $PlotsTable,
+                          PlotEnding
+                        >(
+                          currentTable: table,
+                          referencedTable: $$PlotsTableReferences
+                              ._plotEndingsRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$PlotsTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).plotEndingsRefs,
+                          referencedItemsForCurrentItem:
+                              (item, referencedItems) => referencedItems.where(
+                                (e) => e.plotId == item.id,
+                              ),
+                          typedResults: items,
+                        ),
                     ];
                   },
                 );
@@ -15719,6 +16898,7 @@ typedef $$PlotsTableProcessedTableManager =
         bool chatSessionsRefs,
         bool talkSessionsRefs,
         bool lorebookPlotLinksRefs,
+        bool plotEndingsRefs,
       })
     >;
 typedef $$CharactersTableCreateCompanionBuilder =
@@ -16760,6 +17940,7 @@ typedef $$IntroVersionsTableCreateCompanionBuilder =
       required int plotId,
       Value<int> sortOrder,
       Value<DateTime> createdAt,
+      Value<String> pluginInitialState,
     });
 typedef $$IntroVersionsTableUpdateCompanionBuilder =
     IntroVersionsCompanion Function({
@@ -16767,6 +17948,7 @@ typedef $$IntroVersionsTableUpdateCompanionBuilder =
       Value<int> plotId,
       Value<int> sortOrder,
       Value<DateTime> createdAt,
+      Value<String> pluginInitialState,
     });
 
 final class $$IntroVersionsTableReferences
@@ -16852,6 +18034,11 @@ class $$IntroVersionsTableFilterComposer
 
   ColumnFilters<DateTime> get createdAt => $composableBuilder(
     column: $table.createdAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get pluginInitialState => $composableBuilder(
+    column: $table.pluginInitialState,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -16953,6 +18140,11 @@ class $$IntroVersionsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<String> get pluginInitialState => $composableBuilder(
+    column: $table.pluginInitialState,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   $$PlotsTableOrderingComposer get plotId {
     final $$PlotsTableOrderingComposer composer = $composerBuilder(
       composer: this,
@@ -16994,6 +18186,11 @@ class $$IntroVersionsTableAnnotationComposer
 
   GeneratedColumn<DateTime> get createdAt =>
       $composableBuilder(column: $table.createdAt, builder: (column) => column);
+
+  GeneratedColumn<String> get pluginInitialState => $composableBuilder(
+    column: $table.pluginInitialState,
+    builder: (column) => column,
+  );
 
   $$PlotsTableAnnotationComposer get plotId {
     final $$PlotsTableAnnotationComposer composer = $composerBuilder(
@@ -17105,11 +18302,13 @@ class $$IntroVersionsTableTableManager
                 Value<int> plotId = const Value.absent(),
                 Value<int> sortOrder = const Value.absent(),
                 Value<DateTime> createdAt = const Value.absent(),
+                Value<String> pluginInitialState = const Value.absent(),
               }) => IntroVersionsCompanion(
                 id: id,
                 plotId: plotId,
                 sortOrder: sortOrder,
                 createdAt: createdAt,
+                pluginInitialState: pluginInitialState,
               ),
           createCompanionCallback:
               ({
@@ -17117,11 +18316,13 @@ class $$IntroVersionsTableTableManager
                 required int plotId,
                 Value<int> sortOrder = const Value.absent(),
                 Value<DateTime> createdAt = const Value.absent(),
+                Value<String> pluginInitialState = const Value.absent(),
               }) => IntroVersionsCompanion.insert(
                 id: id,
                 plotId: plotId,
                 sortOrder: sortOrder,
                 createdAt: createdAt,
+                pluginInitialState: pluginInitialState,
               ),
           withReferenceMapper: (p0) => p0
               .map(
@@ -20688,6 +21889,7 @@ typedef $$ChatSessionsTableCreateCompanionBuilder =
       Value<String> authorNote,
       Value<int> authorNoteDepth,
       Value<int?> vnPlayableCharacterId,
+      Value<bool> endingAutoSuggest,
     });
 typedef $$ChatSessionsTableUpdateCompanionBuilder =
     ChatSessionsCompanion Function({
@@ -20704,6 +21906,7 @@ typedef $$ChatSessionsTableUpdateCompanionBuilder =
       Value<String> authorNote,
       Value<int> authorNoteDepth,
       Value<int?> vnPlayableCharacterId,
+      Value<bool> endingAutoSuggest,
     });
 
 final class $$ChatSessionsTableReferences
@@ -20865,6 +22068,44 @@ final class $$ChatSessionsTableReferences
       manager.$state.copyWith(prefetchedData: cache),
     );
   }
+
+  static MultiTypedResultKey<$ChatPluginStatesTable, List<ChatPluginState>>
+  _chatPluginStatesRefsTable(_$AppDatabase db) => MultiTypedResultKey.fromTable(
+    db.chatPluginStates,
+    aliasName: 'chat_sessions__id__chat_plugin_states__session_id',
+  );
+
+  $$ChatPluginStatesTableProcessedTableManager get chatPluginStatesRefs {
+    final manager = $$ChatPluginStatesTableTableManager(
+      $_db,
+      $_db.chatPluginStates,
+    ).filter((f) => f.sessionId.id.sqlEquals($_itemColumn<int>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(
+      _chatPluginStatesRefsTable($_db),
+    );
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
+
+  static MultiTypedResultKey<$PlotEndingsTable, List<PlotEnding>>
+  _plotEndingsRefsTable(_$AppDatabase db) => MultiTypedResultKey.fromTable(
+    db.plotEndings,
+    aliasName: 'chat_sessions__id__plot_endings__session_id',
+  );
+
+  $$PlotEndingsTableProcessedTableManager get plotEndingsRefs {
+    final manager = $$PlotEndingsTableTableManager(
+      $_db,
+      $_db.plotEndings,
+    ).filter((f) => f.sessionId.id.sqlEquals($_itemColumn<int>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(_plotEndingsRefsTable($_db));
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
 }
 
 class $$ChatSessionsTableFilterComposer
@@ -20913,6 +22154,11 @@ class $$ChatSessionsTableFilterComposer
 
   ColumnFilters<int> get authorNoteDepth => $composableBuilder(
     column: $table.authorNoteDepth,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get endingAutoSuggest => $composableBuilder(
+    column: $table.endingAutoSuggest,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -21106,6 +22352,56 @@ class $$ChatSessionsTableFilterComposer
     );
     return f(composer);
   }
+
+  Expression<bool> chatPluginStatesRefs(
+    Expression<bool> Function($$ChatPluginStatesTableFilterComposer f) f,
+  ) {
+    final $$ChatPluginStatesTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.chatPluginStates,
+      getReferencedColumn: (t) => t.sessionId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$ChatPluginStatesTableFilterComposer(
+            $db: $db,
+            $table: $db.chatPluginStates,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<bool> plotEndingsRefs(
+    Expression<bool> Function($$PlotEndingsTableFilterComposer f) f,
+  ) {
+    final $$PlotEndingsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.plotEndings,
+      getReferencedColumn: (t) => t.sessionId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$PlotEndingsTableFilterComposer(
+            $db: $db,
+            $table: $db.plotEndings,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
 }
 
 class $$ChatSessionsTableOrderingComposer
@@ -21154,6 +22450,11 @@ class $$ChatSessionsTableOrderingComposer
 
   ColumnOrderings<int> get authorNoteDepth => $composableBuilder(
     column: $table.authorNoteDepth,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get endingAutoSuggest => $composableBuilder(
+    column: $table.endingAutoSuggest,
     builder: (column) => ColumnOrderings(column),
   );
 
@@ -21312,6 +22613,11 @@ class $$ChatSessionsTableAnnotationComposer
 
   GeneratedColumn<int> get authorNoteDepth => $composableBuilder(
     column: $table.authorNoteDepth,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<bool> get endingAutoSuggest => $composableBuilder(
+    column: $table.endingAutoSuggest,
     builder: (column) => column,
   );
 
@@ -21508,6 +22814,56 @@ class $$ChatSessionsTableAnnotationComposer
         );
     return f(composer);
   }
+
+  Expression<T> chatPluginStatesRefs<T extends Object>(
+    Expression<T> Function($$ChatPluginStatesTableAnnotationComposer a) f,
+  ) {
+    final $$ChatPluginStatesTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.chatPluginStates,
+      getReferencedColumn: (t) => t.sessionId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$ChatPluginStatesTableAnnotationComposer(
+            $db: $db,
+            $table: $db.chatPluginStates,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<T> plotEndingsRefs<T extends Object>(
+    Expression<T> Function($$PlotEndingsTableAnnotationComposer a) f,
+  ) {
+    final $$PlotEndingsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.plotEndings,
+      getReferencedColumn: (t) => t.sessionId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$PlotEndingsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.plotEndings,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
 }
 
 class $$ChatSessionsTableTableManager
@@ -21532,6 +22888,8 @@ class $$ChatSessionsTableTableManager
             bool chatTurnsRefs,
             bool chatMessagesRefs,
             bool chatMemorySummariesRefs,
+            bool chatPluginStatesRefs,
+            bool plotEndingsRefs,
           })
         > {
   $$ChatSessionsTableTableManager(_$AppDatabase db, $ChatSessionsTable table)
@@ -21560,6 +22918,7 @@ class $$ChatSessionsTableTableManager
                 Value<String> authorNote = const Value.absent(),
                 Value<int> authorNoteDepth = const Value.absent(),
                 Value<int?> vnPlayableCharacterId = const Value.absent(),
+                Value<bool> endingAutoSuggest = const Value.absent(),
               }) => ChatSessionsCompanion(
                 id: id,
                 plotId: plotId,
@@ -21574,6 +22933,7 @@ class $$ChatSessionsTableTableManager
                 authorNote: authorNote,
                 authorNoteDepth: authorNoteDepth,
                 vnPlayableCharacterId: vnPlayableCharacterId,
+                endingAutoSuggest: endingAutoSuggest,
               ),
           createCompanionCallback:
               ({
@@ -21590,6 +22950,7 @@ class $$ChatSessionsTableTableManager
                 Value<String> authorNote = const Value.absent(),
                 Value<int> authorNoteDepth = const Value.absent(),
                 Value<int?> vnPlayableCharacterId = const Value.absent(),
+                Value<bool> endingAutoSuggest = const Value.absent(),
               }) => ChatSessionsCompanion.insert(
                 id: id,
                 plotId: plotId,
@@ -21604,6 +22965,7 @@ class $$ChatSessionsTableTableManager
                 authorNote: authorNote,
                 authorNoteDepth: authorNoteDepth,
                 vnPlayableCharacterId: vnPlayableCharacterId,
+                endingAutoSuggest: endingAutoSuggest,
               ),
           withReferenceMapper: (p0) => p0
               .map(
@@ -21623,6 +22985,8 @@ class $$ChatSessionsTableTableManager
                 chatTurnsRefs = false,
                 chatMessagesRefs = false,
                 chatMemorySummariesRefs = false,
+                chatPluginStatesRefs = false,
+                plotEndingsRefs = false,
               }) {
                 return PrefetchHooks(
                   db: db,
@@ -21630,6 +22994,8 @@ class $$ChatSessionsTableTableManager
                     if (chatTurnsRefs) db.chatTurns,
                     if (chatMessagesRefs) db.chatMessages,
                     if (chatMemorySummariesRefs) db.chatMemorySummaries,
+                    if (chatPluginStatesRefs) db.chatPluginStates,
+                    if (plotEndingsRefs) db.plotEndings,
                   ],
                   addJoins:
                       <
@@ -21793,6 +23159,48 @@ class $$ChatSessionsTableTableManager
                               ),
                           typedResults: items,
                         ),
+                      if (chatPluginStatesRefs)
+                        await $_getPrefetchedData<
+                          ChatSession,
+                          $ChatSessionsTable,
+                          ChatPluginState
+                        >(
+                          currentTable: table,
+                          referencedTable: $$ChatSessionsTableReferences
+                              ._chatPluginStatesRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$ChatSessionsTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).chatPluginStatesRefs,
+                          referencedItemsForCurrentItem:
+                              (item, referencedItems) => referencedItems.where(
+                                (e) => e.sessionId == item.id,
+                              ),
+                          typedResults: items,
+                        ),
+                      if (plotEndingsRefs)
+                        await $_getPrefetchedData<
+                          ChatSession,
+                          $ChatSessionsTable,
+                          PlotEnding
+                        >(
+                          currentTable: table,
+                          referencedTable: $$ChatSessionsTableReferences
+                              ._plotEndingsRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$ChatSessionsTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).plotEndingsRefs,
+                          referencedItemsForCurrentItem:
+                              (item, referencedItems) => referencedItems.where(
+                                (e) => e.sessionId == item.id,
+                              ),
+                          typedResults: items,
+                        ),
                     ];
                   },
                 );
@@ -21822,6 +23230,8 @@ typedef $$ChatSessionsTableProcessedTableManager =
         bool chatTurnsRefs,
         bool chatMessagesRefs,
         bool chatMemorySummariesRefs,
+        bool chatPluginStatesRefs,
+        bool plotEndingsRefs,
       })
     >;
 typedef $$ChatTurnsTableCreateCompanionBuilder =
@@ -21873,6 +23283,26 @@ final class $$ChatTurnsTableReferences
     ).filter((f) => f.turnId.id.sqlEquals($_itemColumn<int>('id')!));
 
     final cache = $_typedResult.readTableOrNull(_chatMessagesRefsTable($_db));
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
+
+  static MultiTypedResultKey<$ChatPluginStatesTable, List<ChatPluginState>>
+  _chatPluginStatesRefsTable(_$AppDatabase db) => MultiTypedResultKey.fromTable(
+    db.chatPluginStates,
+    aliasName: 'chat_turns__id__chat_plugin_states__turn_id',
+  );
+
+  $$ChatPluginStatesTableProcessedTableManager get chatPluginStatesRefs {
+    final manager = $$ChatPluginStatesTableTableManager(
+      $_db,
+      $_db.chatPluginStates,
+    ).filter((f) => f.turnId.id.sqlEquals($_itemColumn<int>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(
+      _chatPluginStatesRefsTable($_db),
+    );
     return ProcessedTableManager(
       manager.$state.copyWith(prefetchedData: cache),
     );
@@ -21942,6 +23372,31 @@ class $$ChatTurnsTableFilterComposer
           }) => $$ChatMessagesTableFilterComposer(
             $db: $db,
             $table: $db.chatMessages,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<bool> chatPluginStatesRefs(
+    Expression<bool> Function($$ChatPluginStatesTableFilterComposer f) f,
+  ) {
+    final $$ChatPluginStatesTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.chatPluginStates,
+      getReferencedColumn: (t) => t.turnId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$ChatPluginStatesTableFilterComposer(
+            $db: $db,
+            $table: $db.chatPluginStates,
             $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
             joinBuilder: joinBuilder,
             $removeJoinBuilderFromRootComposer:
@@ -22067,6 +23522,31 @@ class $$ChatTurnsTableAnnotationComposer
     );
     return f(composer);
   }
+
+  Expression<T> chatPluginStatesRefs<T extends Object>(
+    Expression<T> Function($$ChatPluginStatesTableAnnotationComposer a) f,
+  ) {
+    final $$ChatPluginStatesTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.chatPluginStates,
+      getReferencedColumn: (t) => t.turnId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$ChatPluginStatesTableAnnotationComposer(
+            $db: $db,
+            $table: $db.chatPluginStates,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
 }
 
 class $$ChatTurnsTableTableManager
@@ -22082,7 +23562,11 @@ class $$ChatTurnsTableTableManager
           $$ChatTurnsTableUpdateCompanionBuilder,
           (ChatTurn, $$ChatTurnsTableReferences),
           ChatTurn,
-          PrefetchHooks Function({bool sessionId, bool chatMessagesRefs})
+          PrefetchHooks Function({
+            bool sessionId,
+            bool chatMessagesRefs,
+            bool chatPluginStatesRefs,
+          })
         > {
   $$ChatTurnsTableTableManager(_$AppDatabase db, $ChatTurnsTable table)
     : super(
@@ -22128,11 +23612,16 @@ class $$ChatTurnsTableTableManager
               )
               .toList(),
           prefetchHooksCallback:
-              ({sessionId = false, chatMessagesRefs = false}) {
+              ({
+                sessionId = false,
+                chatMessagesRefs = false,
+                chatPluginStatesRefs = false,
+              }) {
                 return PrefetchHooks(
                   db: db,
                   explicitlyWatchedTables: [
                     if (chatMessagesRefs) db.chatMessages,
+                    if (chatPluginStatesRefs) db.chatPluginStates,
                   ],
                   addJoins:
                       <
@@ -22189,6 +23678,27 @@ class $$ChatTurnsTableTableManager
                               ),
                           typedResults: items,
                         ),
+                      if (chatPluginStatesRefs)
+                        await $_getPrefetchedData<
+                          ChatTurn,
+                          $ChatTurnsTable,
+                          ChatPluginState
+                        >(
+                          currentTable: table,
+                          referencedTable: $$ChatTurnsTableReferences
+                              ._chatPluginStatesRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$ChatTurnsTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).chatPluginStatesRefs,
+                          referencedItemsForCurrentItem:
+                              (item, referencedItems) => referencedItems.where(
+                                (e) => e.turnId == item.id,
+                              ),
+                          typedResults: items,
+                        ),
                     ];
                   },
                 );
@@ -22209,7 +23719,11 @@ typedef $$ChatTurnsTableProcessedTableManager =
       $$ChatTurnsTableUpdateCompanionBuilder,
       (ChatTurn, $$ChatTurnsTableReferences),
       ChatTurn,
-      PrefetchHooks Function({bool sessionId, bool chatMessagesRefs})
+      PrefetchHooks Function({
+        bool sessionId,
+        bool chatMessagesRefs,
+        bool chatPluginStatesRefs,
+      })
     >;
 typedef $$ChatMessagesTableCreateCompanionBuilder =
     ChatMessagesCompanion Function({
@@ -28167,6 +29681,870 @@ typedef $$GameResultsTableProcessedTableManager =
       GameResult,
       PrefetchHooks Function({bool opponentCharacterId})
     >;
+typedef $$ChatPluginStatesTableCreateCompanionBuilder =
+    ChatPluginStatesCompanion Function({
+      Value<int> id,
+      required int sessionId,
+      required int turnId,
+      Value<int> versionIndex,
+      required String stateJson,
+    });
+typedef $$ChatPluginStatesTableUpdateCompanionBuilder =
+    ChatPluginStatesCompanion Function({
+      Value<int> id,
+      Value<int> sessionId,
+      Value<int> turnId,
+      Value<int> versionIndex,
+      Value<String> stateJson,
+    });
+
+final class $$ChatPluginStatesTableReferences
+    extends
+        BaseReferences<_$AppDatabase, $ChatPluginStatesTable, ChatPluginState> {
+  $$ChatPluginStatesTableReferences(
+    super.$_db,
+    super.$_table,
+    super.$_typedResult,
+  );
+
+  static $ChatSessionsTable _sessionIdTable(_$AppDatabase db) => db.chatSessions
+      .createAlias('chat_plugin_states__session_id__chat_sessions__id');
+
+  $$ChatSessionsTableProcessedTableManager get sessionId {
+    final $_column = $_itemColumn<int>('session_id')!;
+
+    final manager = $$ChatSessionsTableTableManager(
+      $_db,
+      $_db.chatSessions,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_sessionIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+
+  static $ChatTurnsTable _turnIdTable(_$AppDatabase db) =>
+      db.chatTurns.createAlias('chat_plugin_states__turn_id__chat_turns__id');
+
+  $$ChatTurnsTableProcessedTableManager get turnId {
+    final $_column = $_itemColumn<int>('turn_id')!;
+
+    final manager = $$ChatTurnsTableTableManager(
+      $_db,
+      $_db.chatTurns,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_turnIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+}
+
+class $$ChatPluginStatesTableFilterComposer
+    extends Composer<_$AppDatabase, $ChatPluginStatesTable> {
+  $$ChatPluginStatesTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get versionIndex => $composableBuilder(
+    column: $table.versionIndex,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get stateJson => $composableBuilder(
+    column: $table.stateJson,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  $$ChatSessionsTableFilterComposer get sessionId {
+    final $$ChatSessionsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.sessionId,
+      referencedTable: $db.chatSessions,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$ChatSessionsTableFilterComposer(
+            $db: $db,
+            $table: $db.chatSessions,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$ChatTurnsTableFilterComposer get turnId {
+    final $$ChatTurnsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.turnId,
+      referencedTable: $db.chatTurns,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$ChatTurnsTableFilterComposer(
+            $db: $db,
+            $table: $db.chatTurns,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$ChatPluginStatesTableOrderingComposer
+    extends Composer<_$AppDatabase, $ChatPluginStatesTable> {
+  $$ChatPluginStatesTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get versionIndex => $composableBuilder(
+    column: $table.versionIndex,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get stateJson => $composableBuilder(
+    column: $table.stateJson,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  $$ChatSessionsTableOrderingComposer get sessionId {
+    final $$ChatSessionsTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.sessionId,
+      referencedTable: $db.chatSessions,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$ChatSessionsTableOrderingComposer(
+            $db: $db,
+            $table: $db.chatSessions,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$ChatTurnsTableOrderingComposer get turnId {
+    final $$ChatTurnsTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.turnId,
+      referencedTable: $db.chatTurns,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$ChatTurnsTableOrderingComposer(
+            $db: $db,
+            $table: $db.chatTurns,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$ChatPluginStatesTableAnnotationComposer
+    extends Composer<_$AppDatabase, $ChatPluginStatesTable> {
+  $$ChatPluginStatesTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<int> get versionIndex => $composableBuilder(
+    column: $table.versionIndex,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get stateJson =>
+      $composableBuilder(column: $table.stateJson, builder: (column) => column);
+
+  $$ChatSessionsTableAnnotationComposer get sessionId {
+    final $$ChatSessionsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.sessionId,
+      referencedTable: $db.chatSessions,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$ChatSessionsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.chatSessions,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$ChatTurnsTableAnnotationComposer get turnId {
+    final $$ChatTurnsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.turnId,
+      referencedTable: $db.chatTurns,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$ChatTurnsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.chatTurns,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$ChatPluginStatesTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $ChatPluginStatesTable,
+          ChatPluginState,
+          $$ChatPluginStatesTableFilterComposer,
+          $$ChatPluginStatesTableOrderingComposer,
+          $$ChatPluginStatesTableAnnotationComposer,
+          $$ChatPluginStatesTableCreateCompanionBuilder,
+          $$ChatPluginStatesTableUpdateCompanionBuilder,
+          (ChatPluginState, $$ChatPluginStatesTableReferences),
+          ChatPluginState,
+          PrefetchHooks Function({bool sessionId, bool turnId})
+        > {
+  $$ChatPluginStatesTableTableManager(
+    _$AppDatabase db,
+    $ChatPluginStatesTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$ChatPluginStatesTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$ChatPluginStatesTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$ChatPluginStatesTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                Value<int> sessionId = const Value.absent(),
+                Value<int> turnId = const Value.absent(),
+                Value<int> versionIndex = const Value.absent(),
+                Value<String> stateJson = const Value.absent(),
+              }) => ChatPluginStatesCompanion(
+                id: id,
+                sessionId: sessionId,
+                turnId: turnId,
+                versionIndex: versionIndex,
+                stateJson: stateJson,
+              ),
+          createCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                required int sessionId,
+                required int turnId,
+                Value<int> versionIndex = const Value.absent(),
+                required String stateJson,
+              }) => ChatPluginStatesCompanion.insert(
+                id: id,
+                sessionId: sessionId,
+                turnId: turnId,
+                versionIndex: versionIndex,
+                stateJson: stateJson,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$ChatPluginStatesTable, ChatPluginState>(table),
+                  $$ChatPluginStatesTableReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: ({sessionId = false, turnId = false}) {
+            return PrefetchHooks(
+              db: db,
+              explicitlyWatchedTables: [],
+              addJoins:
+                  <
+                    T extends TableManagerState<
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic
+                    >
+                  >(state) {
+                    if (sessionId) {
+                      state =
+                          state.withJoin(
+                                currentTable: table,
+                                currentColumn: table.sessionId,
+                                referencedTable:
+                                    $$ChatPluginStatesTableReferences
+                                        ._sessionIdTable(db),
+                                referencedColumn:
+                                    $$ChatPluginStatesTableReferences
+                                        ._sessionIdTable(db)
+                                        .id,
+                              )
+                              as T;
+                    }
+                    if (turnId) {
+                      state =
+                          state.withJoin(
+                                currentTable: table,
+                                currentColumn: table.turnId,
+                                referencedTable:
+                                    $$ChatPluginStatesTableReferences
+                                        ._turnIdTable(db),
+                                referencedColumn:
+                                    $$ChatPluginStatesTableReferences
+                                        ._turnIdTable(db)
+                                        .id,
+                              )
+                              as T;
+                    }
+
+                    return state;
+                  },
+              getPrefetchedDataCallback: (items) async {
+                return [];
+              },
+            );
+          },
+        ),
+      );
+}
+
+typedef $$ChatPluginStatesTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $ChatPluginStatesTable,
+      ChatPluginState,
+      $$ChatPluginStatesTableFilterComposer,
+      $$ChatPluginStatesTableOrderingComposer,
+      $$ChatPluginStatesTableAnnotationComposer,
+      $$ChatPluginStatesTableCreateCompanionBuilder,
+      $$ChatPluginStatesTableUpdateCompanionBuilder,
+      (ChatPluginState, $$ChatPluginStatesTableReferences),
+      ChatPluginState,
+      PrefetchHooks Function({bool sessionId, bool turnId})
+    >;
+typedef $$PlotEndingsTableCreateCompanionBuilder =
+    PlotEndingsCompanion Function({
+      Value<int> id,
+      required int plotId,
+      Value<int?> sessionId,
+      required String title,
+      Value<String> summary,
+      Value<String> epilogue,
+      Value<String> tone,
+      Value<DateTime> createdAt,
+    });
+typedef $$PlotEndingsTableUpdateCompanionBuilder =
+    PlotEndingsCompanion Function({
+      Value<int> id,
+      Value<int> plotId,
+      Value<int?> sessionId,
+      Value<String> title,
+      Value<String> summary,
+      Value<String> epilogue,
+      Value<String> tone,
+      Value<DateTime> createdAt,
+    });
+
+final class $$PlotEndingsTableReferences
+    extends BaseReferences<_$AppDatabase, $PlotEndingsTable, PlotEnding> {
+  $$PlotEndingsTableReferences(super.$_db, super.$_table, super.$_typedResult);
+
+  static $PlotsTable _plotIdTable(_$AppDatabase db) =>
+      db.plots.createAlias('plot_endings__plot_id__plots__id');
+
+  $$PlotsTableProcessedTableManager get plotId {
+    final $_column = $_itemColumn<int>('plot_id')!;
+
+    final manager = $$PlotsTableTableManager(
+      $_db,
+      $_db.plots,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_plotIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+
+  static $ChatSessionsTable _sessionIdTable(_$AppDatabase db) => db.chatSessions
+      .createAlias('plot_endings__session_id__chat_sessions__id');
+
+  $$ChatSessionsTableProcessedTableManager? get sessionId {
+    final $_column = $_itemColumn<int>('session_id');
+    if ($_column == null) return null;
+    final manager = $$ChatSessionsTableTableManager(
+      $_db,
+      $_db.chatSessions,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_sessionIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+}
+
+class $$PlotEndingsTableFilterComposer
+    extends Composer<_$AppDatabase, $PlotEndingsTable> {
+  $$PlotEndingsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get title => $composableBuilder(
+    column: $table.title,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get summary => $composableBuilder(
+    column: $table.summary,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get epilogue => $composableBuilder(
+    column: $table.epilogue,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get tone => $composableBuilder(
+    column: $table.tone,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  $$PlotsTableFilterComposer get plotId {
+    final $$PlotsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.plotId,
+      referencedTable: $db.plots,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$PlotsTableFilterComposer(
+            $db: $db,
+            $table: $db.plots,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$ChatSessionsTableFilterComposer get sessionId {
+    final $$ChatSessionsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.sessionId,
+      referencedTable: $db.chatSessions,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$ChatSessionsTableFilterComposer(
+            $db: $db,
+            $table: $db.chatSessions,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$PlotEndingsTableOrderingComposer
+    extends Composer<_$AppDatabase, $PlotEndingsTable> {
+  $$PlotEndingsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get title => $composableBuilder(
+    column: $table.title,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get summary => $composableBuilder(
+    column: $table.summary,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get epilogue => $composableBuilder(
+    column: $table.epilogue,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get tone => $composableBuilder(
+    column: $table.tone,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  $$PlotsTableOrderingComposer get plotId {
+    final $$PlotsTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.plotId,
+      referencedTable: $db.plots,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$PlotsTableOrderingComposer(
+            $db: $db,
+            $table: $db.plots,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$ChatSessionsTableOrderingComposer get sessionId {
+    final $$ChatSessionsTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.sessionId,
+      referencedTable: $db.chatSessions,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$ChatSessionsTableOrderingComposer(
+            $db: $db,
+            $table: $db.chatSessions,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$PlotEndingsTableAnnotationComposer
+    extends Composer<_$AppDatabase, $PlotEndingsTable> {
+  $$PlotEndingsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get title =>
+      $composableBuilder(column: $table.title, builder: (column) => column);
+
+  GeneratedColumn<String> get summary =>
+      $composableBuilder(column: $table.summary, builder: (column) => column);
+
+  GeneratedColumn<String> get epilogue =>
+      $composableBuilder(column: $table.epilogue, builder: (column) => column);
+
+  GeneratedColumn<String> get tone =>
+      $composableBuilder(column: $table.tone, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => column);
+
+  $$PlotsTableAnnotationComposer get plotId {
+    final $$PlotsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.plotId,
+      referencedTable: $db.plots,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$PlotsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.plots,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$ChatSessionsTableAnnotationComposer get sessionId {
+    final $$ChatSessionsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.sessionId,
+      referencedTable: $db.chatSessions,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$ChatSessionsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.chatSessions,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$PlotEndingsTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $PlotEndingsTable,
+          PlotEnding,
+          $$PlotEndingsTableFilterComposer,
+          $$PlotEndingsTableOrderingComposer,
+          $$PlotEndingsTableAnnotationComposer,
+          $$PlotEndingsTableCreateCompanionBuilder,
+          $$PlotEndingsTableUpdateCompanionBuilder,
+          (PlotEnding, $$PlotEndingsTableReferences),
+          PlotEnding,
+          PrefetchHooks Function({bool plotId, bool sessionId})
+        > {
+  $$PlotEndingsTableTableManager(_$AppDatabase db, $PlotEndingsTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$PlotEndingsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$PlotEndingsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$PlotEndingsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                Value<int> plotId = const Value.absent(),
+                Value<int?> sessionId = const Value.absent(),
+                Value<String> title = const Value.absent(),
+                Value<String> summary = const Value.absent(),
+                Value<String> epilogue = const Value.absent(),
+                Value<String> tone = const Value.absent(),
+                Value<DateTime> createdAt = const Value.absent(),
+              }) => PlotEndingsCompanion(
+                id: id,
+                plotId: plotId,
+                sessionId: sessionId,
+                title: title,
+                summary: summary,
+                epilogue: epilogue,
+                tone: tone,
+                createdAt: createdAt,
+              ),
+          createCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                required int plotId,
+                Value<int?> sessionId = const Value.absent(),
+                required String title,
+                Value<String> summary = const Value.absent(),
+                Value<String> epilogue = const Value.absent(),
+                Value<String> tone = const Value.absent(),
+                Value<DateTime> createdAt = const Value.absent(),
+              }) => PlotEndingsCompanion.insert(
+                id: id,
+                plotId: plotId,
+                sessionId: sessionId,
+                title: title,
+                summary: summary,
+                epilogue: epilogue,
+                tone: tone,
+                createdAt: createdAt,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$PlotEndingsTable, PlotEnding>(table),
+                  $$PlotEndingsTableReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: ({plotId = false, sessionId = false}) {
+            return PrefetchHooks(
+              db: db,
+              explicitlyWatchedTables: [],
+              addJoins:
+                  <
+                    T extends TableManagerState<
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic
+                    >
+                  >(state) {
+                    if (plotId) {
+                      state =
+                          state.withJoin(
+                                currentTable: table,
+                                currentColumn: table.plotId,
+                                referencedTable: $$PlotEndingsTableReferences
+                                    ._plotIdTable(db),
+                                referencedColumn: $$PlotEndingsTableReferences
+                                    ._plotIdTable(db)
+                                    .id,
+                              )
+                              as T;
+                    }
+                    if (sessionId) {
+                      state =
+                          state.withJoin(
+                                currentTable: table,
+                                currentColumn: table.sessionId,
+                                referencedTable: $$PlotEndingsTableReferences
+                                    ._sessionIdTable(db),
+                                referencedColumn: $$PlotEndingsTableReferences
+                                    ._sessionIdTable(db)
+                                    .id,
+                              )
+                              as T;
+                    }
+
+                    return state;
+                  },
+              getPrefetchedDataCallback: (items) async {
+                return [];
+              },
+            );
+          },
+        ),
+      );
+}
+
+typedef $$PlotEndingsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $PlotEndingsTable,
+      PlotEnding,
+      $$PlotEndingsTableFilterComposer,
+      $$PlotEndingsTableOrderingComposer,
+      $$PlotEndingsTableAnnotationComposer,
+      $$PlotEndingsTableCreateCompanionBuilder,
+      $$PlotEndingsTableUpdateCompanionBuilder,
+      (PlotEnding, $$PlotEndingsTableReferences),
+      PlotEnding,
+      PrefetchHooks Function({bool plotId, bool sessionId})
+    >;
 
 class $AppDatabaseManager {
   final _$AppDatabase _db;
@@ -28228,4 +30606,8 @@ class $AppDatabaseManager {
       $$VnChoicesTableTableManager(_db, _db.vnChoices);
   $$GameResultsTableTableManager get gameResults =>
       $$GameResultsTableTableManager(_db, _db.gameResults);
+  $$ChatPluginStatesTableTableManager get chatPluginStates =>
+      $$ChatPluginStatesTableTableManager(_db, _db.chatPluginStates);
+  $$PlotEndingsTableTableManager get plotEndings =>
+      $$PlotEndingsTableTableManager(_db, _db.plotEndings);
 }

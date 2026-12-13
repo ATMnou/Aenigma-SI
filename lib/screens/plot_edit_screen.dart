@@ -16,6 +16,9 @@ import '../data/repositories/plot_conversation_profile_repository.dart';
 import '../data/repositories/plot_repository.dart';
 import '../l10n/app_localizations.dart';
 import '../widgets/plot_instructions_section.dart';
+import '../widgets/plugins/intro_plugin_setup.dart';
+import '../widgets/plugins/plot_plugin_tab.dart';
+import '../data/plugins/plot_plugin_settings.dart';
 import '../widgets/dashed_box.dart';
 import '../widgets/local_avatar.dart';
 import 'lorebook_connect_screen.dart';
@@ -111,17 +114,19 @@ class _PlotEditScreenState extends State<PlotEditScreen>
   List<_CharacterForm> _characterForms = [];
   List<String> _hashtags = [];
   String? _coverImagePath;
+  PlotPluginSettings _pluginSettings = const PlotPluginSettings();
   bool _loading = true;
   bool _saving = false;
   bool _exporting = false;
   bool _aiGeneratingCharacter = false;
 
 
-  static const _tabCount = 4;
+  static const _tabCount = 5;
 
   List<String> _tabLabels(AppLocalizations l10n) => [
     l10n.plotEditTabPrompt,
     l10n.plotEditTabLorebook,
+    l10n.plotEditTabPlugin,
     l10n.characterDetailIntroSectionTitle,
     l10n.plotEditTabAbout,
   ];
@@ -160,6 +165,7 @@ class _PlotEditScreenState extends State<PlotEditScreen>
           .where((t) => t.isNotEmpty)
           .toList();
       _coverImagePath = plot?.coverImagePath;
+      _pluginSettings = PlotPluginSettings.fromJsonString(plot?.pluginSettings);
       final l10n = AppLocalizations.of(context)!;
       _characterForms = characters.isEmpty
           ? [_CharacterForm(name: l10n.plotEditDefaultCharacterName(1))]
@@ -344,6 +350,7 @@ class _PlotEditScreenState extends State<PlotEditScreen>
       coverImagePath: _coverImagePath,
     );
     await _plotRepository.updateInstructions(plotId, _instructionsForm.value);
+    await _plotRepository.updatePluginSettings(plotId, _pluginSettings);
     for (var i = 0; i < _characterForms.length; i++) {
       final form = _characterForms[i];
       final name = form.nameController.text.trim();
@@ -485,7 +492,11 @@ class _PlotEditScreenState extends State<PlotEditScreen>
                           aiGeneratingCharacter: _aiGeneratingCharacter,
                         ),
                         _LorebookTab(plotId: widget.plotId),
-                        _IntroTab(plotId: widget.plotId),
+                        PlotPluginTab(
+                          settings: _pluginSettings,
+                          onChanged: (settings) => setState(() => _pluginSettings = settings),
+                        ),
+                        _IntroTab(plotId: widget.plotId, pluginSettings: _pluginSettings),
                         _AboutTab(
                           shortIntroController: _shortIntroController,
                           hashtags: _hashtags,
@@ -1327,9 +1338,13 @@ class _LorebookTabState extends State<_LorebookTab> {
 }
 
 class _IntroTab extends StatefulWidget {
-  const _IntroTab({required this.plotId});
+  const _IntroTab({required this.plotId, required this.pluginSettings});
 
   final int? plotId;
+
+  /// 플러그인 탭에서 지금 켜 둔 설정(아직 저장 전일 수도 있다). 켜진 플러그인에 맞춰 인트로
+  /// 버전별 초기 상태를 정하는 섹션을 보여준다.
+  final PlotPluginSettings pluginSettings;
 
   @override
   State<_IntroTab> createState() => _IntroTabState();
@@ -1657,6 +1672,11 @@ class _IntroTabState extends State<_IntroTab> {
                       return ListView(
                         padding: const EdgeInsets.all(16),
                         children: [
+                          IntroPluginSetupSection(
+                            settings: widget.pluginSettings,
+                            introVersion: currentVersion,
+                            characters: characters,
+                          ),
                           Row(
                             children: [
                               Expanded(

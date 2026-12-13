@@ -3,12 +3,17 @@ import 'dart:math';
 
 import '../db/database.dart';
 import '../korean_josa.dart';
+import '../plugins/plot_plugin_settings.dart';
+import '../plugins/plugin_directives.dart';
+import '../plugins/plugin_prompt.dart';
+import '../plugins/plugin_state.dart';
 import '../repositories/ai_preset_repository.dart';
 import '../repositories/character_repository.dart';
 import '../repositories/chat_memory_repository.dart';
 import '../repositories/chat_session_repository.dart';
 import '../repositories/chat_turn_repository.dart';
 import '../repositories/lorebook_repository.dart';
+import '../repositories/plugin_state_repository.dart';
 import '../repositories/plot_repository.dart';
 import '../repositories/token_usage_repository.dart';
 import '../secure/api_key_store.dart';
@@ -32,6 +37,18 @@ class AiGenerationCancelToken {
   bool _cancelled = false;
   bool get isCancelled => _cancelled;
   void cancel() => _cancelled = true;
+}
+
+/// 엔딩 플러그인의 '이야기 마무리하기'로 만든 엔딩 초안.
+class EndingDraft {
+  const EndingDraft({required this.title, required this.summary, required this.epilogue, required this.tone});
+
+  final String title;
+  final String summary;
+  final String epilogue;
+
+  /// 'happy' / 'bad' / 'neutral'.
+  final String tone;
 }
 
 /// 요청 하나에 실을 메시지 배열과, 응답을 저장할 때 다시 필요한 정보.
@@ -59,6 +76,7 @@ class AiChatService {
         _lorebookRepo = LorebookRepository(db),
         _memoryRepo = ChatMemoryRepository(db),
         _presetRepo = AiPresetRepository(db),
+        _pluginRepo = PluginStateRepository(db),
         _apiKeyStore = ApiKeyStore(),
         _systemPromptStore = SystemPromptStore(),
         _summarySettingsStore = SummarySettingsStore();
@@ -73,6 +91,7 @@ class AiChatService {
   final LorebookRepository _lorebookRepo;
   final ChatMemoryRepository _memoryRepo;
   final AiPresetRepository _presetRepo;
+  final PluginStateRepository _pluginRepo;
   final ApiKeyStore _apiKeyStore;
   final SystemPromptStore _systemPromptStore;
   final SummarySettingsStore _summarySettingsStore;
@@ -210,6 +229,7 @@ class AiChatService {
     final currentMessages = await _turnRepo.getVersionMessages(turnId, turn.activeVersionIndex);
     final characters = await _characterRepo.getByPlot(plotId);
     final original = PromptBuilder.reconstructRawText(messages: currentMessages, characters: characters);
+    final plugin = await _pluginContext(sessionId: sessionId, plotId: plotId, beforeTurnId: turnId);
 
     final context = await _buildContext(
       sessionId: sessionId,
@@ -218,6 +238,7 @@ class AiChatService {
       userProfileName: userProfileName,
       userProfileDescription: userProfileDescription,
       beforeTurnId: turnId,
+      extraSystemBlock: plugin?.block ?? '',
       extraMessages: [
         {'role': 'assistant', 'content': original},
         {
@@ -227,13 +248,32 @@ class AiChatService {
         },
       ],
     );
-    final continuation = await _generateText(
+    final rawContinuation = await _generateText(
       preset: preset,
       messages: context.messages,
-      onDelta: (text) => onDelta(PromptBuilder.joinContinuation(original, text)),
+      onDelta: (text) => onDelta(
+        PromptBuilder.joinContinuation(original, plugin == null ? text : PluginDirectiveParser.stripForPreview(text)),
+      ),
       onReasoning: onReasoning,
       cancelToken: cancelToken,
     );
+    var continuation = rawContinuation;
+    if (plugin != null) {
+      final parsed = PluginDirectiveParser.parse(rawContinuation);
+      continuation = parsed.cleanText;
+      final existing = await _pluginRepo.getRecord(turnId, turn.activeVersionIndex);
+      await _pluginRepo.saveRecord(
+        sessionId: sessionId,
+        turnId: turnId,
+        versionIndex: turn.activeVersionIndex,
+        state: PluginEngine.apply(
+          previous: existing ?? plugin.before.carriedForward(),
+          directives: parsed.directives,
+          settings: plugin.settings,
+          isNewTurn: false,
+        ),
+      );
+    }
     if (continuation.trim().isEmpty) return;
     await applyManualEdit(
       turnId: turnId,
@@ -331,6 +371,86 @@ class AiChatService {
       throw StateError('장면을 요약하지 못했어요.');
     }
     return result;
+  }
+
+  /// 엔딩 플러그인의 '이야기 마무리하기'. 지금까지의 이야기를 결말로 마무리하는 엔딩 제목/요약/
+  /// 에필로그를 만든다. 대화 기록에는 아무것도 남기지 않는다(저장은 호출부가 엔딩 모음에 한다).
+  Future<EndingDraft> generateEnding({
+    required int sessionId,
+    required int plotId,
+    required AiPreset preset,
+    required String userProfileName,
+    String userProfileDescription = '',
+  }) async {
+    final context = await _buildContext(
+      sessionId: sessionId,
+      plotId: plotId,
+      preset: preset,
+      userProfileName: userProfileName,
+      userProfileDescription: userProfileDescription,
+      extraMessages: [
+        {
+          'role': 'user',
+          'content': '(OOC: 롤플레이를 잠시 멈추고 요청합니다.) 지금까지의 이야기를 하나의 결말로 마무리하는 엔딩을 써 주세요. '
+              '지금까지 일어난 일과 인물들의 관계를 충실히 반영하고, 새로운 설정을 함부로 덧붙이지 마세요. '
+              '플레이어는 "$userProfileName"(이)라는 이름으로 쓰세요. 다른 설명이나 코드 블록 없이 다음 형식의 JSON 객체 하나만 출력하세요:\n'
+              '{"title": "엔딩 제목(15자 이내, 여운이 남게)", "summary": "엔딩 카드에 들어갈 한두 문장 요약", '
+              '"epilogue": "결말 이후의 이야기를 담은 에필로그. 소설 같은 나레이션 문체로 4~8문단, 문단 사이는 빈 줄", '
+              '"tone": "happy, bad, neutral 중 하나(행복한 결말이면 happy, 비극이면 bad)"}',
+        },
+      ],
+    );
+    final raw = await completeOneShot(preset: preset, messages: context.messages);
+    final draft = _parseEnding(raw, userProfileName);
+    if (draft == null) throw StateError('엔딩을 만들지 못했어요.');
+    return draft;
+  }
+
+  EndingDraft? _parseEnding(String raw, String userName) {
+    String clean(Object? value) => (value?.toString() ?? '').replaceAll('{{user}}', userName).trim();
+    final start = raw.indexOf('{');
+    final end = raw.lastIndexOf('}');
+    if (start != -1 && end > start) {
+      try {
+        final decoded = jsonDecode(raw.substring(start, end + 1));
+        if (decoded is Map) {
+          final epilogue = clean(decoded['epilogue']);
+          if (epilogue.isNotEmpty) {
+            final tone = decoded['tone']?.toString().trim().toLowerCase();
+            return EndingDraft(
+              title: clean(decoded['title']).isEmpty ? '에필로그' : clean(decoded['title']),
+              summary: clean(decoded['summary']),
+              epilogue: epilogue,
+              tone: const ['happy', 'bad', 'neutral'].contains(tone) ? tone! : 'neutral',
+            );
+          }
+        }
+      } catch (_) {
+        // 아래에서 원문을 그대로 에필로그로 쓴다.
+      }
+    }
+    final text = clean(raw);
+    if (text.isEmpty) return null;
+    return EndingDraft(title: '에필로그', summary: '', epilogue: text, tone: 'neutral');
+  }
+
+  /// 플롯에 플러그인이 하나라도 켜져 있으면 [beforeTurnId] 직전의 플러그인 상태와 AI 지침 블록을
+  /// 돌려준다. 다 꺼져 있으면 null(플러그인 처리를 아예 건너뛴다).
+  Future<({PlotPluginSettings settings, PluginState before, String block})?> _pluginContext({
+    required int sessionId,
+    required int plotId,
+    int? beforeTurnId,
+  }) async {
+    final settings = await _pluginRepo.settingsFor(plotId);
+    if (!settings.anyEnabled) return null;
+    final before = await _pluginRepo.stateBefore(sessionId: sessionId, plotId: plotId, beforeTurnId: beforeTurnId);
+    final session = await _sessionRepo.getById(sessionId);
+    final block = PluginPromptBuilder.build(
+      settings: settings,
+      state: before.state,
+      endingAutoSuggest: session?.endingAutoSuggest ?? true,
+    );
+    return (settings: settings, before: before.state, block: block);
   }
 
   /// 세션/턴에 저장하지 않는 단발성 생성(플롯 AI 생성, 게임 상대 수 선택 등)에 쓰는 범용
@@ -782,6 +902,8 @@ class AiChatService {
     void Function(VnDiceRequest request)? onVnDiceRequest,
     Character? playableCharacter,
   }) async {
+    // 스토리챗 플러그인(달력·시계, 퀘스트, 돌발 이벤트 등). 비주얼 노벨은 자체 연출 태그를 쓴다.
+    final plugin = vnMode ? null : await _pluginContext(sessionId: sessionId, plotId: plotId, beforeTurnId: turnId);
     final context = await _buildContext(
       sessionId: sessionId,
       plotId: plotId,
@@ -793,16 +915,33 @@ class AiChatService {
       extraMessages: extraMessages,
       extraSystemBlock: vnMode
           ? VnDirectiveParser.buildSystemInstructions(backgrounds: vnBackgrounds, diceEnabled: vnDiceEnabled)
-          : '',
+          : plugin?.block ?? '',
     );
-    final fullText = (await _generateText(
+    var fullText = (await _generateText(
       preset: preset,
       messages: context.messages,
-      onDelta: onDelta,
+      onDelta: plugin == null ? onDelta : (text) => onDelta(PluginDirectiveParser.stripForPreview(text)),
       onReasoning: onReasoning,
       cancelToken: cancelToken,
     ))
         .trim();
+    if (plugin != null) {
+      final parsed = PluginDirectiveParser.parse(fullText);
+      fullText = parsed.cleanText;
+      if (fullText.isNotEmpty) {
+        await _pluginRepo.saveRecord(
+          sessionId: sessionId,
+          turnId: turnId,
+          versionIndex: versionIndex,
+          state: PluginEngine.apply(
+            previous: plugin.before,
+            directives: parsed.directives,
+            settings: plugin.settings,
+            isNewTurn: true,
+          ),
+        );
+      }
+    }
     if (fullText.isEmpty) return;
 
     List<ParsedSpeechSegment> segments;

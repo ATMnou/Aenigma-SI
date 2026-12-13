@@ -5,6 +5,7 @@ import '../db/database.dart';
 import 'chat_memory_repository.dart';
 import 'chat_turn_repository.dart';
 import 'intro_entry_repository.dart';
+import 'plugin_state_repository.dart';
 
 /// 대화 세션 1건 + 목록 표시용 부가 정보(플롯 제목, 마지막 메시지 미리보기).
 class ChatSessionSummary {
@@ -233,6 +234,12 @@ class ChatSessionRepository {
     );
   }
 
+  Future<void> setEndingAutoSuggest(int sessionId, bool enabled) {
+    return (_db.update(_db.chatSessions)..where((s) => s.id.equals(sessionId))).write(
+      ChatSessionsCompanion(endingAutoSuggest: Value(enabled)),
+    );
+  }
+
   /// 세션을 보관 처리한다. 활성 목록·플롯의 활성 세션 조회에서는 제외되고 '이어하기' 목록에만
   /// 남는다.
   Future<void> archive(int sessionId) {
@@ -285,6 +292,7 @@ class ChatSessionRepository {
             plotConversationProfileId: Value(current?.plotConversationProfileId),
             presetId: Value(current?.presetId),
             authorNote: Value(current?.authorNote ?? ''),
+            endingAutoSuggest: Value(current?.endingAutoSuggest ?? true),
             authorNoteDepth: current == null ? const Value.absent() : Value(current.authorNoteDepth),
           ),
         );
@@ -330,6 +338,12 @@ class ChatSessionRepository {
         await memoryRepo.savePinned(newSessionId, pinnedText);
       }
     }
+    await PluginStateRepository(_db).copyForFork(
+      plotId: plotId,
+      oldSessionId: currentSessionId,
+      newSessionId: newSessionId,
+      turnIdMap: turnIdMap,
+    );
     return newSessionId;
   }
 

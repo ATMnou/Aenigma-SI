@@ -5089,6 +5089,835 @@ abstract class AppLocalizations {
   /// In ko, this message translates to:
   /// **'답변까지 합친 길이가 이 값을 넘지 않게 오래된 메시지부터 빼요. 토큰 수는 추정치라서 모델 한도보다 조금 작게 적는 게 안전해요.'**
   String get aiPresetContextTokensDescription;
+
+  /// No description provided for @plotEditTabPlugin.
+  ///
+  /// In ko, this message translates to:
+  /// **'플러그인'**
+  String get plotEditTabPlugin;
+
+  /// No description provided for @pluginCategoryStoryEvents.
+  ///
+  /// In ko, this message translates to:
+  /// **'전개 이벤트'**
+  String get pluginCategoryStoryEvents;
+
+  /// No description provided for @pluginCategoryWorld.
+  ///
+  /// In ko, this message translates to:
+  /// **'배경 설정'**
+  String get pluginCategoryWorld;
+
+  /// No description provided for @pluginTabTitle.
+  ///
+  /// In ko, this message translates to:
+  /// **'플러그인'**
+  String get pluginTabTitle;
+
+  /// No description provided for @pluginTabDescription.
+  ///
+  /// In ko, this message translates to:
+  /// **'켠 플러그인은 이 플롯의 스토리챗 대화에 적용돼요.\nAI가 응답에 숨긴 태그로 상태를 바꾸므로, 지시를 잘 따르는 모델일수록 정확하게 동작해요.'**
+  String get pluginTabDescription;
+
+  /// No description provided for @pluginSuddenEventTitle.
+  ///
+  /// In ko, this message translates to:
+  /// **'돌발 이벤트'**
+  String get pluginSuddenEventTitle;
+
+  /// No description provided for @pluginSuddenEventDescription.
+  ///
+  /// In ko, this message translates to:
+  /// **'설정한 상황에서 이벤트가 시작돼요. 제한된 턴 안에 게이지 목표에 도전할 수 있어요.'**
+  String get pluginSuddenEventDescription;
+
+  /// No description provided for @pluginSuddenEventTriggersTitle.
+  ///
+  /// In ko, this message translates to:
+  /// **'발동 상황 (선택)'**
+  String get pluginSuddenEventTriggersTitle;
+
+  /// No description provided for @pluginSuddenEventTriggersDescription.
+  ///
+  /// In ko, this message translates to:
+  /// **'이벤트가 시작될 상황을 최대 {max}개까지 적을 수 있어요.'**
+  String pluginSuddenEventTriggersDescription(Object max);
+
+  /// No description provided for @pluginSuddenEventTriggersEmpty.
+  ///
+  /// In ko, this message translates to:
+  /// **'적어 둔 상황이 없어요. 원하는 시점에 이벤트를 열고 싶다면 상황을 적어 주세요.'**
+  String get pluginSuddenEventTriggersEmpty;
+
+  /// No description provided for @pluginSuddenEventAddTrigger.
+  ///
+  /// In ko, this message translates to:
+  /// **'상황 추가'**
+  String get pluginSuddenEventAddTrigger;
+
+  /// No description provided for @pluginSuddenEventTriggerHint.
+  ///
+  /// In ko, this message translates to:
+  /// **'예: 플레이어의 거짓말이 들통날 위기에 처했을 때'**
+  String get pluginSuddenEventTriggerHint;
+
+  /// No description provided for @pluginEndingTitle.
+  ///
+  /// In ko, this message translates to:
+  /// **'엔딩'**
+  String get pluginEndingTitle;
+
+  /// No description provided for @pluginEndingDescription.
+  ///
+  /// In ko, this message translates to:
+  /// **'이야기가 결말에 닿으면 엔딩 카드와 에필로그를 볼 수 있어요.'**
+  String get pluginEndingDescription;
+
+  /// No description provided for @pluginDiceTitle.
+  ///
+  /// In ko, this message translates to:
+  /// **'주사위 이벤트'**
+  String get pluginDiceTitle;
+
+  /// No description provided for @pluginDiceDescription.
+  ///
+  /// In ko, this message translates to:
+  /// **'중요한 순간에 플레이어가 직접 주사위를 굴려요. 그 결과에 따라 성공 여부가 결정돼요.'**
+  String get pluginDiceDescription;
+
+  /// No description provided for @pluginDiceFrequent.
+  ///
+  /// In ko, this message translates to:
+  /// **'자주 등장'**
+  String get pluginDiceFrequent;
+
+  /// No description provided for @pluginDiceCritical.
+  ///
+  /// In ko, this message translates to:
+  /// **'결정적 순간에만'**
+  String get pluginDiceCritical;
+
+  /// No description provided for @pluginDiceFrequentCaption.
+  ///
+  /// In ko, this message translates to:
+  /// **'결과가 불확실한 행동을 할 때마다 주사위가 자주 등장해요'**
+  String get pluginDiceFrequentCaption;
+
+  /// No description provided for @pluginDiceCriticalCaption.
+  ///
+  /// In ko, this message translates to:
+  /// **'스토리의 핵심 분기점이나 위기 상황에만 주사위가 등장해요'**
+  String get pluginDiceCriticalCaption;
+
+  /// No description provided for @pluginDiceThemeTitle.
+  ///
+  /// In ko, this message translates to:
+  /// **'주사위 테마'**
+  String get pluginDiceThemeTitle;
+
+  /// No description provided for @pluginDicePreview.
+  ///
+  /// In ko, this message translates to:
+  /// **'미리보기'**
+  String get pluginDicePreview;
+
+  /// No description provided for @diceThemeBasic.
+  ///
+  /// In ko, this message translates to:
+  /// **'기본'**
+  String get diceThemeBasic;
+
+  /// No description provided for @diceThemeSchoolDesk.
+  ///
+  /// In ko, this message translates to:
+  /// **'학교 책상'**
+  String get diceThemeSchoolDesk;
+
+  /// No description provided for @diceThemeSpace.
+  ///
+  /// In ko, this message translates to:
+  /// **'우주 탐험'**
+  String get diceThemeSpace;
+
+  /// No description provided for @diceThemeOccult.
+  ///
+  /// In ko, this message translates to:
+  /// **'오컬트'**
+  String get diceThemeOccult;
+
+  /// No description provided for @diceThemePancakeButter.
+  ///
+  /// In ko, this message translates to:
+  /// **'팬케이크 버터'**
+  String get diceThemePancakeButter;
+
+  /// No description provided for @diceThemeRomanticRose.
+  ///
+  /// In ko, this message translates to:
+  /// **'로맨틱 로즈'**
+  String get diceThemeRomanticRose;
+
+  /// No description provided for @pluginQuestTitle.
+  ///
+  /// In ko, this message translates to:
+  /// **'퀘스트'**
+  String get pluginQuestTitle;
+
+  /// No description provided for @pluginQuestDescription.
+  ///
+  /// In ko, this message translates to:
+  /// **'AI가 이야기 흐름에 맞춰 목표를 추가하고 완료해요.\n플레이어는 원하지 않는 목표를 목록에서 없앨 수 있어요.'**
+  String get pluginQuestDescription;
+
+  /// No description provided for @pluginQuestIntroHint.
+  ///
+  /// In ko, this message translates to:
+  /// **'인트로 탭에서 초기 퀘스트를 설정할 수 있어요.'**
+  String get pluginQuestIntroHint;
+
+  /// No description provided for @pluginClockTitle.
+  ///
+  /// In ko, this message translates to:
+  /// **'달력·시계'**
+  String get pluginClockTitle;
+
+  /// No description provided for @pluginClockDescription.
+  ///
+  /// In ko, this message translates to:
+  /// **'이야기 속 날짜와 시간을 화면 위에 계속 보여줘요. 대화가 흘러가면 시간도 함께 흘러가요.'**
+  String get pluginClockDescription;
+
+  /// No description provided for @pluginClockDisplayItems.
+  ///
+  /// In ko, this message translates to:
+  /// **'표시할 항목'**
+  String get pluginClockDisplayItems;
+
+  /// No description provided for @pluginClockShowYear.
+  ///
+  /// In ko, this message translates to:
+  /// **'연도 표시'**
+  String get pluginClockShowYear;
+
+  /// No description provided for @pluginClockShowMonthDay.
+  ///
+  /// In ko, this message translates to:
+  /// **'월/일'**
+  String get pluginClockShowMonthDay;
+
+  /// No description provided for @pluginClockShowWeekday.
+  ///
+  /// In ko, this message translates to:
+  /// **'요일 표시'**
+  String get pluginClockShowWeekday;
+
+  /// No description provided for @pluginClockShowTime.
+  ///
+  /// In ko, this message translates to:
+  /// **'시간'**
+  String get pluginClockShowTime;
+
+  /// No description provided for @pluginClockIntroHint.
+  ///
+  /// In ko, this message translates to:
+  /// **'인트로 탭에서 초기 날짜, 시간을 설정할 수 있어요.'**
+  String get pluginClockIntroHint;
+
+  /// No description provided for @pluginTierListTitle.
+  ///
+  /// In ko, this message translates to:
+  /// **'티어 리스트'**
+  String get pluginTierListTitle;
+
+  /// No description provided for @pluginTierListDescription.
+  ///
+  /// In ko, this message translates to:
+  /// **'설정한 기준과 대화 내용에 따라 캐릭터의 티어가 달라져요. 플레이어는 티어 리스트에서 자신과 캐릭터들의 현재 티어를 한눈에 확인할 수 있어요.'**
+  String get pluginTierListDescription;
+
+  /// No description provided for @pluginTierListIntroHint.
+  ///
+  /// In ko, this message translates to:
+  /// **'인트로 탭에서 티어 리스트를 반드시 설정해 주세요.'**
+  String get pluginTierListIntroHint;
+
+  /// No description provided for @pluginLovelineTitle.
+  ///
+  /// In ko, this message translates to:
+  /// **'러브라인'**
+  String get pluginLovelineTitle;
+
+  /// No description provided for @pluginLovelineDescription.
+  ///
+  /// In ko, this message translates to:
+  /// **'대화에 따라 달라지는 캐릭터들의 러브라인을 한눈에 확인할 수 있어요.'**
+  String get pluginLovelineDescription;
+
+  /// No description provided for @pluginLovelineIntroHint.
+  ///
+  /// In ko, this message translates to:
+  /// **'인트로 탭에서 초기 러브라인을 설정할 수 있어요.'**
+  String get pluginLovelineIntroHint;
+
+  /// No description provided for @pluginSuddenEventHelp.
+  ///
+  /// In ko, this message translates to:
+  /// **'⚔️ 제한된 턴 안에 목표를 달성하세요\n플레이 중 결정적 순간이 오면 돌발 이벤트가 시작돼요.\n• 이벤트가 시작되면 목표와 게이지가 화면에 나타나요. 제한된 턴 수 안에 목표를 달성하면 성공! (예: 3턴 안에 의심도를 20 이하로 / 5턴 안에 설득을 70 이상으로)\n• 목표 게이지는 상황에 맞게 매번 새로 만들어져요. 의심도, 집착도, 설득, 체력 등등 — 낮춰야 성공하는 판도, 올려야 성공하는 판도 있어요.\n• 매 턴 나의 대답에 따라 게이지가 오르내리고, 왜 움직였는지 이유도 함께 보여줘요.\n• 게이지가 극단에 닿으면 턴이 남아 있어도 곧바로 실패이니, 신중하게 대답해 보세요!\n\n🎭 결과에 따라 이야기가 갈라져요\n이벤트 결과는 다음 스토리에 즉시 반영돼요. 무사히 넘어갔는지, 모든 걸 들켜버렸는지에 따라 이후 캐릭터의 태도와 전개가 갈려요.'**
+  String get pluginSuddenEventHelp;
+
+  /// No description provided for @pluginEndingHelp.
+  ///
+  /// In ko, this message translates to:
+  /// **'🏁 엔딩 감상하기\n① AI 자동 제안: 이야기가 자연스럽게 결말에 다다르면 AI가 먼저 엔딩을 제안해요. 제안을 수락해 엔딩을 보거나 무시하고 계속 플레이할 수 있어요.\n② 직접 엔딩 보기: 제안을 기다리지 않고 원하는 순간에 끝맺고 싶다면, 입력창 왼쪽의 \'+\' 버튼 > \'엔딩\'에서 \'이야기 마무리하기\'를 선택해 보세요.\n\n📖 엔딩 카드 & 에필로그 모아보기\n엔딩 보기를 선택하면 \'엔딩 카드\'와 그 후의 이야기를 다룬 \'에필로그\'가 제공돼요. 한번 감상한 엔딩도 \'엔딩 모음\'에서 언제든 다시 꺼내볼 수 있어요.\n\n자동 제안을 원치 않으면 채팅 메뉴 > \'엔딩 자동 제안\'에서 끌 수 있어요.'**
+  String get pluginEndingHelp;
+
+  /// No description provided for @pluginDiceHelp.
+  ///
+  /// In ko, this message translates to:
+  /// **'🎲 주사위로 이야기의 운명을 결정해 보세요\n위험한 공격을 피하거나, 숨겨진 단서를 찾거나, 누군가를 설득해야 하는 결정적인 순간에 20면체 주사위 판정이 등장해요.\n• 주사위 값과 보정치를 더해 목표값 이상이 나오면 성공이에요.\n• 20이 나오면 대성공, 1이 나오면 대실패!\n• 실패해도 다시 도전하거나, 결과를 받아들이고 이야기를 계속 이어갈 수 있어요.\n• 작품의 분위기에 어울리는 특별한 주사위 테마를 지정할 수 있어요.\n어떤 결과가 나올지 알 수 없는 긴장감 속에서, 선택의 순간을 한층 더 흥미진진하게 즐겨보세요.'**
+  String get pluginDiceHelp;
+
+  /// No description provided for @pluginQuestHelp.
+  ///
+  /// In ko, this message translates to:
+  /// **'📋 퀘스트를 확인하고 달성하기\n• 스토리 진행에 따라 AI가 퀘스트를 추가하고, 달성한 퀘스트는 완료로 옮겨요.\n• 최근에 등록된 퀘스트 하나가 플레이 화면 상단에 표시되며, 여기를 탭해서 지금 진행 중인 퀘스트와 완료된 퀘스트를 모두 확인할 수 있어요.\n• 원하지 않는 퀘스트는 ✕ 버튼을 눌러 제거할 수 있어요.'**
+  String get pluginQuestHelp;
+
+  /// No description provided for @pluginClockHelp.
+  ///
+  /// In ko, this message translates to:
+  /// **'⏰ 달력·시계 기능이란?\n이야기 속 날짜와 시간을 채팅 화면 맨 위에 항상 띄워두는 기능이에요. 대화를 거슬러 올라가지 않아도 지금 이야기가 언제인지 바로 확인할 수 있어요.\n\n⏳ 이야기가 흘러가면 시간도 함께 흘러가요\n날짜와 시간은 크리에이터가 정해둔 시점에서 출발해 이야기가 진행되는 대로 저절로 움직여요.\n• 잠들었다 깨어나거나, 먼 길을 이동하거나, 식사를 마치는 것처럼 시간이 걸리는 장면을 지나면 그만큼 시간이 지나요.\n※ 이야기 속 날짜와 시간은 실제 시각과 관계없이 대화 내용에 따라 흘러가요. AI가 대화를 읽고 진행시키기 때문에 장면과 맞지 않는 시점이 표시될 수 있어요. 이 경우 대화에서 시점을 다시 알려주시면 이후 답변에 반영돼요.'**
+  String get pluginClockHelp;
+
+  /// No description provided for @pluginTierListHelp.
+  ///
+  /// In ko, this message translates to:
+  /// **'📈 대화가 진행되면 티어가 실시간으로 바뀌어요\n대화가 이어지고 사건이 벌어질 때마다, 인물의 자리가 저절로 움직여요.\n• 이야기의 흐름에 따라 인물의 티어가 자동으로 오르내려요.\n• 승급이나 강등이 일어나면 대화 화면에서 바로 알려드려요.\n• 언제든 입력창 왼쪽의 \'+\' 버튼 > \'티어 리스트\'를 열어 지금 인물들이 어디에 서 있는지 확인할 수 있어요.\n내 선택이 누군가를 끌어올리고, 또 누군가를 끌어내리는 순간을 직접 확인해 보세요.'**
+  String get pluginTierListHelp;
+
+  /// No description provided for @pluginLovelineHelp.
+  ///
+  /// In ko, this message translates to:
+  /// **'💞 시시각각 달라지는 캐릭터들의 관계 변화를 한눈에 확인해 보세요.\n이야기의 흐름을 바탕으로 AI가 관계 변화를 파악해 현재 두 캐릭터가 어떤 사이인지 자동으로 반영해 줘요.\n• 러브라인 확인하기: 입력창 왼쪽의 \'+\' 버튼 > \'러브라인\'에서 현재 관계를 언제든 확인할 수 있어요. 이야기가 진행되면서 관계가 달라지면 러브라인에 자연스럽게 반영돼요.'**
+  String get pluginLovelineHelp;
+
+  /// No description provided for @pluginIntroSetupTitle.
+  ///
+  /// In ko, this message translates to:
+  /// **'플러그인 초기 설정'**
+  String get pluginIntroSetupTitle;
+
+  /// No description provided for @pluginIntroSetupDescription.
+  ///
+  /// In ko, this message translates to:
+  /// **'이 인트로로 시작할 때의 상태예요. 인트로 버전마다 따로 정해요.'**
+  String get pluginIntroSetupDescription;
+
+  /// No description provided for @pluginIntroClockLabel.
+  ///
+  /// In ko, this message translates to:
+  /// **'시작 날짜·시간'**
+  String get pluginIntroClockLabel;
+
+  /// No description provided for @pluginIntroQuestsLabel.
+  ///
+  /// In ko, this message translates to:
+  /// **'초기 퀘스트'**
+  String get pluginIntroQuestsLabel;
+
+  /// No description provided for @pluginIntroCount.
+  ///
+  /// In ko, this message translates to:
+  /// **'{count}개'**
+  String pluginIntroCount(Object count);
+
+  /// No description provided for @pluginIntroTierListSummary.
+  ///
+  /// In ko, this message translates to:
+  /// **'{title} · 티어 {count}개'**
+  String pluginIntroTierListSummary(Object title, Object count);
+
+  /// No description provided for @pluginIntroRequired.
+  ///
+  /// In ko, this message translates to:
+  /// **'설정 필요'**
+  String get pluginIntroRequired;
+
+  /// No description provided for @pluginIntroLovelineLabel.
+  ///
+  /// In ko, this message translates to:
+  /// **'초기 러브라인'**
+  String get pluginIntroLovelineLabel;
+
+  /// No description provided for @pluginIntroNotSet.
+  ///
+  /// In ko, this message translates to:
+  /// **'없음'**
+  String get pluginIntroNotSet;
+
+  /// No description provided for @pluginQuestEditorHint.
+  ///
+  /// In ko, this message translates to:
+  /// **'예: 🏰 길드 접수원에게 모험가 등록하기'**
+  String get pluginQuestEditorHint;
+
+  /// No description provided for @pluginQuestEditorAdd.
+  ///
+  /// In ko, this message translates to:
+  /// **'퀘스트 추가'**
+  String get pluginQuestEditorAdd;
+
+  /// No description provided for @pluginTierEditorTitle.
+  ///
+  /// In ko, this message translates to:
+  /// **'티어 리스트 설정'**
+  String get pluginTierEditorTitle;
+
+  /// No description provided for @pluginTierEditorNameLabel.
+  ///
+  /// In ko, this message translates to:
+  /// **'제목'**
+  String get pluginTierEditorNameLabel;
+
+  /// No description provided for @pluginTierEditorNameHint.
+  ///
+  /// In ko, this message translates to:
+  /// **'예: 마왕 군단'**
+  String get pluginTierEditorNameHint;
+
+  /// No description provided for @pluginTierEditorCriteriaLabel.
+  ///
+  /// In ko, this message translates to:
+  /// **'티어 기준'**
+  String get pluginTierEditorCriteriaLabel;
+
+  /// No description provided for @pluginTierEditorCriteriaHint.
+  ///
+  /// In ko, this message translates to:
+  /// **'예: 마왕에게 인정받은 정도와 군단 내 영향력. 큰 공을 세우면 승급하고, 실패하거나 배신하면 강등돼요.'**
+  String get pluginTierEditorCriteriaHint;
+
+  /// No description provided for @pluginTierEditorTiersLabel.
+  ///
+  /// In ko, this message translates to:
+  /// **'티어 (높은 순)'**
+  String get pluginTierEditorTiersLabel;
+
+  /// No description provided for @pluginTierEditorTierHint.
+  ///
+  /// In ko, this message translates to:
+  /// **'티어 이름'**
+  String get pluginTierEditorTierHint;
+
+  /// No description provided for @pluginTierEditorAddTier.
+  ///
+  /// In ko, this message translates to:
+  /// **'티어 추가'**
+  String get pluginTierEditorAddTier;
+
+  /// No description provided for @pluginTierEditorMembersLabel.
+  ///
+  /// In ko, this message translates to:
+  /// **'인물 배치'**
+  String get pluginTierEditorMembersLabel;
+
+  /// No description provided for @pluginTierEditorMembersDescription.
+  ///
+  /// In ko, this message translates to:
+  /// **'티어 리스트에 올릴 인물의 처음 티어를 골라 주세요.'**
+  String get pluginTierEditorMembersDescription;
+
+  /// No description provided for @pluginTierEditorUnplaced.
+  ///
+  /// In ko, this message translates to:
+  /// **'미배치'**
+  String get pluginTierEditorUnplaced;
+
+  /// No description provided for @pluginTierEditorNeedTiers.
+  ///
+  /// In ko, this message translates to:
+  /// **'티어를 먼저 추가해 주세요.'**
+  String get pluginTierEditorNeedTiers;
+
+  /// No description provided for @pluginPlayerLabel.
+  ///
+  /// In ko, this message translates to:
+  /// **'플레이어 (나)'**
+  String get pluginPlayerLabel;
+
+  /// No description provided for @pluginLoveEditorAdd.
+  ///
+  /// In ko, this message translates to:
+  /// **'관계 추가'**
+  String get pluginLoveEditorAdd;
+
+  /// No description provided for @pluginLoveEditorRelationLabel.
+  ///
+  /// In ko, this message translates to:
+  /// **'관계'**
+  String get pluginLoveEditorRelationLabel;
+
+  /// No description provided for @pluginLoveEditorRelationHint.
+  ///
+  /// In ko, this message translates to:
+  /// **'예: 소꿉친구, 썸, 짝사랑'**
+  String get pluginLoveEditorRelationHint;
+
+  /// No description provided for @pluginLoveEditorScoreLabel.
+  ///
+  /// In ko, this message translates to:
+  /// **'호감도 {score}'**
+  String pluginLoveEditorScoreLabel(Object score);
+
+  /// No description provided for @pluginLoveEditorEmpty.
+  ///
+  /// In ko, this message translates to:
+  /// **'아직 관계가 없어요. AI가 이야기 흐름에 따라 새 관계를 추가할 수도 있어요.'**
+  String get pluginLoveEditorEmpty;
+
+  /// No description provided for @pluginQuestCurrentGoal.
+  ///
+  /// In ko, this message translates to:
+  /// **'현재 목표 ({count})'**
+  String pluginQuestCurrentGoal(Object count);
+
+  /// No description provided for @pluginQuestTabActive.
+  ///
+  /// In ko, this message translates to:
+  /// **'진행 중'**
+  String get pluginQuestTabActive;
+
+  /// No description provided for @pluginQuestTabDone.
+  ///
+  /// In ko, this message translates to:
+  /// **'완료'**
+  String get pluginQuestTabDone;
+
+  /// No description provided for @pluginQuestEmptyActive.
+  ///
+  /// In ko, this message translates to:
+  /// **'진행 중인 퀘스트가 없어요.'**
+  String get pluginQuestEmptyActive;
+
+  /// No description provided for @pluginQuestEmptyDone.
+  ///
+  /// In ko, this message translates to:
+  /// **'완료한 퀘스트가 없어요.'**
+  String get pluginQuestEmptyDone;
+
+  /// No description provided for @pluginEventTurnsLeft.
+  ///
+  /// In ko, this message translates to:
+  /// **'{count}턴 남음'**
+  String pluginEventTurnsLeft(Object count);
+
+  /// No description provided for @pluginEventSuccess.
+  ///
+  /// In ko, this message translates to:
+  /// **'성공'**
+  String get pluginEventSuccess;
+
+  /// No description provided for @pluginEventFail.
+  ///
+  /// In ko, this message translates to:
+  /// **'실패'**
+  String get pluginEventFail;
+
+  /// No description provided for @pluginNoticeEventStart.
+  ///
+  /// In ko, this message translates to:
+  /// **'돌발 이벤트 시작'**
+  String get pluginNoticeEventStart;
+
+  /// No description provided for @pluginNoticeEventSuccess.
+  ///
+  /// In ko, this message translates to:
+  /// **'돌발 이벤트 성공 · {goal}'**
+  String pluginNoticeEventSuccess(Object goal);
+
+  /// No description provided for @pluginNoticeEventFail.
+  ///
+  /// In ko, this message translates to:
+  /// **'돌발 이벤트 실패 · {goal}'**
+  String pluginNoticeEventFail(Object goal);
+
+  /// No description provided for @pluginNoticeTierUp.
+  ///
+  /// In ko, this message translates to:
+  /// **'{name} 승급 · {from} → {to}'**
+  String pluginNoticeTierUp(Object name, Object from, Object to);
+
+  /// No description provided for @pluginNoticeTierDown.
+  ///
+  /// In ko, this message translates to:
+  /// **'{name} 강등 · {from} → {to}'**
+  String pluginNoticeTierDown(Object name, Object from, Object to);
+
+  /// No description provided for @pluginNoticeTierPlaced.
+  ///
+  /// In ko, this message translates to:
+  /// **'{name} · {tier}'**
+  String pluginNoticeTierPlaced(Object name, Object tier);
+
+  /// No description provided for @pluginNoticeQuestAdded.
+  ///
+  /// In ko, this message translates to:
+  /// **'새 퀘스트 · {title}'**
+  String pluginNoticeQuestAdded(Object title);
+
+  /// No description provided for @pluginNoticeQuestDone.
+  ///
+  /// In ko, this message translates to:
+  /// **'퀘스트 완료 · {title}'**
+  String pluginNoticeQuestDone(Object title);
+
+  /// No description provided for @pluginNoticeLoveChanged.
+  ///
+  /// In ko, this message translates to:
+  /// **'{a} ♥ {b} · {relation}'**
+  String pluginNoticeLoveChanged(Object a, Object b, Object relation);
+
+  /// No description provided for @pluginDiceGoalLabel.
+  ///
+  /// In ko, this message translates to:
+  /// **'목표'**
+  String get pluginDiceGoalLabel;
+
+  /// No description provided for @pluginDiceTargetLabel.
+  ///
+  /// In ko, this message translates to:
+  /// **'성공 기준'**
+  String get pluginDiceTargetLabel;
+
+  /// No description provided for @pluginDiceBonusLabel.
+  ///
+  /// In ko, this message translates to:
+  /// **'보너스'**
+  String get pluginDiceBonusLabel;
+
+  /// No description provided for @pluginDiceRollButton.
+  ///
+  /// In ko, this message translates to:
+  /// **'운명의 주사위를 던진다'**
+  String get pluginDiceRollButton;
+
+  /// No description provided for @pluginDiceRerollButton.
+  ///
+  /// In ko, this message translates to:
+  /// **'다시 굴리기'**
+  String get pluginDiceRerollButton;
+
+  /// No description provided for @pluginDiceAcceptButton.
+  ///
+  /// In ko, this message translates to:
+  /// **'결과로 이어가기'**
+  String get pluginDiceAcceptButton;
+
+  /// No description provided for @pluginDiceCriticalSuccess.
+  ///
+  /// In ko, this message translates to:
+  /// **'대성공!'**
+  String get pluginDiceCriticalSuccess;
+
+  /// No description provided for @pluginDiceSuccess.
+  ///
+  /// In ko, this message translates to:
+  /// **'성공'**
+  String get pluginDiceSuccess;
+
+  /// No description provided for @pluginDiceFailure.
+  ///
+  /// In ko, this message translates to:
+  /// **'실패'**
+  String get pluginDiceFailure;
+
+  /// No description provided for @pluginDiceCriticalFailure.
+  ///
+  /// In ko, this message translates to:
+  /// **'대실패...'**
+  String get pluginDiceCriticalFailure;
+
+  /// No description provided for @pluginDiceSkipped.
+  ///
+  /// In ko, this message translates to:
+  /// **'주사위를 굴리지 않고 넘어갔어요'**
+  String get pluginDiceSkipped;
+
+  /// No description provided for @pluginDiceResultMessage.
+  ///
+  /// In ko, this message translates to:
+  /// **'{goal} — {outcome} (주사위 {roll} {bonus} = {total} / 성공 기준 {target})'**
+  String pluginDiceResultMessage(
+    Object goal,
+    Object outcome,
+    Object roll,
+    Object bonus,
+    Object total,
+    Object target,
+  );
+
+  /// No description provided for @pluginDicePreviewGoal.
+  ///
+  /// In ko, this message translates to:
+  /// **'고대 봉인을 해제한다'**
+  String get pluginDicePreviewGoal;
+
+  /// No description provided for @pluginDicePreviewBonusReason.
+  ///
+  /// In ko, this message translates to:
+  /// **'별의 인도와 마법 도구'**
+  String get pluginDicePreviewBonusReason;
+
+  /// No description provided for @pluginMenuTitle.
+  ///
+  /// In ko, this message translates to:
+  /// **'플러그인'**
+  String get pluginMenuTitle;
+
+  /// No description provided for @pluginEndingSuggestTitle.
+  ///
+  /// In ko, this message translates to:
+  /// **'이야기가 결말에 다다랐어요'**
+  String get pluginEndingSuggestTitle;
+
+  /// No description provided for @pluginEndingSuggestBody.
+  ///
+  /// In ko, this message translates to:
+  /// **'지금 엔딩을 보거나, 무시하고 이야기를 계속할 수 있어요.'**
+  String get pluginEndingSuggestBody;
+
+  /// No description provided for @pluginEndingSuggestView.
+  ///
+  /// In ko, this message translates to:
+  /// **'엔딩 보기'**
+  String get pluginEndingSuggestView;
+
+  /// No description provided for @pluginEndingSuggestContinue.
+  ///
+  /// In ko, this message translates to:
+  /// **'계속하기'**
+  String get pluginEndingSuggestContinue;
+
+  /// No description provided for @pluginEndingFinishButton.
+  ///
+  /// In ko, this message translates to:
+  /// **'이야기 마무리하기'**
+  String get pluginEndingFinishButton;
+
+  /// No description provided for @pluginEndingGenerating.
+  ///
+  /// In ko, this message translates to:
+  /// **'엔딩을 쓰는 중...'**
+  String get pluginEndingGenerating;
+
+  /// No description provided for @pluginEndingCollection.
+  ///
+  /// In ko, this message translates to:
+  /// **'엔딩 모음'**
+  String get pluginEndingCollection;
+
+  /// No description provided for @pluginEndingCollectionCount.
+  ///
+  /// In ko, this message translates to:
+  /// **'{count}개 보관'**
+  String pluginEndingCollectionCount(Object count);
+
+  /// No description provided for @pluginEndingCollectionEmpty.
+  ///
+  /// In ko, this message translates to:
+  /// **'아직 감상한 엔딩이 없어요.'**
+  String get pluginEndingCollectionEmpty;
+
+  /// No description provided for @pluginEndingTapToRead.
+  ///
+  /// In ko, this message translates to:
+  /// **'탭하여 에필로그 읽기 ›'**
+  String get pluginEndingTapToRead;
+
+  /// No description provided for @pluginEndingContinueTitle.
+  ///
+  /// In ko, this message translates to:
+  /// **'이어하기'**
+  String get pluginEndingContinueTitle;
+
+  /// No description provided for @pluginEndingContinueDescription.
+  ///
+  /// In ko, this message translates to:
+  /// **'선택한 시점에서부터 이어서 플레이할 수 있어요.'**
+  String get pluginEndingContinueDescription;
+
+  /// No description provided for @pluginEndingAfterEpilogue.
+  ///
+  /// In ko, this message translates to:
+  /// **'에필로그 이후부터'**
+  String get pluginEndingAfterEpilogue;
+
+  /// No description provided for @pluginEndingBeforeEnding.
+  ///
+  /// In ko, this message translates to:
+  /// **'엔딩 직전 시점부터'**
+  String get pluginEndingBeforeEnding;
+
+  /// No description provided for @pluginEndingFailure.
+  ///
+  /// In ko, this message translates to:
+  /// **'엔딩을 만들지 못했어요: {error}'**
+  String pluginEndingFailure(Object error);
+
+  /// No description provided for @pluginEndingDeleteConfirm.
+  ///
+  /// In ko, this message translates to:
+  /// **'이 엔딩을 엔딩 모음에서 지울까요?'**
+  String get pluginEndingDeleteConfirm;
+
+  /// No description provided for @pluginEndingAutoSuggest.
+  ///
+  /// In ko, this message translates to:
+  /// **'엔딩 자동 제안'**
+  String get pluginEndingAutoSuggest;
+
+  /// No description provided for @pluginOn.
+  ///
+  /// In ko, this message translates to:
+  /// **'켜짐'**
+  String get pluginOn;
+
+  /// No description provided for @pluginOff.
+  ///
+  /// In ko, this message translates to:
+  /// **'꺼짐'**
+  String get pluginOff;
+
+  /// No description provided for @pluginTierListEmpty.
+  ///
+  /// In ko, this message translates to:
+  /// **'티어 리스트가 설정되지 않았어요.'**
+  String get pluginTierListEmpty;
+
+  /// No description provided for @pluginLovelineBanner.
+  ///
+  /// In ko, this message translates to:
+  /// **'달라지는 관계를 한눈에'**
+  String get pluginLovelineBanner;
+
+  /// No description provided for @pluginLovelineEmpty.
+  ///
+  /// In ko, this message translates to:
+  /// **'아직 이어진 러브라인이 없어요.'**
+  String get pluginLovelineEmpty;
+
+  /// No description provided for @pluginLovelineScore.
+  ///
+  /// In ko, this message translates to:
+  /// **'호감도 {score}'**
+  String pluginLovelineScore(Object score);
+
+  /// No description provided for @pluginEpilogueTitle.
+  ///
+  /// In ko, this message translates to:
+  /// **'에필로그'**
+  String get pluginEpilogueTitle;
 }
 
 class _AppLocalizationsDelegate

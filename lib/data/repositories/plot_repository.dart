@@ -2,6 +2,7 @@ import 'package:drift/drift.dart';
 
 import '../db/database.dart';
 import '../import/character_card_parser.dart';
+import '../plugins/plot_plugin_settings.dart';
 
 /// 플롯 1건 + 대화량(해당 플롯의 모든 세션에 쌓인 메시지 수) 요약.
 /// 제작 탭의 플롯 목록이 사용한다.
@@ -128,6 +129,13 @@ class PlotRepository {
         depthPromptDepth: Value(instructions.depthPromptDepth),
         depthPromptRole: Value(instructions.depthPromptRole),
       ),
+    );
+  }
+
+  /// 플롯 편집 > 플러그인 탭 저장.
+  Future<void> updatePluginSettings(int plotId, PlotPluginSettings settings) {
+    return (_db.update(_db.plots)..where((p) => p.id.equals(plotId))).write(
+      PlotsCompanion(pluginSettings: Value(settings.toJsonString())),
     );
   }
 

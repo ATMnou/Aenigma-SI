@@ -1227,5 +1227,307 @@
   "aiPresetStopHint": "One per line, up to 4. Write a line break as \\n",
   "aiPresetContextTokensLabel": "Context token limit",
   "aiPresetContextTokensHint": "e.g. 32000 (blank = no limit)",
-  "aiPresetContextTokensDescription": "Drops the oldest messages so the prompt plus the reply stays under this value. Token counts are estimates, so set it a little below the model's limit."
+  "aiPresetContextTokensDescription": "Drops the oldest messages so the prompt plus the reply stays under this value. Token counts are estimates, so set it a little below the model's limit.",
+  "plotEditTabPlugin": "Plugins",
+  "pluginCategoryStoryEvents": "Story events",
+  "pluginCategoryWorld": "World settings",
+  "pluginTabTitle": "Plugins",
+  "pluginTabDescription": "Plugins you turn on apply to story chats of this plot.\nThe AI updates them with hidden tags in its replies, so they work best with models that follow instructions well.",
+  "pluginSuddenEventTitle": "Sudden event",
+  "pluginSuddenEventDescription": "An event starts in the situations you set. Players try to reach a gauge goal within limited turns.",
+  "pluginSuddenEventTriggersTitle": "Trigger situations (optional)",
+  "pluginSuddenEventTriggersDescription": "You can write up to {max} situations that start an event.",
+  "@pluginSuddenEventTriggersDescription": {
+    "placeholders": {
+      "max": {
+        "type": "Object"
+      }
+    }
+  },
+  "pluginSuddenEventTriggersEmpty": "No situations yet. Write one if you want events to open at specific moments.",
+  "pluginSuddenEventAddTrigger": "Add situation",
+  "pluginSuddenEventTriggerHint": "e.g. When the player's lie is about to be exposed",
+  "pluginEndingTitle": "Ending",
+  "pluginEndingDescription": "When the story reaches its end, players can see an ending card and an epilogue.",
+  "pluginDiceTitle": "Dice event",
+  "pluginDiceDescription": "At key moments the player rolls the dice. The result decides success or failure.",
+  "pluginDiceFrequent": "Often",
+  "pluginDiceCritical": "Key moments only",
+  "pluginDiceFrequentCaption": "Dice appear often, whenever an action has an uncertain outcome",
+  "pluginDiceCriticalCaption": "Dice appear only at major turning points or crises",
+  "pluginDiceThemeTitle": "Dice theme",
+  "pluginDicePreview": "Preview",
+  "diceThemeBasic": "Basic",
+  "diceThemeSchoolDesk": "School desk",
+  "diceThemeSpace": "Space exploration",
+  "diceThemeOccult": "Occult",
+  "diceThemePancakeButter": "Pancake butter",
+  "diceThemeRomanticRose": "Romantic rose",
+  "pluginQuestTitle": "Quests",
+  "pluginQuestDescription": "The AI adds and completes goals as the story flows.\nPlayers can remove goals they don't want.",
+  "pluginQuestIntroHint": "You can set starting quests in the Intro tab.",
+  "pluginClockTitle": "Calendar & clock",
+  "pluginClockDescription": "Keeps the in-story date and time on screen. Time moves on as the conversation flows.",
+  "pluginClockDisplayItems": "Show",
+  "pluginClockShowYear": "Year",
+  "pluginClockShowMonthDay": "Month/day",
+  "pluginClockShowWeekday": "Day of week",
+  "pluginClockShowTime": "Time",
+  "pluginClockIntroHint": "You can set the starting date and time in the Intro tab.",
+  "pluginTierListTitle": "Tier list",
+  "pluginTierListDescription": "Characters' tiers change based on your criteria and the conversation. Players can see everyone's current tier, including their own, at a glance.",
+  "pluginTierListIntroHint": "Be sure to set up the tier list in the Intro tab.",
+  "pluginLovelineTitle": "Loveline",
+  "pluginLovelineDescription": "See at a glance how relationships between characters change with the conversation.",
+  "pluginLovelineIntroHint": "You can set starting relationships in the Intro tab.",
+  "pluginSuddenEventHelp": "⚔️ Reach the goal within limited turns\nAt a decisive moment during play, a sudden event begins.\n• When it starts, a goal and a gauge appear on screen. Reach the goal within the turn limit to succeed! (e.g. bring suspicion to 20 or below in 3 turns / raise persuasion to 70 or above in 5 turns)\n• The gauge is made fresh for each situation — suspicion, obsession, persuasion, stamina and more. Some must be lowered, others raised.\n• Every turn the gauge moves with your reply, along with the reason it moved.\n• If the gauge hits the extreme, you fail at once even with turns left — answer carefully!\n\n🎭 The story branches on the result\nThe result is reflected in the story right away, changing how characters act from then on.",
+  "pluginEndingHelp": "🏁 Watching an ending\n① AI suggestion: when the story naturally reaches an end, the AI suggests an ending first. Accept it to see the ending, or ignore it and keep playing.\n② Your choice: to wrap up whenever you want, tap '+' left of the input box > 'Ending' > 'Finish the story'.\n\n📖 Ending cards & epilogues\nYou get an ending card and an epilogue about what happened after. Endings you've seen stay in the 'Ending collection'.\n\nTo stop the suggestions, turn off 'Suggest endings' in the chat menu.",
+  "pluginDiceHelp": "🎲 Let the dice decide the story's fate\nAt decisive moments — dodging a deadly attack, finding a hidden clue, persuading someone — a d20 check appears.\n• Roll plus bonus at or above the target is a success.\n• A 20 is a critical success, a 1 a critical failure!\n• If you fail, you can roll again or accept the result and keep going.\n• Pick a special dice theme that fits the mood of your story.",
+  "pluginQuestHelp": "📋 Track and complete quests\n• As the story moves, the AI adds quests and moves finished ones to Completed.\n• The latest quest is shown at the top of the chat. Tap it to see all active and completed quests.\n• Remove quests you don't want with the ✕ button.",
+  "pluginClockHelp": "⏰ What is the calendar & clock?\nIt keeps the in-story date and time pinned to the top of the chat, so you always know when the story is without scrolling back.\n\n⏳ Time flows with the story\nIt starts from the moment the creator set and moves on by itself as the story goes.\n• Sleeping, traveling far, or finishing a meal moves the clock forward accordingly.\n※ Story time is independent of real time. Since the AI advances it by reading the conversation, it may sometimes not match the scene — just mention the correct time in the chat and later replies will follow it.",
+  "pluginTierListHelp": "📈 Tiers change in real time\nAs the conversation goes on and events happen, everyone's position shifts by itself.\n• Tiers rise and fall with the flow of the story.\n• Promotions and demotions are announced right in the chat.\n• Open '+' left of the input box > 'Tier list' anytime to see where everyone stands.",
+  "pluginLovelineHelp": "💞 See how relationships change moment to moment\nBased on the story, the AI tracks relationship changes and shows what two characters are to each other right now.\n• Open '+' left of the input box > 'Loveline' to check current relationships anytime.",
+  "pluginIntroSetupTitle": "Plugin starting state",
+  "pluginIntroSetupDescription": "The state when a chat starts from this intro. Set it per intro version.",
+  "pluginIntroClockLabel": "Start date & time",
+  "pluginIntroQuestsLabel": "Starting quests",
+  "pluginIntroCount": "{count}",
+  "@pluginIntroCount": {
+    "placeholders": {
+      "count": {
+        "type": "Object"
+      }
+    }
+  },
+  "pluginIntroTierListSummary": "{title} · {count} tiers",
+  "@pluginIntroTierListSummary": {
+    "placeholders": {
+      "title": {
+        "type": "Object"
+      },
+      "count": {
+        "type": "Object"
+      }
+    }
+  },
+  "pluginIntroRequired": "Setup needed",
+  "pluginIntroLovelineLabel": "Starting loveline",
+  "pluginIntroNotSet": "None",
+  "pluginQuestEditorHint": "e.g. 🏰 Register as an adventurer at the guild desk",
+  "pluginQuestEditorAdd": "Add quest",
+  "pluginTierEditorTitle": "Tier list setup",
+  "pluginTierEditorNameLabel": "Title",
+  "pluginTierEditorNameHint": "e.g. The Demon King's Legion",
+  "pluginTierEditorCriteriaLabel": "Tier criteria",
+  "pluginTierEditorCriteriaHint": "e.g. How much the Demon King trusts them and their influence in the legion. Great deeds promote, failure or betrayal demotes.",
+  "pluginTierEditorTiersLabel": "Tiers (highest first)",
+  "pluginTierEditorTierHint": "Tier name",
+  "pluginTierEditorAddTier": "Add tier",
+  "pluginTierEditorMembersLabel": "Placement",
+  "pluginTierEditorMembersDescription": "Choose the starting tier of each person on the list.",
+  "pluginTierEditorUnplaced": "Not placed",
+  "pluginTierEditorNeedTiers": "Add tiers first.",
+  "pluginPlayerLabel": "Player (you)",
+  "pluginLoveEditorAdd": "Add relationship",
+  "pluginLoveEditorRelationLabel": "Relationship",
+  "pluginLoveEditorRelationHint": "e.g. childhood friends, crush",
+  "pluginLoveEditorScoreLabel": "Affection {score}",
+  "@pluginLoveEditorScoreLabel": {
+    "placeholders": {
+      "score": {
+        "type": "Object"
+      }
+    }
+  },
+  "pluginLoveEditorEmpty": "No relationships yet. The AI may add new ones as the story goes.",
+  "pluginQuestCurrentGoal": "Current goal ({count})",
+  "@pluginQuestCurrentGoal": {
+    "placeholders": {
+      "count": {
+        "type": "Object"
+      }
+    }
+  },
+  "pluginQuestTabActive": "Active",
+  "pluginQuestTabDone": "Completed",
+  "pluginQuestEmptyActive": "No active quests.",
+  "pluginQuestEmptyDone": "No completed quests.",
+  "pluginEventTurnsLeft": "{count} turns left",
+  "@pluginEventTurnsLeft": {
+    "placeholders": {
+      "count": {
+        "type": "Object"
+      }
+    }
+  },
+  "pluginEventSuccess": "Success",
+  "pluginEventFail": "Failed",
+  "pluginNoticeEventStart": "Sudden event started",
+  "pluginNoticeEventSuccess": "Sudden event succeeded · {goal}",
+  "@pluginNoticeEventSuccess": {
+    "placeholders": {
+      "goal": {
+        "type": "Object"
+      }
+    }
+  },
+  "pluginNoticeEventFail": "Sudden event failed · {goal}",
+  "@pluginNoticeEventFail": {
+    "placeholders": {
+      "goal": {
+        "type": "Object"
+      }
+    }
+  },
+  "pluginNoticeTierUp": "{name} promoted · {from} → {to}",
+  "@pluginNoticeTierUp": {
+    "placeholders": {
+      "name": {
+        "type": "Object"
+      },
+      "from": {
+        "type": "Object"
+      },
+      "to": {
+        "type": "Object"
+      }
+    }
+  },
+  "pluginNoticeTierDown": "{name} demoted · {from} → {to}",
+  "@pluginNoticeTierDown": {
+    "placeholders": {
+      "name": {
+        "type": "Object"
+      },
+      "from": {
+        "type": "Object"
+      },
+      "to": {
+        "type": "Object"
+      }
+    }
+  },
+  "pluginNoticeTierPlaced": "{name} · {tier}",
+  "@pluginNoticeTierPlaced": {
+    "placeholders": {
+      "name": {
+        "type": "Object"
+      },
+      "tier": {
+        "type": "Object"
+      }
+    }
+  },
+  "pluginNoticeQuestAdded": "New quest · {title}",
+  "@pluginNoticeQuestAdded": {
+    "placeholders": {
+      "title": {
+        "type": "Object"
+      }
+    }
+  },
+  "pluginNoticeQuestDone": "Quest complete · {title}",
+  "@pluginNoticeQuestDone": {
+    "placeholders": {
+      "title": {
+        "type": "Object"
+      }
+    }
+  },
+  "pluginNoticeLoveChanged": "{a} ♥ {b} · {relation}",
+  "@pluginNoticeLoveChanged": {
+    "placeholders": {
+      "a": {
+        "type": "Object"
+      },
+      "b": {
+        "type": "Object"
+      },
+      "relation": {
+        "type": "Object"
+      }
+    }
+  },
+  "pluginDiceGoalLabel": "Goal",
+  "pluginDiceTargetLabel": "Target",
+  "pluginDiceBonusLabel": "Bonus",
+  "pluginDiceRollButton": "Roll the dice of fate",
+  "pluginDiceRerollButton": "Roll again",
+  "pluginDiceAcceptButton": "Continue with this",
+  "pluginDiceCriticalSuccess": "Critical success!",
+  "pluginDiceSuccess": "Success",
+  "pluginDiceFailure": "Failure",
+  "pluginDiceCriticalFailure": "Critical failure...",
+  "pluginDiceSkipped": "Moved on without rolling",
+  "pluginDiceResultMessage": "{goal} — {outcome} (roll {roll} {bonus} = {total} / target {target})",
+  "@pluginDiceResultMessage": {
+    "placeholders": {
+      "goal": {
+        "type": "Object"
+      },
+      "outcome": {
+        "type": "Object"
+      },
+      "roll": {
+        "type": "Object"
+      },
+      "bonus": {
+        "type": "Object"
+      },
+      "total": {
+        "type": "Object"
+      },
+      "target": {
+        "type": "Object"
+      }
+    }
+  },
+  "pluginDicePreviewGoal": "Break the ancient seal",
+  "pluginDicePreviewBonusReason": "Guidance of the stars and a magic tool",
+  "pluginMenuTitle": "Plugins",
+  "pluginEndingSuggestTitle": "The story has reached an ending",
+  "pluginEndingSuggestBody": "See the ending now, or ignore it and keep the story going.",
+  "pluginEndingSuggestView": "See ending",
+  "pluginEndingSuggestContinue": "Keep going",
+  "pluginEndingFinishButton": "Finish the story",
+  "pluginEndingGenerating": "Writing the ending...",
+  "pluginEndingCollection": "Ending collection",
+  "pluginEndingCollectionCount": "{count} saved",
+  "@pluginEndingCollectionCount": {
+    "placeholders": {
+      "count": {
+        "type": "Object"
+      }
+    }
+  },
+  "pluginEndingCollectionEmpty": "You haven't seen any endings yet.",
+  "pluginEndingTapToRead": "Tap to read the epilogue ›",
+  "pluginEndingContinueTitle": "Continue",
+  "pluginEndingContinueDescription": "Keep playing from the point you choose.",
+  "pluginEndingAfterEpilogue": "After the epilogue",
+  "pluginEndingBeforeEnding": "Right before the ending",
+  "pluginEndingFailure": "Couldn't create the ending: {error}",
+  "@pluginEndingFailure": {
+    "placeholders": {
+      "error": {
+        "type": "Object"
+      }
+    }
+  },
+  "pluginEndingDeleteConfirm": "Remove this ending from the collection?",
+  "pluginEndingAutoSuggest": "Suggest endings",
+  "pluginOn": "On",
+  "pluginOff": "Off",
+  "pluginTierListEmpty": "The tier list has not been set up.",
+  "pluginLovelineBanner": "Changing relationships at a glance",
+  "pluginLovelineEmpty": "No lovelines yet.",
+  "pluginLovelineScore": "Affection {score}",
+  "@pluginLovelineScore": {
+    "placeholders": {
+      "score": {
+        "type": "Object"
+      }
+    }
+  },
+  "pluginEpilogueTitle": "Epilogue"
 }

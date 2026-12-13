@@ -2795,4 +2795,491 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get aiPresetContextTokensDescription =>
       'Drops the oldest messages so the prompt plus the reply stays under this value. Token counts are estimates, so set it a little below the model\'s limit.';
+
+  @override
+  String get plotEditTabPlugin => 'Plugins';
+
+  @override
+  String get pluginCategoryStoryEvents => 'Story events';
+
+  @override
+  String get pluginCategoryWorld => 'World settings';
+
+  @override
+  String get pluginTabTitle => 'Plugins';
+
+  @override
+  String get pluginTabDescription =>
+      'Plugins you turn on apply to story chats of this plot.\nThe AI updates them with hidden tags in its replies, so they work best with models that follow instructions well.';
+
+  @override
+  String get pluginSuddenEventTitle => 'Sudden event';
+
+  @override
+  String get pluginSuddenEventDescription =>
+      'An event starts in the situations you set. Players try to reach a gauge goal within limited turns.';
+
+  @override
+  String get pluginSuddenEventTriggersTitle => 'Trigger situations (optional)';
+
+  @override
+  String pluginSuddenEventTriggersDescription(Object max) {
+    return 'You can write up to $max situations that start an event.';
+  }
+
+  @override
+  String get pluginSuddenEventTriggersEmpty =>
+      'No situations yet. Write one if you want events to open at specific moments.';
+
+  @override
+  String get pluginSuddenEventAddTrigger => 'Add situation';
+
+  @override
+  String get pluginSuddenEventTriggerHint =>
+      'e.g. When the player\'s lie is about to be exposed';
+
+  @override
+  String get pluginEndingTitle => 'Ending';
+
+  @override
+  String get pluginEndingDescription =>
+      'When the story reaches its end, players can see an ending card and an epilogue.';
+
+  @override
+  String get pluginDiceTitle => 'Dice event';
+
+  @override
+  String get pluginDiceDescription =>
+      'At key moments the player rolls the dice. The result decides success or failure.';
+
+  @override
+  String get pluginDiceFrequent => 'Often';
+
+  @override
+  String get pluginDiceCritical => 'Key moments only';
+
+  @override
+  String get pluginDiceFrequentCaption =>
+      'Dice appear often, whenever an action has an uncertain outcome';
+
+  @override
+  String get pluginDiceCriticalCaption =>
+      'Dice appear only at major turning points or crises';
+
+  @override
+  String get pluginDiceThemeTitle => 'Dice theme';
+
+  @override
+  String get pluginDicePreview => 'Preview';
+
+  @override
+  String get diceThemeBasic => 'Basic';
+
+  @override
+  String get diceThemeSchoolDesk => 'School desk';
+
+  @override
+  String get diceThemeSpace => 'Space exploration';
+
+  @override
+  String get diceThemeOccult => 'Occult';
+
+  @override
+  String get diceThemePancakeButter => 'Pancake butter';
+
+  @override
+  String get diceThemeRomanticRose => 'Romantic rose';
+
+  @override
+  String get pluginQuestTitle => 'Quests';
+
+  @override
+  String get pluginQuestDescription =>
+      'The AI adds and completes goals as the story flows.\nPlayers can remove goals they don\'t want.';
+
+  @override
+  String get pluginQuestIntroHint =>
+      'You can set starting quests in the Intro tab.';
+
+  @override
+  String get pluginClockTitle => 'Calendar & clock';
+
+  @override
+  String get pluginClockDescription =>
+      'Keeps the in-story date and time on screen. Time moves on as the conversation flows.';
+
+  @override
+  String get pluginClockDisplayItems => 'Show';
+
+  @override
+  String get pluginClockShowYear => 'Year';
+
+  @override
+  String get pluginClockShowMonthDay => 'Month/day';
+
+  @override
+  String get pluginClockShowWeekday => 'Day of week';
+
+  @override
+  String get pluginClockShowTime => 'Time';
+
+  @override
+  String get pluginClockIntroHint =>
+      'You can set the starting date and time in the Intro tab.';
+
+  @override
+  String get pluginTierListTitle => 'Tier list';
+
+  @override
+  String get pluginTierListDescription =>
+      'Characters\' tiers change based on your criteria and the conversation. Players can see everyone\'s current tier, including their own, at a glance.';
+
+  @override
+  String get pluginTierListIntroHint =>
+      'Be sure to set up the tier list in the Intro tab.';
+
+  @override
+  String get pluginLovelineTitle => 'Loveline';
+
+  @override
+  String get pluginLovelineDescription =>
+      'See at a glance how relationships between characters change with the conversation.';
+
+  @override
+  String get pluginLovelineIntroHint =>
+      'You can set starting relationships in the Intro tab.';
+
+  @override
+  String get pluginSuddenEventHelp =>
+      '⚔️ Reach the goal within limited turns\nAt a decisive moment during play, a sudden event begins.\n• When it starts, a goal and a gauge appear on screen. Reach the goal within the turn limit to succeed! (e.g. bring suspicion to 20 or below in 3 turns / raise persuasion to 70 or above in 5 turns)\n• The gauge is made fresh for each situation — suspicion, obsession, persuasion, stamina and more. Some must be lowered, others raised.\n• Every turn the gauge moves with your reply, along with the reason it moved.\n• If the gauge hits the extreme, you fail at once even with turns left — answer carefully!\n\n🎭 The story branches on the result\nThe result is reflected in the story right away, changing how characters act from then on.';
+
+  @override
+  String get pluginEndingHelp =>
+      '🏁 Watching an ending\n① AI suggestion: when the story naturally reaches an end, the AI suggests an ending first. Accept it to see the ending, or ignore it and keep playing.\n② Your choice: to wrap up whenever you want, tap \'+\' left of the input box > \'Ending\' > \'Finish the story\'.\n\n📖 Ending cards & epilogues\nYou get an ending card and an epilogue about what happened after. Endings you\'ve seen stay in the \'Ending collection\'.\n\nTo stop the suggestions, turn off \'Suggest endings\' in the chat menu.';
+
+  @override
+  String get pluginDiceHelp =>
+      '🎲 Let the dice decide the story\'s fate\nAt decisive moments — dodging a deadly attack, finding a hidden clue, persuading someone — a d20 check appears.\n• Roll plus bonus at or above the target is a success.\n• A 20 is a critical success, a 1 a critical failure!\n• If you fail, you can roll again or accept the result and keep going.\n• Pick a special dice theme that fits the mood of your story.';
+
+  @override
+  String get pluginQuestHelp =>
+      '📋 Track and complete quests\n• As the story moves, the AI adds quests and moves finished ones to Completed.\n• The latest quest is shown at the top of the chat. Tap it to see all active and completed quests.\n• Remove quests you don\'t want with the ✕ button.';
+
+  @override
+  String get pluginClockHelp =>
+      '⏰ What is the calendar & clock?\nIt keeps the in-story date and time pinned to the top of the chat, so you always know when the story is without scrolling back.\n\n⏳ Time flows with the story\nIt starts from the moment the creator set and moves on by itself as the story goes.\n• Sleeping, traveling far, or finishing a meal moves the clock forward accordingly.\n※ Story time is independent of real time. Since the AI advances it by reading the conversation, it may sometimes not match the scene — just mention the correct time in the chat and later replies will follow it.';
+
+  @override
+  String get pluginTierListHelp =>
+      '📈 Tiers change in real time\nAs the conversation goes on and events happen, everyone\'s position shifts by itself.\n• Tiers rise and fall with the flow of the story.\n• Promotions and demotions are announced right in the chat.\n• Open \'+\' left of the input box > \'Tier list\' anytime to see where everyone stands.';
+
+  @override
+  String get pluginLovelineHelp =>
+      '💞 See how relationships change moment to moment\nBased on the story, the AI tracks relationship changes and shows what two characters are to each other right now.\n• Open \'+\' left of the input box > \'Loveline\' to check current relationships anytime.';
+
+  @override
+  String get pluginIntroSetupTitle => 'Plugin starting state';
+
+  @override
+  String get pluginIntroSetupDescription =>
+      'The state when a chat starts from this intro. Set it per intro version.';
+
+  @override
+  String get pluginIntroClockLabel => 'Start date & time';
+
+  @override
+  String get pluginIntroQuestsLabel => 'Starting quests';
+
+  @override
+  String pluginIntroCount(Object count) {
+    return '$count';
+  }
+
+  @override
+  String pluginIntroTierListSummary(Object title, Object count) {
+    return '$title · $count tiers';
+  }
+
+  @override
+  String get pluginIntroRequired => 'Setup needed';
+
+  @override
+  String get pluginIntroLovelineLabel => 'Starting loveline';
+
+  @override
+  String get pluginIntroNotSet => 'None';
+
+  @override
+  String get pluginQuestEditorHint =>
+      'e.g. 🏰 Register as an adventurer at the guild desk';
+
+  @override
+  String get pluginQuestEditorAdd => 'Add quest';
+
+  @override
+  String get pluginTierEditorTitle => 'Tier list setup';
+
+  @override
+  String get pluginTierEditorNameLabel => 'Title';
+
+  @override
+  String get pluginTierEditorNameHint => 'e.g. The Demon King\'s Legion';
+
+  @override
+  String get pluginTierEditorCriteriaLabel => 'Tier criteria';
+
+  @override
+  String get pluginTierEditorCriteriaHint =>
+      'e.g. How much the Demon King trusts them and their influence in the legion. Great deeds promote, failure or betrayal demotes.';
+
+  @override
+  String get pluginTierEditorTiersLabel => 'Tiers (highest first)';
+
+  @override
+  String get pluginTierEditorTierHint => 'Tier name';
+
+  @override
+  String get pluginTierEditorAddTier => 'Add tier';
+
+  @override
+  String get pluginTierEditorMembersLabel => 'Placement';
+
+  @override
+  String get pluginTierEditorMembersDescription =>
+      'Choose the starting tier of each person on the list.';
+
+  @override
+  String get pluginTierEditorUnplaced => 'Not placed';
+
+  @override
+  String get pluginTierEditorNeedTiers => 'Add tiers first.';
+
+  @override
+  String get pluginPlayerLabel => 'Player (you)';
+
+  @override
+  String get pluginLoveEditorAdd => 'Add relationship';
+
+  @override
+  String get pluginLoveEditorRelationLabel => 'Relationship';
+
+  @override
+  String get pluginLoveEditorRelationHint => 'e.g. childhood friends, crush';
+
+  @override
+  String pluginLoveEditorScoreLabel(Object score) {
+    return 'Affection $score';
+  }
+
+  @override
+  String get pluginLoveEditorEmpty =>
+      'No relationships yet. The AI may add new ones as the story goes.';
+
+  @override
+  String pluginQuestCurrentGoal(Object count) {
+    return 'Current goal ($count)';
+  }
+
+  @override
+  String get pluginQuestTabActive => 'Active';
+
+  @override
+  String get pluginQuestTabDone => 'Completed';
+
+  @override
+  String get pluginQuestEmptyActive => 'No active quests.';
+
+  @override
+  String get pluginQuestEmptyDone => 'No completed quests.';
+
+  @override
+  String pluginEventTurnsLeft(Object count) {
+    return '$count turns left';
+  }
+
+  @override
+  String get pluginEventSuccess => 'Success';
+
+  @override
+  String get pluginEventFail => 'Failed';
+
+  @override
+  String get pluginNoticeEventStart => 'Sudden event started';
+
+  @override
+  String pluginNoticeEventSuccess(Object goal) {
+    return 'Sudden event succeeded · $goal';
+  }
+
+  @override
+  String pluginNoticeEventFail(Object goal) {
+    return 'Sudden event failed · $goal';
+  }
+
+  @override
+  String pluginNoticeTierUp(Object name, Object from, Object to) {
+    return '$name promoted · $from → $to';
+  }
+
+  @override
+  String pluginNoticeTierDown(Object name, Object from, Object to) {
+    return '$name demoted · $from → $to';
+  }
+
+  @override
+  String pluginNoticeTierPlaced(Object name, Object tier) {
+    return '$name · $tier';
+  }
+
+  @override
+  String pluginNoticeQuestAdded(Object title) {
+    return 'New quest · $title';
+  }
+
+  @override
+  String pluginNoticeQuestDone(Object title) {
+    return 'Quest complete · $title';
+  }
+
+  @override
+  String pluginNoticeLoveChanged(Object a, Object b, Object relation) {
+    return '$a ♥ $b · $relation';
+  }
+
+  @override
+  String get pluginDiceGoalLabel => 'Goal';
+
+  @override
+  String get pluginDiceTargetLabel => 'Target';
+
+  @override
+  String get pluginDiceBonusLabel => 'Bonus';
+
+  @override
+  String get pluginDiceRollButton => 'Roll the dice of fate';
+
+  @override
+  String get pluginDiceRerollButton => 'Roll again';
+
+  @override
+  String get pluginDiceAcceptButton => 'Continue with this';
+
+  @override
+  String get pluginDiceCriticalSuccess => 'Critical success!';
+
+  @override
+  String get pluginDiceSuccess => 'Success';
+
+  @override
+  String get pluginDiceFailure => 'Failure';
+
+  @override
+  String get pluginDiceCriticalFailure => 'Critical failure...';
+
+  @override
+  String get pluginDiceSkipped => 'Moved on without rolling';
+
+  @override
+  String pluginDiceResultMessage(
+    Object goal,
+    Object outcome,
+    Object roll,
+    Object bonus,
+    Object total,
+    Object target,
+  ) {
+    return '$goal — $outcome (roll $roll $bonus = $total / target $target)';
+  }
+
+  @override
+  String get pluginDicePreviewGoal => 'Break the ancient seal';
+
+  @override
+  String get pluginDicePreviewBonusReason =>
+      'Guidance of the stars and a magic tool';
+
+  @override
+  String get pluginMenuTitle => 'Plugins';
+
+  @override
+  String get pluginEndingSuggestTitle => 'The story has reached an ending';
+
+  @override
+  String get pluginEndingSuggestBody =>
+      'See the ending now, or ignore it and keep the story going.';
+
+  @override
+  String get pluginEndingSuggestView => 'See ending';
+
+  @override
+  String get pluginEndingSuggestContinue => 'Keep going';
+
+  @override
+  String get pluginEndingFinishButton => 'Finish the story';
+
+  @override
+  String get pluginEndingGenerating => 'Writing the ending...';
+
+  @override
+  String get pluginEndingCollection => 'Ending collection';
+
+  @override
+  String pluginEndingCollectionCount(Object count) {
+    return '$count saved';
+  }
+
+  @override
+  String get pluginEndingCollectionEmpty =>
+      'You haven\'t seen any endings yet.';
+
+  @override
+  String get pluginEndingTapToRead => 'Tap to read the epilogue ›';
+
+  @override
+  String get pluginEndingContinueTitle => 'Continue';
+
+  @override
+  String get pluginEndingContinueDescription =>
+      'Keep playing from the point you choose.';
+
+  @override
+  String get pluginEndingAfterEpilogue => 'After the epilogue';
+
+  @override
+  String get pluginEndingBeforeEnding => 'Right before the ending';
+
+  @override
+  String pluginEndingFailure(Object error) {
+    return 'Couldn\'t create the ending: $error';
+  }
+
+  @override
+  String get pluginEndingDeleteConfirm =>
+      'Remove this ending from the collection?';
+
+  @override
+  String get pluginEndingAutoSuggest => 'Suggest endings';
+
+  @override
+  String get pluginOn => 'On';
+
+  @override
+  String get pluginOff => 'Off';
+
+  @override
+  String get pluginTierListEmpty => 'The tier list has not been set up.';
+
+  @override
+  String get pluginLovelineBanner => 'Changing relationships at a glance';
+
+  @override
+  String get pluginLovelineEmpty => 'No lovelines yet.';
+
+  @override
+  String pluginLovelineScore(Object score) {
+    return 'Affection $score';
+  }
+
+  @override
+  String get pluginEpilogueTitle => 'Epilogue';
 }

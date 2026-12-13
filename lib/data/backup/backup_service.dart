@@ -80,6 +80,8 @@ class BackupService {
       'vnCharacterExpressions':
           (await _db.select(_db.vnCharacterExpressions).get()).map((r) => r.toJson()).toList(),
       'vnChoices': (await _db.select(_db.vnChoices).get()).map((r) => r.toJson()).toList(),
+      'chatPluginStates': (await _db.select(_db.chatPluginStates).get()).map((r) => r.toJson()).toList(),
+      'plotEndings': (await _db.select(_db.plotEndings).get()).map((r) => r.toJson()).toList(),
     };
 
     final appSupportDir = await getApplicationSupportDirectory();
@@ -176,6 +178,8 @@ class BackupService {
     final vnBackgroundsJson = rowsFor('vnBackgrounds');
     final vnCharacterExpressionsJson = rowsFor('vnCharacterExpressions');
     final vnChoicesJson = rowsFor('vnChoices');
+    final chatPluginStatesJson = rowsFor('chatPluginStates');
+    final plotEndingsJson = rowsFor('plotEndings');
 
     final oldImagesDir = manifest['imagesDir'] as String? ?? '';
     final appSupportDir = await getApplicationSupportDirectory();
@@ -207,6 +211,8 @@ class BackupService {
 
     await _db.transaction(() async {
       // 자식 -> 부모 순서로 기존 데이터를 모두 비운다.
+      await _db.delete(_db.chatPluginStates).go();
+      await _db.delete(_db.plotEndings).go();
       await _db.delete(_db.chatMessages).go();
       await _db.delete(_db.chatTurns).go();
       await _db.delete(_db.chatMemorySummaries).go();
@@ -296,6 +302,14 @@ class BackupService {
             : row;
         await _db.into(_db.chatMessages).insert(remapped, mode: InsertMode.insertOrReplace);
       }
+      for (final json in chatPluginStatesJson) {
+        final row = ChatPluginState.fromJson(json);
+        await _db.into(_db.chatPluginStates).insert(row, mode: InsertMode.insertOrReplace);
+      }
+      for (final json in plotEndingsJson) {
+        final row = PlotEnding.fromJson(json);
+        await _db.into(_db.plotEndings).insert(row, mode: InsertMode.insertOrReplace);
+      }
       for (final json in chatMemorySummariesJson) {
         final row = ChatMemorySummary.fromJson(json);
         await _db.into(_db.chatMemorySummaries).insert(row, mode: InsertMode.insertOrReplace);
@@ -375,6 +389,8 @@ class BackupService {
   Future<void> resetAll() async {
     await _db.transaction(() async {
       // 자식 -> 부모 순서로 모든 데이터를 비운다(restoreFromBytes와 같은 순서).
+      await _db.delete(_db.chatPluginStates).go();
+      await _db.delete(_db.plotEndings).go();
       await _db.delete(_db.chatMessages).go();
       await _db.delete(_db.chatTurns).go();
       await _db.delete(_db.tokenUsageLogs).go();

@@ -2702,4 +2702,472 @@ class AppLocalizationsJa extends AppLocalizations {
   @override
   String get aiPresetContextTokensDescription =>
       '返答を含めた長さがこの値を超えないように、古いメッセージから外します。トークン数は推定値なので、モデルの上限より少し小さくすると安全です。';
+
+  @override
+  String get plotEditTabPlugin => 'プラグイン';
+
+  @override
+  String get pluginCategoryStoryEvents => '展開イベント';
+
+  @override
+  String get pluginCategoryWorld => '背景設定';
+
+  @override
+  String get pluginTabTitle => 'プラグイン';
+
+  @override
+  String get pluginTabDescription =>
+      'オンにしたプラグインはこのプロットのストーリーチャットに適用されます。\nAIが応答に隠したタグで状態を更新するため、指示によく従うモデルほど正確に動作します。';
+
+  @override
+  String get pluginSuddenEventTitle => '突発イベント';
+
+  @override
+  String get pluginSuddenEventDescription =>
+      '設定した状況でイベントが始まります。限られたターン内でゲージの目標に挑戦できます。';
+
+  @override
+  String get pluginSuddenEventTriggersTitle => '発動状況（任意）';
+
+  @override
+  String pluginSuddenEventTriggersDescription(Object max) {
+    return 'イベントが始まる状況を最大$max個まで書けます。';
+  }
+
+  @override
+  String get pluginSuddenEventTriggersEmpty =>
+      '状況がまだありません。好きなタイミングでイベントを開きたい場合は状況を書いてください。';
+
+  @override
+  String get pluginSuddenEventAddTrigger => '状況を追加';
+
+  @override
+  String get pluginSuddenEventTriggerHint => '例：プレイヤーの嘘がばれそうになったとき';
+
+  @override
+  String get pluginEndingTitle => 'エンディング';
+
+  @override
+  String get pluginEndingDescription => '物語が結末に達すると、エンディングカードとエピローグを見られます。';
+
+  @override
+  String get pluginDiceTitle => 'ダイスイベント';
+
+  @override
+  String get pluginDiceDescription => '重要な瞬間にプレイヤーが自分でダイスを振ります。その結果で成否が決まります。';
+
+  @override
+  String get pluginDiceFrequent => '頻繁に登場';
+
+  @override
+  String get pluginDiceCritical => '決定的な瞬間のみ';
+
+  @override
+  String get pluginDiceFrequentCaption => '結果が不確かな行動のたびにダイスがよく登場します';
+
+  @override
+  String get pluginDiceCriticalCaption => '物語の重要な分岐点や危機のときだけダイスが登場します';
+
+  @override
+  String get pluginDiceThemeTitle => 'ダイスのテーマ';
+
+  @override
+  String get pluginDicePreview => 'プレビュー';
+
+  @override
+  String get diceThemeBasic => 'ベーシック';
+
+  @override
+  String get diceThemeSchoolDesk => '学校の机';
+
+  @override
+  String get diceThemeSpace => '宇宙探検';
+
+  @override
+  String get diceThemeOccult => 'オカルト';
+
+  @override
+  String get diceThemePancakeButter => 'パンケーキバター';
+
+  @override
+  String get diceThemeRomanticRose => 'ロマンティックローズ';
+
+  @override
+  String get pluginQuestTitle => 'クエスト';
+
+  @override
+  String get pluginQuestDescription =>
+      'AIが物語の流れに合わせて目標を追加・完了します。\nプレイヤーは不要な目標をリストから消せます。';
+
+  @override
+  String get pluginQuestIntroHint => 'イントロタブで初期クエストを設定できます。';
+
+  @override
+  String get pluginClockTitle => 'カレンダー・時計';
+
+  @override
+  String get pluginClockDescription => '物語の中の日付と時間を画面上に表示し続けます。会話が進むと時間も進みます。';
+
+  @override
+  String get pluginClockDisplayItems => '表示する項目';
+
+  @override
+  String get pluginClockShowYear => '年を表示';
+
+  @override
+  String get pluginClockShowMonthDay => '月/日';
+
+  @override
+  String get pluginClockShowWeekday => '曜日を表示';
+
+  @override
+  String get pluginClockShowTime => '時間';
+
+  @override
+  String get pluginClockIntroHint => 'イントロタブで初期の日付・時間を設定できます。';
+
+  @override
+  String get pluginTierListTitle => 'ティアリスト';
+
+  @override
+  String get pluginTierListDescription =>
+      '設定した基準と会話内容によってキャラクターのティアが変わります。プレイヤーは自分とキャラクターの現在のティアを一目で確認できます。';
+
+  @override
+  String get pluginTierListIntroHint => 'イントロタブで必ずティアリストを設定してください。';
+
+  @override
+  String get pluginLovelineTitle => 'ラブライン';
+
+  @override
+  String get pluginLovelineDescription => '会話によって変わるキャラクターたちのラブラインを一目で確認できます。';
+
+  @override
+  String get pluginLovelineIntroHint => 'イントロタブで初期のラブラインを設定できます。';
+
+  @override
+  String get pluginSuddenEventHelp =>
+      '⚔️ 制限ターン内に目標を達成しよう\nプレイ中に決定的な瞬間が来ると突発イベントが始まります。\n• イベントが始まると目標とゲージが画面に表示されます。制限ターン内に目標を達成すれば成功！（例：3ターン以内に疑いを20以下に／5ターン以内に説得を70以上に）\n• ゲージは状況に合わせて毎回新しく作られます。疑い、執着、説得、体力など——下げれば成功のものも、上げれば成功のものもあります。\n• 毎ターン、あなたの返答でゲージが上下し、その理由も表示されます。\n• ゲージが極端に達すると、ターンが残っていても即失敗。慎重に答えましょう！\n\n🎭 結果によって物語が分岐します\nイベントの結果はすぐに次の展開に反映されます。';
+
+  @override
+  String get pluginEndingHelp =>
+      '🏁 エンディングを見る\n① AI自動提案：物語が自然に結末に達すると、AIが先にエンディングを提案します。受け入れて見るか、無視して続けられます。\n② 自分で見る：好きなタイミングで終わらせたいときは、入力欄左の「+」ボタン >「エンディング」で「物語を締めくくる」を選んでください。\n\n📖 エンディングカード＆エピローグ\nエンディングカードと、その後を描いたエピローグが表示されます。一度見たエンディングは「エンディング集」でいつでも見返せます。\n\n自動提案が不要なら、チャットメニュー >「エンディング自動提案」でオフにできます。';
+
+  @override
+  String get pluginDiceHelp =>
+      '🎲 ダイスで物語の運命を決めよう\n危険な攻撃をかわす、隠された手がかりを探す、誰かを説得する——そんな決定的な瞬間に20面ダイスの判定が登場します。\n• 出目と補正値の合計が目標値以上なら成功です。\n• 20なら大成功、1なら大失敗！\n• 失敗しても振り直すか、結果を受け入れて物語を続けられます。\n• 作品の雰囲気に合う特別なダイステーマを選べます。';
+
+  @override
+  String get pluginQuestHelp =>
+      '📋 クエストを確認して達成しよう\n• ストーリーの進行に合わせてAIがクエストを追加し、達成したものは完了に移します。\n• 最新のクエストがプレイ画面上部に表示され、タップすると進行中・完了のクエストをすべて確認できます。\n• 不要なクエストは✕ボタンで削除できます。';
+
+  @override
+  String get pluginClockHelp =>
+      '⏰ カレンダー・時計とは？\n物語の中の日付と時間をチャット画面の一番上に常に表示する機能です。会話をさかのぼらなくても、今が物語のいつなのかすぐ分かります。\n\n⏳ 物語が進むと時間も流れます\n日付と時間はクリエイターが決めた時点から始まり、物語の進行に合わせて自然に進みます。\n• 眠って目覚める、遠くへ移動する、食事を終えるなど時間のかかる場面を過ぎると、その分時間が進みます。\n※ 物語の時間は実際の時刻とは関係なく、会話内容に応じて進みます。場面と合わない時点が表示された場合は、会話で時点を伝えると以降の応答に反映されます。';
+
+  @override
+  String get pluginTierListHelp =>
+      '📈 会話が進むとティアがリアルタイムで変わります\n会話が続き事件が起きるたびに、人物の位置が自然に動きます。\n• 物語の流れに合わせて人物のティアが自動で上下します。\n• 昇格や降格が起きるとチャット画面ですぐにお知らせします。\n• いつでも入力欄左の「+」ボタン >「ティアリスト」で、今みんながどこにいるか確認できます。';
+
+  @override
+  String get pluginLovelineHelp =>
+      '💞 刻々と変わるキャラクターたちの関係を一目で確認しよう\n物語の流れをもとにAIが関係の変化を把握し、二人が今どんな関係かを自動で反映します。\n• 入力欄左の「+」ボタン >「ラブライン」でいつでも現在の関係を確認できます。';
+
+  @override
+  String get pluginIntroSetupTitle => 'プラグイン初期設定';
+
+  @override
+  String get pluginIntroSetupDescription =>
+      'このイントロで始めたときの状態です。イントロのバージョンごとに設定します。';
+
+  @override
+  String get pluginIntroClockLabel => '開始日時';
+
+  @override
+  String get pluginIntroQuestsLabel => '初期クエスト';
+
+  @override
+  String pluginIntroCount(Object count) {
+    return '$count件';
+  }
+
+  @override
+  String pluginIntroTierListSummary(Object title, Object count) {
+    return '$title・ティア$count個';
+  }
+
+  @override
+  String get pluginIntroRequired => '設定が必要';
+
+  @override
+  String get pluginIntroLovelineLabel => '初期ラブライン';
+
+  @override
+  String get pluginIntroNotSet => 'なし';
+
+  @override
+  String get pluginQuestEditorHint => '例：🏰 ギルドの受付で冒険者登録をする';
+
+  @override
+  String get pluginQuestEditorAdd => 'クエストを追加';
+
+  @override
+  String get pluginTierEditorTitle => 'ティアリスト設定';
+
+  @override
+  String get pluginTierEditorNameLabel => 'タイトル';
+
+  @override
+  String get pluginTierEditorNameHint => '例：魔王軍団';
+
+  @override
+  String get pluginTierEditorCriteriaLabel => 'ティアの基準';
+
+  @override
+  String get pluginTierEditorCriteriaHint =>
+      '例：魔王に認められた度合いと軍団内での影響力。大きな手柄で昇格し、失敗や裏切りで降格します。';
+
+  @override
+  String get pluginTierEditorTiersLabel => 'ティア（高い順）';
+
+  @override
+  String get pluginTierEditorTierHint => 'ティア名';
+
+  @override
+  String get pluginTierEditorAddTier => 'ティアを追加';
+
+  @override
+  String get pluginTierEditorMembersLabel => '人物の配置';
+
+  @override
+  String get pluginTierEditorMembersDescription => 'リストに載せる人物の最初のティアを選んでください。';
+
+  @override
+  String get pluginTierEditorUnplaced => '未配置';
+
+  @override
+  String get pluginTierEditorNeedTiers => '先にティアを追加してください。';
+
+  @override
+  String get pluginPlayerLabel => 'プレイヤー（自分）';
+
+  @override
+  String get pluginLoveEditorAdd => '関係を追加';
+
+  @override
+  String get pluginLoveEditorRelationLabel => '関係';
+
+  @override
+  String get pluginLoveEditorRelationHint => '例：幼なじみ、片思い';
+
+  @override
+  String pluginLoveEditorScoreLabel(Object score) {
+    return '好感度 $score';
+  }
+
+  @override
+  String get pluginLoveEditorEmpty => 'まだ関係がありません。物語の流れでAIが新しい関係を追加することもあります。';
+
+  @override
+  String pluginQuestCurrentGoal(Object count) {
+    return '現在の目標（$count）';
+  }
+
+  @override
+  String get pluginQuestTabActive => '進行中';
+
+  @override
+  String get pluginQuestTabDone => '完了';
+
+  @override
+  String get pluginQuestEmptyActive => '進行中のクエストはありません。';
+
+  @override
+  String get pluginQuestEmptyDone => '完了したクエストはありません。';
+
+  @override
+  String pluginEventTurnsLeft(Object count) {
+    return '残り$countターン';
+  }
+
+  @override
+  String get pluginEventSuccess => '成功';
+
+  @override
+  String get pluginEventFail => '失敗';
+
+  @override
+  String get pluginNoticeEventStart => '突発イベント開始';
+
+  @override
+  String pluginNoticeEventSuccess(Object goal) {
+    return '突発イベント成功・$goal';
+  }
+
+  @override
+  String pluginNoticeEventFail(Object goal) {
+    return '突発イベント失敗・$goal';
+  }
+
+  @override
+  String pluginNoticeTierUp(Object name, Object from, Object to) {
+    return '$name 昇格・$from → $to';
+  }
+
+  @override
+  String pluginNoticeTierDown(Object name, Object from, Object to) {
+    return '$name 降格・$from → $to';
+  }
+
+  @override
+  String pluginNoticeTierPlaced(Object name, Object tier) {
+    return '$name・$tier';
+  }
+
+  @override
+  String pluginNoticeQuestAdded(Object title) {
+    return '新しいクエスト・$title';
+  }
+
+  @override
+  String pluginNoticeQuestDone(Object title) {
+    return 'クエスト完了・$title';
+  }
+
+  @override
+  String pluginNoticeLoveChanged(Object a, Object b, Object relation) {
+    return '$a ♥ $b・$relation';
+  }
+
+  @override
+  String get pluginDiceGoalLabel => '目標';
+
+  @override
+  String get pluginDiceTargetLabel => '成功基準';
+
+  @override
+  String get pluginDiceBonusLabel => 'ボーナス';
+
+  @override
+  String get pluginDiceRollButton => '運命のダイスを振る';
+
+  @override
+  String get pluginDiceRerollButton => '振り直す';
+
+  @override
+  String get pluginDiceAcceptButton => 'この結果で続ける';
+
+  @override
+  String get pluginDiceCriticalSuccess => '大成功！';
+
+  @override
+  String get pluginDiceSuccess => '成功';
+
+  @override
+  String get pluginDiceFailure => '失敗';
+
+  @override
+  String get pluginDiceCriticalFailure => '大失敗…';
+
+  @override
+  String get pluginDiceSkipped => 'ダイスを振らずに進みました';
+
+  @override
+  String pluginDiceResultMessage(
+    Object goal,
+    Object outcome,
+    Object roll,
+    Object bonus,
+    Object total,
+    Object target,
+  ) {
+    return '$goal — $outcome（出目 $roll $bonus = $total / 成功基準 $target）';
+  }
+
+  @override
+  String get pluginDicePreviewGoal => '古代の封印を解く';
+
+  @override
+  String get pluginDicePreviewBonusReason => '星の導きと魔法の道具';
+
+  @override
+  String get pluginMenuTitle => 'プラグイン';
+
+  @override
+  String get pluginEndingSuggestTitle => '物語が結末に達しました';
+
+  @override
+  String get pluginEndingSuggestBody => '今エンディングを見るか、無視して物語を続けられます。';
+
+  @override
+  String get pluginEndingSuggestView => 'エンディングを見る';
+
+  @override
+  String get pluginEndingSuggestContinue => '続ける';
+
+  @override
+  String get pluginEndingFinishButton => '物語を締めくくる';
+
+  @override
+  String get pluginEndingGenerating => 'エンディングを執筆中…';
+
+  @override
+  String get pluginEndingCollection => 'エンディング集';
+
+  @override
+  String pluginEndingCollectionCount(Object count) {
+    return '$count件保管';
+  }
+
+  @override
+  String get pluginEndingCollectionEmpty => 'まだ見たエンディングはありません。';
+
+  @override
+  String get pluginEndingTapToRead => 'タップしてエピローグを読む ›';
+
+  @override
+  String get pluginEndingContinueTitle => '続きから';
+
+  @override
+  String get pluginEndingContinueDescription => '選んだ時点から続けてプレイできます。';
+
+  @override
+  String get pluginEndingAfterEpilogue => 'エピローグの後から';
+
+  @override
+  String get pluginEndingBeforeEnding => 'エンディング直前から';
+
+  @override
+  String pluginEndingFailure(Object error) {
+    return 'エンディングを作成できませんでした：$error';
+  }
+
+  @override
+  String get pluginEndingDeleteConfirm => 'このエンディングをエンディング集から削除しますか？';
+
+  @override
+  String get pluginEndingAutoSuggest => 'エンディング自動提案';
+
+  @override
+  String get pluginOn => 'オン';
+
+  @override
+  String get pluginOff => 'オフ';
+
+  @override
+  String get pluginTierListEmpty => 'ティアリストが設定されていません。';
+
+  @override
+  String get pluginLovelineBanner => '変わる関係を一目で';
+
+  @override
+  String get pluginLovelineEmpty => 'まだラブラインはありません。';
+
+  @override
+  String pluginLovelineScore(Object score) {
+    return '好感度 $score';
+  }
+
+  @override
+  String get pluginEpilogueTitle => 'エピローグ';
 }

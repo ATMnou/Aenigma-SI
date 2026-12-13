@@ -1227,5 +1227,307 @@
   "aiPresetStopHint": "1行に1つ、最大4つ。改行は\\nと書きます",
   "aiPresetContextTokensLabel": "コンテキストのトークン上限",
   "aiPresetContextTokensHint": "例：32000（空欄で無制限）",
-  "aiPresetContextTokensDescription": "返答を含めた長さがこの値を超えないように、古いメッセージから外します。トークン数は推定値なので、モデルの上限より少し小さくすると安全です。"
+  "aiPresetContextTokensDescription": "返答を含めた長さがこの値を超えないように、古いメッセージから外します。トークン数は推定値なので、モデルの上限より少し小さくすると安全です。",
+  "plotEditTabPlugin": "プラグイン",
+  "pluginCategoryStoryEvents": "展開イベント",
+  "pluginCategoryWorld": "背景設定",
+  "pluginTabTitle": "プラグイン",
+  "pluginTabDescription": "オンにしたプラグインはこのプロットのストーリーチャットに適用されます。\nAIが応答に隠したタグで状態を更新するため、指示によく従うモデルほど正確に動作します。",
+  "pluginSuddenEventTitle": "突発イベント",
+  "pluginSuddenEventDescription": "設定した状況でイベントが始まります。限られたターン内でゲージの目標に挑戦できます。",
+  "pluginSuddenEventTriggersTitle": "発動状況（任意）",
+  "pluginSuddenEventTriggersDescription": "イベントが始まる状況を最大{max}個まで書けます。",
+  "@pluginSuddenEventTriggersDescription": {
+    "placeholders": {
+      "max": {
+        "type": "Object"
+      }
+    }
+  },
+  "pluginSuddenEventTriggersEmpty": "状況がまだありません。好きなタイミングでイベントを開きたい場合は状況を書いてください。",
+  "pluginSuddenEventAddTrigger": "状況を追加",
+  "pluginSuddenEventTriggerHint": "例：プレイヤーの嘘がばれそうになったとき",
+  "pluginEndingTitle": "エンディング",
+  "pluginEndingDescription": "物語が結末に達すると、エンディングカードとエピローグを見られます。",
+  "pluginDiceTitle": "ダイスイベント",
+  "pluginDiceDescription": "重要な瞬間にプレイヤーが自分でダイスを振ります。その結果で成否が決まります。",
+  "pluginDiceFrequent": "頻繁に登場",
+  "pluginDiceCritical": "決定的な瞬間のみ",
+  "pluginDiceFrequentCaption": "結果が不確かな行動のたびにダイスがよく登場します",
+  "pluginDiceCriticalCaption": "物語の重要な分岐点や危機のときだけダイスが登場します",
+  "pluginDiceThemeTitle": "ダイスのテーマ",
+  "pluginDicePreview": "プレビュー",
+  "diceThemeBasic": "ベーシック",
+  "diceThemeSchoolDesk": "学校の机",
+  "diceThemeSpace": "宇宙探検",
+  "diceThemeOccult": "オカルト",
+  "diceThemePancakeButter": "パンケーキバター",
+  "diceThemeRomanticRose": "ロマンティックローズ",
+  "pluginQuestTitle": "クエスト",
+  "pluginQuestDescription": "AIが物語の流れに合わせて目標を追加・完了します。\nプレイヤーは不要な目標をリストから消せます。",
+  "pluginQuestIntroHint": "イントロタブで初期クエストを設定できます。",
+  "pluginClockTitle": "カレンダー・時計",
+  "pluginClockDescription": "物語の中の日付と時間を画面上に表示し続けます。会話が進むと時間も進みます。",
+  "pluginClockDisplayItems": "表示する項目",
+  "pluginClockShowYear": "年を表示",
+  "pluginClockShowMonthDay": "月/日",
+  "pluginClockShowWeekday": "曜日を表示",
+  "pluginClockShowTime": "時間",
+  "pluginClockIntroHint": "イントロタブで初期の日付・時間を設定できます。",
+  "pluginTierListTitle": "ティアリスト",
+  "pluginTierListDescription": "設定した基準と会話内容によってキャラクターのティアが変わります。プレイヤーは自分とキャラクターの現在のティアを一目で確認できます。",
+  "pluginTierListIntroHint": "イントロタブで必ずティアリストを設定してください。",
+  "pluginLovelineTitle": "ラブライン",
+  "pluginLovelineDescription": "会話によって変わるキャラクターたちのラブラインを一目で確認できます。",
+  "pluginLovelineIntroHint": "イントロタブで初期のラブラインを設定できます。",
+  "pluginSuddenEventHelp": "⚔️ 制限ターン内に目標を達成しよう\nプレイ中に決定的な瞬間が来ると突発イベントが始まります。\n• イベントが始まると目標とゲージが画面に表示されます。制限ターン内に目標を達成すれば成功！（例：3ターン以内に疑いを20以下に／5ターン以内に説得を70以上に）\n• ゲージは状況に合わせて毎回新しく作られます。疑い、執着、説得、体力など——下げれば成功のものも、上げれば成功のものもあります。\n• 毎ターン、あなたの返答でゲージが上下し、その理由も表示されます。\n• ゲージが極端に達すると、ターンが残っていても即失敗。慎重に答えましょう！\n\n🎭 結果によって物語が分岐します\nイベントの結果はすぐに次の展開に反映されます。",
+  "pluginEndingHelp": "🏁 エンディングを見る\n① AI自動提案：物語が自然に結末に達すると、AIが先にエンディングを提案します。受け入れて見るか、無視して続けられます。\n② 自分で見る：好きなタイミングで終わらせたいときは、入力欄左の「+」ボタン >「エンディング」で「物語を締めくくる」を選んでください。\n\n📖 エンディングカード＆エピローグ\nエンディングカードと、その後を描いたエピローグが表示されます。一度見たエンディングは「エンディング集」でいつでも見返せます。\n\n自動提案が不要なら、チャットメニュー >「エンディング自動提案」でオフにできます。",
+  "pluginDiceHelp": "🎲 ダイスで物語の運命を決めよう\n危険な攻撃をかわす、隠された手がかりを探す、誰かを説得する——そんな決定的な瞬間に20面ダイスの判定が登場します。\n• 出目と補正値の合計が目標値以上なら成功です。\n• 20なら大成功、1なら大失敗！\n• 失敗しても振り直すか、結果を受け入れて物語を続けられます。\n• 作品の雰囲気に合う特別なダイステーマを選べます。",
+  "pluginQuestHelp": "📋 クエストを確認して達成しよう\n• ストーリーの進行に合わせてAIがクエストを追加し、達成したものは完了に移します。\n• 最新のクエストがプレイ画面上部に表示され、タップすると進行中・完了のクエストをすべて確認できます。\n• 不要なクエストは✕ボタンで削除できます。",
+  "pluginClockHelp": "⏰ カレンダー・時計とは？\n物語の中の日付と時間をチャット画面の一番上に常に表示する機能です。会話をさかのぼらなくても、今が物語のいつなのかすぐ分かります。\n\n⏳ 物語が進むと時間も流れます\n日付と時間はクリエイターが決めた時点から始まり、物語の進行に合わせて自然に進みます。\n• 眠って目覚める、遠くへ移動する、食事を終えるなど時間のかかる場面を過ぎると、その分時間が進みます。\n※ 物語の時間は実際の時刻とは関係なく、会話内容に応じて進みます。場面と合わない時点が表示された場合は、会話で時点を伝えると以降の応答に反映されます。",
+  "pluginTierListHelp": "📈 会話が進むとティアがリアルタイムで変わります\n会話が続き事件が起きるたびに、人物の位置が自然に動きます。\n• 物語の流れに合わせて人物のティアが自動で上下します。\n• 昇格や降格が起きるとチャット画面ですぐにお知らせします。\n• いつでも入力欄左の「+」ボタン >「ティアリスト」で、今みんながどこにいるか確認できます。",
+  "pluginLovelineHelp": "💞 刻々と変わるキャラクターたちの関係を一目で確認しよう\n物語の流れをもとにAIが関係の変化を把握し、二人が今どんな関係かを自動で反映します。\n• 入力欄左の「+」ボタン >「ラブライン」でいつでも現在の関係を確認できます。",
+  "pluginIntroSetupTitle": "プラグイン初期設定",
+  "pluginIntroSetupDescription": "このイントロで始めたときの状態です。イントロのバージョンごとに設定します。",
+  "pluginIntroClockLabel": "開始日時",
+  "pluginIntroQuestsLabel": "初期クエスト",
+  "pluginIntroCount": "{count}件",
+  "@pluginIntroCount": {
+    "placeholders": {
+      "count": {
+        "type": "Object"
+      }
+    }
+  },
+  "pluginIntroTierListSummary": "{title}・ティア{count}個",
+  "@pluginIntroTierListSummary": {
+    "placeholders": {
+      "title": {
+        "type": "Object"
+      },
+      "count": {
+        "type": "Object"
+      }
+    }
+  },
+  "pluginIntroRequired": "設定が必要",
+  "pluginIntroLovelineLabel": "初期ラブライン",
+  "pluginIntroNotSet": "なし",
+  "pluginQuestEditorHint": "例：🏰 ギルドの受付で冒険者登録をする",
+  "pluginQuestEditorAdd": "クエストを追加",
+  "pluginTierEditorTitle": "ティアリスト設定",
+  "pluginTierEditorNameLabel": "タイトル",
+  "pluginTierEditorNameHint": "例：魔王軍団",
+  "pluginTierEditorCriteriaLabel": "ティアの基準",
+  "pluginTierEditorCriteriaHint": "例：魔王に認められた度合いと軍団内での影響力。大きな手柄で昇格し、失敗や裏切りで降格します。",
+  "pluginTierEditorTiersLabel": "ティア（高い順）",
+  "pluginTierEditorTierHint": "ティア名",
+  "pluginTierEditorAddTier": "ティアを追加",
+  "pluginTierEditorMembersLabel": "人物の配置",
+  "pluginTierEditorMembersDescription": "リストに載せる人物の最初のティアを選んでください。",
+  "pluginTierEditorUnplaced": "未配置",
+  "pluginTierEditorNeedTiers": "先にティアを追加してください。",
+  "pluginPlayerLabel": "プレイヤー（自分）",
+  "pluginLoveEditorAdd": "関係を追加",
+  "pluginLoveEditorRelationLabel": "関係",
+  "pluginLoveEditorRelationHint": "例：幼なじみ、片思い",
+  "pluginLoveEditorScoreLabel": "好感度 {score}",
+  "@pluginLoveEditorScoreLabel": {
+    "placeholders": {
+      "score": {
+        "type": "Object"
+      }
+    }
+  },
+  "pluginLoveEditorEmpty": "まだ関係がありません。物語の流れでAIが新しい関係を追加することもあります。",
+  "pluginQuestCurrentGoal": "現在の目標（{count}）",
+  "@pluginQuestCurrentGoal": {
+    "placeholders": {
+      "count": {
+        "type": "Object"
+      }
+    }
+  },
+  "pluginQuestTabActive": "進行中",
+  "pluginQuestTabDone": "完了",
+  "pluginQuestEmptyActive": "進行中のクエストはありません。",
+  "pluginQuestEmptyDone": "完了したクエストはありません。",
+  "pluginEventTurnsLeft": "残り{count}ターン",
+  "@pluginEventTurnsLeft": {
+    "placeholders": {
+      "count": {
+        "type": "Object"
+      }
+    }
+  },
+  "pluginEventSuccess": "成功",
+  "pluginEventFail": "失敗",
+  "pluginNoticeEventStart": "突発イベント開始",
+  "pluginNoticeEventSuccess": "突発イベント成功・{goal}",
+  "@pluginNoticeEventSuccess": {
+    "placeholders": {
+      "goal": {
+        "type": "Object"
+      }
+    }
+  },
+  "pluginNoticeEventFail": "突発イベント失敗・{goal}",
+  "@pluginNoticeEventFail": {
+    "placeholders": {
+      "goal": {
+        "type": "Object"
+      }
+    }
+  },
+  "pluginNoticeTierUp": "{name} 昇格・{from} → {to}",
+  "@pluginNoticeTierUp": {
+    "placeholders": {
+      "name": {
+        "type": "Object"
+      },
+      "from": {
+        "type": "Object"
+      },
+      "to": {
+        "type": "Object"
+      }
+    }
+  },
+  "pluginNoticeTierDown": "{name} 降格・{from} → {to}",
+  "@pluginNoticeTierDown": {
+    "placeholders": {
+      "name": {
+        "type": "Object"
+      },
+      "from": {
+        "type": "Object"
+      },
+      "to": {
+        "type": "Object"
+      }
+    }
+  },
+  "pluginNoticeTierPlaced": "{name}・{tier}",
+  "@pluginNoticeTierPlaced": {
+    "placeholders": {
+      "name": {
+        "type": "Object"
+      },
+      "tier": {
+        "type": "Object"
+      }
+    }
+  },
+  "pluginNoticeQuestAdded": "新しいクエスト・{title}",
+  "@pluginNoticeQuestAdded": {
+    "placeholders": {
+      "title": {
+        "type": "Object"
+      }
+    }
+  },
+  "pluginNoticeQuestDone": "クエスト完了・{title}",
+  "@pluginNoticeQuestDone": {
+    "placeholders": {
+      "title": {
+        "type": "Object"
+      }
+    }
+  },
+  "pluginNoticeLoveChanged": "{a} ♥ {b}・{relation}",
+  "@pluginNoticeLoveChanged": {
+    "placeholders": {
+      "a": {
+        "type": "Object"
+      },
+      "b": {
+        "type": "Object"
+      },
+      "relation": {
+        "type": "Object"
+      }
+    }
+  },
+  "pluginDiceGoalLabel": "目標",
+  "pluginDiceTargetLabel": "成功基準",
+  "pluginDiceBonusLabel": "ボーナス",
+  "pluginDiceRollButton": "運命のダイスを振る",
+  "pluginDiceRerollButton": "振り直す",
+  "pluginDiceAcceptButton": "この結果で続ける",
+  "pluginDiceCriticalSuccess": "大成功！",
+  "pluginDiceSuccess": "成功",
+  "pluginDiceFailure": "失敗",
+  "pluginDiceCriticalFailure": "大失敗…",
+  "pluginDiceSkipped": "ダイスを振らずに進みました",
+  "pluginDiceResultMessage": "{goal} — {outcome}（出目 {roll} {bonus} = {total} / 成功基準 {target}）",
+  "@pluginDiceResultMessage": {
+    "placeholders": {
+      "goal": {
+        "type": "Object"
+      },
+      "outcome": {
+        "type": "Object"
+      },
+      "roll": {
+        "type": "Object"
+      },
+      "bonus": {
+        "type": "Object"
+      },
+      "total": {
+        "type": "Object"
+      },
+      "target": {
+        "type": "Object"
+      }
+    }
+  },
+  "pluginDicePreviewGoal": "古代の封印を解く",
+  "pluginDicePreviewBonusReason": "星の導きと魔法の道具",
+  "pluginMenuTitle": "プラグイン",
+  "pluginEndingSuggestTitle": "物語が結末に達しました",
+  "pluginEndingSuggestBody": "今エンディングを見るか、無視して物語を続けられます。",
+  "pluginEndingSuggestView": "エンディングを見る",
+  "pluginEndingSuggestContinue": "続ける",
+  "pluginEndingFinishButton": "物語を締めくくる",
+  "pluginEndingGenerating": "エンディングを執筆中…",
+  "pluginEndingCollection": "エンディング集",
+  "pluginEndingCollectionCount": "{count}件保管",
+  "@pluginEndingCollectionCount": {
+    "placeholders": {
+      "count": {
+        "type": "Object"
+      }
+    }
+  },
+  "pluginEndingCollectionEmpty": "まだ見たエンディングはありません。",
+  "pluginEndingTapToRead": "タップしてエピローグを読む ›",
+  "pluginEndingContinueTitle": "続きから",
+  "pluginEndingContinueDescription": "選んだ時点から続けてプレイできます。",
+  "pluginEndingAfterEpilogue": "エピローグの後から",
+  "pluginEndingBeforeEnding": "エンディング直前から",
+  "pluginEndingFailure": "エンディングを作成できませんでした：{error}",
+  "@pluginEndingFailure": {
+    "placeholders": {
+      "error": {
+        "type": "Object"
+      }
+    }
+  },
+  "pluginEndingDeleteConfirm": "このエンディングをエンディング集から削除しますか？",
+  "pluginEndingAutoSuggest": "エンディング自動提案",
+  "pluginOn": "オン",
+  "pluginOff": "オフ",
+  "pluginTierListEmpty": "ティアリストが設定されていません。",
+  "pluginLovelineBanner": "変わる関係を一目で",
+  "pluginLovelineEmpty": "まだラブラインはありません。",
+  "pluginLovelineScore": "好感度 {score}",
+  "@pluginLovelineScore": {
+    "placeholders": {
+      "score": {
+        "type": "Object"
+      }
+    }
+  },
+  "pluginEpilogueTitle": "エピローグ"
 }

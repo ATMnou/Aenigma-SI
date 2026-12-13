@@ -1,5 +1,6 @@
 import 'dart:convert';
 import 'dart:io';
+import 'dart:math';
 
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
@@ -25,7 +26,14 @@ import '../data/repositories/chat_turn_repository.dart';
 import '../data/repositories/conversation_profile_repository.dart';
 import '../data/repositories/plot_conversation_profile_repository.dart';
 import '../data/repositories/plot_repository.dart';
+import '../data/plugins/plot_plugin_settings.dart';
+import '../data/plugins/plugin_prompt.dart';
+import '../data/plugins/plugin_state.dart';
+import '../data/repositories/plot_ending_repository.dart';
+import '../data/repositories/plugin_state_repository.dart';
 import '../l10n/app_localizations.dart';
+import '../widgets/plugins/chat_plugin_widgets.dart';
+import '../widgets/plugins/plugin_ui.dart';
 import '../widgets/chat_note_sheets.dart';
 import '../main.dart';
 import '../widgets/formatted_message_text.dart';
@@ -77,6 +85,9 @@ class _ChatScreenState extends State<ChatScreen> {
   late final ChatMemoryRepository _memoryRepo;
   late final AiChatService _aiChatService;
   late final ChatTransferService _chatTransferService;
+  late final PluginStateRepository _pluginRepo;
+  late final PlotEndingRepository _endingRepo;
+  late final Stream<Map<PluginStateKey, PluginState>> _pluginRecords;
   final ImageGenClient _imageGenClient = ImageGenClient();
   final SnapshotSettingsStore _snapshotSettingsStore = SnapshotSettingsStore();
   final LocalImageStore _localImageStore = LocalImageStore();
@@ -96,6 +107,15 @@ class _ChatScreenState extends State<ChatScreen> {
   String _streamingText = '';
   String _reasoningText = '';
   AiGenerationCancelToken? _cancelToken;
+
+  /// 플롯 편집 > 플러그인 탭에서 켠 플러그인과 인트로 버전별 초기 상태.
+  PlotPluginSettings _pluginSettings = const PlotPluginSettings();
+  List<IntroPluginSetup> _introSetups = const [];
+  int? _introTurnId;
+  bool _endingAutoSuggest = true;
+
+  /// 마지막으로 화면에 그린 플러그인 상태. '+' 메뉴의 티어 리스트/러브라인 시트가 쓴다.
+  PluginState _latestPluginState = const PluginState();
 
   /// 재시도 중인 턴 id. 새 버전이 완성될 때까지 이 턴의 기존 말풍선은 화면에서 미리 감춘다.
   int? _retryingTurnId;
@@ -123,6 +143,9 @@ class _ChatScreenState extends State<ChatScreen> {
     _memoryRepo = ChatMemoryRepository(db);
     _aiChatService = AiChatService(db: db);
     _chatTransferService = ChatTransferService(db);
+    _pluginRepo = PluginStateRepository(db);
+    _endingRepo = PlotEndingRepository(db);
+    _pluginRecords = _pluginRepo.watchSession(widget.sessionId);
     _loadSessionContext();
   }
 
@@ -134,6 +157,10 @@ class _ChatScreenState extends State<ChatScreen> {
     }
     final plot = await _plotRepo.getById(session.plotId);
     _characters = await _characterRepo.getByPlot(session.plotId);
+    _pluginSettings = PlotPluginSettings.fromJsonString(plot?.pluginSettings);
+    _introSetups = await _pluginRepo.introSetupsFor(session.plotId);
+    _introTurnId = (await _pluginRepo.introTurnOf(widget.sessionId))?.id;
+    _endingAutoSuggest = session.endingAutoSuggest;
     if (session.presetId != null) {
       _selectedPreset = await _presetRepo.getById(session.presetId!);
     } else {
@@ -645,6 +672,211 @@ class _ChatScreenState extends State<ChatScreen> {
   /// 조사 매크로(`[을;를]` 등)를 풀어준다.
   String _resolveJosa(String content) => KoreanJosaMacro.resolve(content);
 
+  // ── 플러그인 ──────────────────────────────────────────────
+
+  /// 타임라인 + 저장된 스냅샷으로 지금 플러그인 상태를 계산한다.
+  PluginState _resolvePluginState(List<ChatTimelineItem> items, Map<PluginStateKey, PluginState> records) {
+    var introIndex = 0;
+    for (final item in items) {
+      if (item.turn != null && item.turn!.id == _introTurnId) {
+        introIndex = item.turn!.activeVersionIndex;
+        break;
+      }
+    }
+    return PluginTimelineResolver.resolve(
+      turns: PluginTimelineResolver.turnsOf(items),
+      records: records,
+      initial: PluginStateRepository.initialFrom(_introSetups, introIndex),
+    ).state;
+  }
+
+  /// 티어 리스트/러브라인에 적힌 이름 → 화면 이름과 아바타. `{{user}}`는 지금 대화 프로필이다.
+  PluginMember _lookupMember(String raw) {
+    if (raw.trim() == pluginUserToken || pluginNamesMatch(raw, _profileName)) {
+      return PluginMember(name: _profileName, imagePath: _profileImagePath);
+    }
+    final character = _findCharacterByName(raw);
+    return PluginMember(name: character?.name ?? raw.trim(), imagePath: character?.imagePath);
+  }
+
+  List<PluginMenuEntry> _pluginMenuEntries(AppLocalizations l10n) => [
+        if (_pluginSettings.endingEnabled)
+          PluginMenuEntry(icon: Icons.auto_stories_outlined, label: l10n.pluginEndingTitle, onTap: _openEndingSheet),
+        if (_pluginSettings.questEnabled)
+          PluginMenuEntry(icon: Icons.flag_outlined, label: l10n.pluginQuestTitle, onTap: _openQuestSheet),
+        if (_pluginSettings.tierListEnabled)
+          PluginMenuEntry(
+            icon: Icons.leaderboard_outlined,
+            label: l10n.pluginTierListTitle,
+            onTap: () => showTierListSheet(context, tierList: _latestPluginState.tierList, lookup: _lookupMember),
+          ),
+        if (_pluginSettings.lovelineEnabled)
+          PluginMenuEntry(
+            icon: Icons.favorite_border,
+            label: l10n.pluginLovelineTitle,
+            onTap: () => showLovelineSheet(context, love: _latestPluginState.love, lookup: _lookupMember),
+          ),
+      ];
+
+  void _openQuestSheet() {
+    final plotId = _plotId;
+    if (plotId == null) return;
+    showQuestSheet(
+      context,
+      initial: _latestPluginState,
+      states: _pluginRepo
+          .watchSession(widget.sessionId)
+          .asyncMap((_) async => (await _pluginRepo.stateBefore(sessionId: widget.sessionId, plotId: plotId)).state),
+      onRemove: (quest) => _pluginRepo.updateCurrent(
+        sessionId: widget.sessionId,
+        plotId: plotId,
+        mutate: (state) => state.copyWith(
+          quests: state.quests.where((q) => q.done || !pluginNamesMatch(q.title, quest.title)).toList(),
+        ),
+      ),
+    );
+  }
+
+  void _openEndingSheet({bool autoStart = false}) {
+    final plotId = _plotId;
+    if (plotId == null) return;
+    showEndingSheet(
+      context,
+      plotId: plotId,
+      plotTitle: _plotTitle,
+      autoStart: autoStart,
+      onFinishStory: _finishStory,
+    );
+  }
+
+  /// '이야기 마무리하기'. 엔딩을 만들어 엔딩 모음에 저장하고 엔딩 카드를 보여준다. 에필로그
+  /// 이후부터 이어가기를 고르면 에필로그를 나레이션 턴으로 대화에 덧붙인다. 이어하기 중 하나를
+  /// 골랐으면(대화로 돌아가면) 엔딩 시트도 닫도록 true를 돌려준다.
+  Future<bool> _finishStory() async {
+    final l10n = AppLocalizations.of(context)!;
+    final preset = _selectedPreset;
+    final plotId = _plotId;
+    if (preset == null || plotId == null) {
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(l10n.chatSelectPresetFirstMessage)));
+      return false;
+    }
+    try {
+      final draft = await _aiChatService.generateEnding(
+        sessionId: widget.sessionId,
+        plotId: plotId,
+        preset: preset,
+        userProfileName: _profileName,
+        userProfileDescription: _profileDescription,
+      );
+      final endingId = await _endingRepo.add(
+        plotId: plotId,
+        sessionId: widget.sessionId,
+        title: draft.title,
+        summary: draft.summary,
+        epilogue: draft.epilogue,
+        tone: draft.tone,
+      );
+      final ending = await _endingRepo.getById(endingId);
+      if (ending == null || !mounted) return false;
+      final choice = await Navigator.of(context).push<EndingContinueChoice>(
+        MaterialPageRoute(
+          builder: (_) => EndingCardScreen(ending: ending, plotTitle: _plotTitle, showContinueOptions: true),
+        ),
+      );
+      if (choice == EndingContinueChoice.afterEpilogue) {
+        final turnId = await _turnRepo.createTurn(widget.sessionId);
+        await _turnRepo.addVersionMessages(
+          sessionId: widget.sessionId,
+          turnId: turnId,
+          versionIndex: 0,
+          segments: [ParsedSpeechSegment(senderType: MessageSender.narrator, content: ending.epilogue)],
+          resolveCharacterId: (_) => null,
+        );
+      }
+      return choice != null;
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(l10n.pluginEndingFailure(e))));
+      }
+      return false;
+    }
+  }
+
+  Future<void> _rollDice(ChatTurn turn) async {
+    final roll = Random().nextInt(20) + 1;
+    await _pluginRepo.updateRecord(
+      sessionId: widget.sessionId,
+      turnId: turn.id,
+      versionIndex: turn.activeVersionIndex,
+      mutate: (record) => record.dice == null
+          ? record
+          : record.copyWith(dice: record.dice!.copyWith(roll: roll, rollCount: record.dice!.rollCount + 1)),
+    );
+  }
+
+  /// 굴린 결과를 받아들이면 결과를 유저 메시지로 보내 이야기를 이어간다. 입력창에 쓰던 글이
+  /// 있으면 결과 아래에 함께 붙인다.
+  Future<void> _acceptDice(ChatTurn turn, DiceRequestState dice) async {
+    if (dice.roll == null || _generating) return;
+    final l10n = AppLocalizations.of(context)!;
+    await _pluginRepo.updateRecord(
+      sessionId: widget.sessionId,
+      turnId: turn.id,
+      versionIndex: turn.activeVersionIndex,
+      mutate: (record) => record.copyWith(dice: record.dice?.copyWith(resolved: true)),
+    );
+    final result = PluginLabels.diceResultMessage(l10n, dice, diceResultMarker);
+    final typed = _inputController.text.trim();
+    _inputController.text = typed.isEmpty ? result : '$result\n$typed';
+    await _sendMessage();
+  }
+
+  Future<void> _dismissEndingSuggestion(ChatTurn turn) {
+    return _pluginRepo.updateRecord(
+      sessionId: widget.sessionId,
+      turnId: turn.id,
+      versionIndex: turn.activeVersionIndex,
+      mutate: (record) => record.copyWith(endingDismissed: true),
+    );
+  }
+
+  /// 턴의 마지막 말풍선 아래에 붙는 플러그인 표시(알림, 주사위 카드, 엔딩 제안).
+  List<Widget> _buildTurnPluginWidgets(
+    ChatTimelineItem item,
+    Map<PluginStateKey, PluginState> records,
+    int? lastTurnId,
+  ) {
+    final turn = item.turn;
+    if (turn == null || !_pluginSettings.anyEnabled) return const [];
+    final record = records[(turnId: turn.id, versionIndex: turn.activeVersionIndex)];
+    if (record == null) return const [];
+    final isLast = turn.id == lastTurnId && !_generating;
+    final dice = record.dice;
+    return [
+      for (final notice in record.notices) PluginNoticeLine(notice: notice, lookup: _lookupMember),
+      if (dice != null && _pluginSettings.diceEnabled)
+        Padding(
+          padding: const EdgeInsets.only(left: 40, top: 8),
+          child: DiceCheckCard(
+            key: ValueKey('dice-${turn.id}-${turn.activeVersionIndex}'),
+            dice: dice,
+            theme: _pluginSettings.diceTheme,
+            skipped: turn.id != lastTurnId,
+            onRoll: isLast && !dice.resolved ? () => _rollDice(turn) : null,
+            onAccept: isLast && !dice.resolved ? () => _acceptDice(turn, dice) : null,
+          ),
+        ),
+      if (_pluginSettings.endingEnabled && record.endingSuggested && !record.endingDismissed && isLast)
+        Padding(
+          padding: const EdgeInsets.only(top: 8),
+          child: EndingSuggestCard(
+            onView: () => _openEndingSheet(autoStart: true),
+            onContinue: () => _dismissEndingSuggestion(turn),
+          ),
+        ),
+    ];
+  }
+
   @override
   void dispose() {
     _inputController.dispose();
@@ -665,10 +897,15 @@ class _ChatScreenState extends State<ChatScreen> {
               child: Column(
                 children: [
                   Expanded(
-                    child: StreamBuilder<List<ChatTimelineItem>>(
+                    child: StreamBuilder<Map<PluginStateKey, PluginState>>(
+                      stream: _pluginRecords,
+                      builder: (context, recordSnapshot) => StreamBuilder<List<ChatTimelineItem>>(
                       stream: _turnRepo.watchTimeline(widget.sessionId),
                       builder: (context, snapshot) {
                         final allItems = snapshot.data ?? const [];
+                        final pluginRecords = recordSnapshot.data ?? const <PluginStateKey, PluginState>{};
+                        final pluginState = _resolvePluginState(allItems, pluginRecords);
+                        _latestPluginState = pluginState;
                         // 재시도 중인 턴은 새 버전이 완성될 때까지 기존 말풍선을 감추고,
                         // 그 자리에 아래 스트리밍 미리보기가 보이게 한다.
                         final hiddenTurnId =
@@ -706,7 +943,18 @@ class _ChatScreenState extends State<ChatScreen> {
                             }
                           });
                         }
-                        return ListView.builder(
+                        final pluginEvent = _pluginSettings.suddenEventEnabled ? pluginState.event : null;
+                        return Column(
+                          children: [
+                            if (_pluginSettings.anyEnabled)
+                              PluginStatusBar(
+                                settings: _pluginSettings,
+                                state: pluginState,
+                                onOpenQuests: _openQuestSheet,
+                              ),
+                            if (pluginEvent != null) SuddenEventGauge(event: pluginEvent, lookup: _lookupMember),
+                            Expanded(
+                              child: ListView.builder(
                           controller: _timelineScrollController,
                           padding: const EdgeInsets.symmetric(
                             horizontal: 12,
@@ -887,12 +1135,18 @@ class _ChatScreenState extends State<ChatScreen> {
                                       onSnapshot: _generateSnapshot,
                                     ),
                                   ],
+                                  if (item.isLastBubbleOfTurn)
+                                    ..._buildTurnPluginWidgets(item, pluginRecords, lastTurnId),
                                 ],
                               ),
                             );
                           },
+                              ),
+                            ),
+                          ],
                         );
                       },
+                      ),
                     ),
                   ),
                   _buildInputBar(context),
@@ -1017,6 +1271,16 @@ class _ChatScreenState extends State<ChatScreen> {
                       _showAuthorNoteSheet();
                     },
                   ),
+                  if (_pluginSettings.endingEnabled)
+                    _DrawerMenuItem(
+                      title: l10n.pluginEndingAutoSuggest,
+                      trailingText: _endingAutoSuggest ? l10n.pluginOn : l10n.pluginOff,
+                      onTap: () async {
+                        final next = !_endingAutoSuggest;
+                        await _sessionRepo.setEndingAutoSuggest(widget.sessionId, next);
+                        if (mounted) setState(() => _endingAutoSuggest = next);
+                      },
+                    ),
                   _DrawerMenuItem(
                     title: l10n.chatDrawerMemoryTitle,
                     showChevron: true,
@@ -1252,6 +1516,13 @@ class _ChatScreenState extends State<ChatScreen> {
       color: Theme.of(context).scaffoldBackgroundColor,
       child: Row(
         children: [
+          if (_pluginMenuEntries(AppLocalizations.of(context)!).isNotEmpty) ...[
+            GestureDetector(
+              onTap: () => showPluginMenuSheet(context, _pluginMenuEntries(AppLocalizations.of(context)!)),
+              child: Icon(Icons.add_circle_outline, color: _textPrimary, size: 22),
+            ),
+            const SizedBox(width: 8),
+          ],
           GestureDetector(
             onTap: () => _showSuggestionsSheet(context),
             child: Icon(Icons.bolt, color: _textPrimary, size: 22),
